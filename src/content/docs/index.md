@@ -9,6 +9,10 @@ hero:
     - text: 最初のプログラム
       link: /guide/getting-started/
       icon: right-arrow
+    - text: 作品ギャラリー
+      link: /examples/gallery/
+      icon: right-arrow
+      variant: secondary
     - text: Tint で試す
       link: https://tint.hokutaka.dev/
       icon: external
@@ -33,4 +37,4 @@ print(count + additional);
 | 実行・観測・ビルドを使い分ける | [CLI](/cli/overview/) |
 | 配列の一部を読み、C 関数を呼ぶ | [サンプル](/examples/overview/) |
 
-[Cerune v0.8.0](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/distribution/v0.8.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.ja.md)
+[Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/v0.9.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/cli.ja.md)

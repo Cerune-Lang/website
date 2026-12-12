@@ -3,7 +3,7 @@ interface Props { en?: boolean }
 const { en = false } = Astro.props;
 const label = (ja: string, english: string) => en ? english : ja;
 const empty = label('空', 'Empty');
-// cerune emit-bytecode examples/hello.ceru (v0.8.0). Each row shows the
+// cerune emit-bytecode examples/hello.ceru (v0.9.0). Each row shows the
 // state after the instruction. The rightmost item is the top of the stack.
 const steps = [
   ['push.i64 40', '40',    '—',  '—', '—',  '—', label('40 を積む', 'Push 40')],

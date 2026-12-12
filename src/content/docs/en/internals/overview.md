@@ -18,14 +18,14 @@ After name and type resolution, Cerune IR (HIR) feeds these execution and genera
 
 ## Find the addition
 
-Use [examples/hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/hello.ceru) to see how Cerune stores `count + additional` in `total`.
+Use [examples/hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/hello.ceru) to see how Cerune stores `count + additional` in `total`.
 
 ```sh
 cerune emit-ir examples/hello.ceru
 cerune emit-bytecode examples/hello.ceru
 ```
 
-Here are the matching lines from v0.8.0.
+Here are the matching lines from v0.9.0.
 
 ```text
 #4 %total@2: i64 = #5 add.i64(#6 %count@0:i64, #7 %additional@1:i64)
@@ -57,4 +57,4 @@ cerune run-vm examples/runtime_failures/hello_cerune.ceru --diagnostic-format ru
 
 Both print a greeting and the `f32` and `f64` results. Adding one to 255 as `u8` then causes `integer-overflow` before `99` can print. In the diagnostic, `node` identifies the expression and `bytes` locates it in the source. Compare the same file because changing line endings shifts byte offsets.
 
-[Failure example](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/runtime_failures/hello_cerune.ceru) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.en.md)
+[Failure example](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/runtime_failures/hello_cerune.ceru) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/cli.en.md)

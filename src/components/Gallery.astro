@@ -1,0 +1,144 @@
+---
+interface Props { en?: boolean }
+const { en = false } = Astro.props;
+const t = (ja:string, english:string) => en ? english : ja;
+const source = 'https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/gallery/';
+const download = 'https://github.com/Cerune-Lang/Cerune/releases/download/v0.9.0/';
+const scenes = [
+  ['waves','Waves',t('波面の断面を選び、方向キーで位相と視点を変える。','Sample a cross section. Turn and advance the wave with arrow keys.')],
+  ['skip','Skip',t('重力で落ちてくる光を、左右キーで打ち返す。','Move with the arrow keys to catch the falling light.')],
+  ['tides','Tides',t('5,184粒が流れる三次ベジェ曲線をドラッグで曲げる。','Drag to bend the cubic curves guiding 5,184 particles.')],
+  ['solstice','Solstice',t('光源を回すと、球面の明るい部分が移動する。','Move the light around a sphere to see the shading change.')],
+  ['night','Studio',t('再生時間のグラフに見出しをつけ、テーマを保存する。','Caption a chart of replay times and save the theme.')],
+];
+---
+<section class="studio not-content">
+  <figure>
+    <img src="/gallery/planet.png" width="960" height="540" alt={t('星空に浮かぶ惑星。斜めの環に影が落ちる。','A planet casts its shadow across tilted rings.')} />
+    <figcaption>
+      <a href={source+'print.ceru'}>01 / {t('光線で描く惑星','A planet traced in rays')}</a>
+      <a href={download+'cerune-planet-8k.png'}>8K PNG · 18 MB</a>
+    </figcaption>
+  </figure>
+  <h2>{t('花をほどく','Unfurl a flower')}</h2>
+  <div class="bloom" data-bloom data-error={t('実行できなかったため、作例の画像を表示しています。','Showing the still because the module could not run.')}>
+    <div class="stage">
+      <img src="/gallery/bloom.png" width="680" height="620" alt={t('再帰で描いた8枚の花弁','Eight petals drawn recursively')}/>
+      <canvas width="960" height="960" hidden role="img" aria-label={t('枝の角度を左右に変えられる8枚の花弁','Eight petals with adjustable branch angles')}></canvas>
+    </div>
+    <div class="controls">
+      <a href={source+'bloom.ceru'}>02 / Bloom</a>
+      <p>{t('一本の枝を二本に分け、長さを毎回 2/3 にします。角度を変えると、枝先の花はどこに集まるでしょう。','Each branch splits in two. The new branches are two thirds as long. Where will the blossoms gather as you turn the branches?')}</p>
+      <label>{t('枝のひねり','Branch twist')} <output>10°</output>
+        <input type="range" min="0" max="12" value="8" step="1" disabled />
+      </label>
+      <button type="button" data-reset disabled>{t('初期位置に戻す','Reset twist')}</button>
+      <p role="status">{t('静止画を表示中','Showing still')}</p>
+    </div>
+    <details hidden>
+      <summary>{t('2枚目の描画命令を見る','Inspect the second frame')}</summary>
+      <p>{t('先頭が22なら円、23なら線です。最後から2番目の値がRGB色です。','22 draws a circle and 23 draws a line. The penultimate value encodes RGB.')}</p>
+      <pre tabindex="0"></pre>
+    </details>
+  </div>
+  <p>{t('スライダーを動かすたびに、このページで Cerune が生成した WebAssembly を実行します。初期画面の後に値を1回渡し、2枚目を描いて終了します。','Each adjustment runs WebAssembly generated from Cerune on this page. After the first frame, the program reads the new value, draws a second frame and exits.')}</p>
+  <h2>{t('時間と入力を使う','Working with time and input')}</h2>
+  <div class="cards">
+    {scenes.map(([id,name,caption],i)=>
+      <figure>
+        <img src={'/gallery/'+id+'.png'} loading="lazy" alt={name} width="680" height="620"/>
+        <figcaption>
+          <a href={source+(id==='night'?'studio':id)+'.ceru'}>0{i+3} / {name}</a>
+          {i<2 && <button type="button" data-motion={id} data-play={t('再生','Play')} data-stop={t('静止画','Still')}>{t('再生','Play')}</button>}
+        </figcaption>
+        <p>{caption}</p>
+      </figure>
+    )}
+    <figure>
+      <img src="/gallery/julia.png" loading="lazy" width="960" height="540" alt={t('青緑と金色の渦が連なるジュリア集合','Turquoise and gold spirals in a Julia set')}/>
+      <figcaption><a href={source+'print.ceru'}>08 / Julia</a><a href={download+'cerune-julia-4k.png'}>4K PNG</a></figcaption>
+      <p>{t('複素数の二乗と加算を最大120回繰り返し、原点から離れる速さを色で示します。','Repeat a square and an addition up to 120 times. The color shows how quickly the point escapes.')}</p>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import { evaluateBloom } from './bloom.mjs';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-motion]')) {
+    const image=button.closest('figure')!.querySelector('img')!;
+    button.onclick=()=>{
+      const active=image.src.endsWith('-motion.png');
+      image.src='/gallery/'+button.dataset.motion+(active?'':'-motion')+'.png';
+      button.textContent=(active?button.dataset.play:button.dataset.stop)!;
+    };
+  }
+  async function start(box:HTMLElement) {
+    const status=box.querySelector<HTMLElement>('[role=status]')!;
+    const input=box.querySelector('input')!;
+    const button=box.querySelector('button')!;
+    const canvas=box.querySelector('canvas')!;
+    const fallback=box.querySelector('img')!;
+    const details=box.querySelector('details')!;
+    const context=canvas.getContext('2d')!;
+    const response=await fetch('/gallery/bloom.wasm',{credentials:'omit'});
+    if(!response.ok) throw Error('Module unavailable');
+    const module=await WebAssembly.compile(await response.arrayBuffer());
+    function draw() {
+      const value=Number(input.value);
+      const {commands}=evaluateBloom(module,value);
+      context.setTransform(2,0,0,2,0,0);
+      context.lineCap='round';
+      for (const [op,x,y,a,b,w,,color] of commands) {
+        const rgb=(n:number)=>'#'+n.toString(16).padStart(6,'0');
+        if(op===100) {context.fillStyle=rgb(x);context.fillRect(0,0,480,480);}
+        if(op===22) {
+          context.fillStyle=rgb(color);
+          context.beginPath();context.arc(x,y,a,0,Math.PI*2);context.fill();
+        }
+        if(op===23) {
+          context.strokeStyle=rgb(color);context.lineWidth=w;
+          context.beginPath();context.moveTo(x,y);context.lineTo(a,b);context.stroke();
+        }
+      }
+      const angle=(value-6)*5+'°';
+      box.querySelector('output')!.value=angle;
+      input.setAttribute('aria-valuetext',angle);
+      box.querySelector('pre')!.textContent=commands.map((row:number[])=>JSON.stringify(row)).join('\n');
+      status.textContent='WebAssembly · '+commands.length+(document.documentElement.lang.startsWith('ja')?' 命令':' commands');
+    }
+    draw();
+    fallback.hidden=true;
+    details.hidden=canvas.hidden=input.disabled=button.disabled=false;
+    input.oninput=draw;
+    button.onclick=()=>{input.value='8';draw();};
+  }
+  for(const box of document.querySelectorAll<HTMLElement>('[data-bloom]')) {
+    start(box).catch(()=>{box.querySelector('[role=status]')!.textContent=box.dataset.error!;});
+  }
+</script>
+
+<style>
+  .studio { --edge:var(--sl-color-gray-5); }
+  .studio [hidden] { display:none; }
+  figure, .bloom { margin:0; overflow:hidden; border:1px solid var(--edge);border-radius:1rem; }
+  img, canvas { display:block; width:100%;height:auto; }
+  figcaption,.controls { padding:.9rem 1rem; }
+  figcaption { display:flex; align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem; }
+  a { color:var(--sl-color-text-accent);font-weight:600; }
+  h2 { font-size:1.5rem;margin:2rem 0 .8rem; }
+  .cards,.bloom { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem; }
+  .bloom {align-items:center;gap:0;}
+  .cards figure {display:flex;flex-direction:column;}
+  .cards img {background:#101f39;object-fit:contain;aspect-ratio:68/62;}
+  .cards p {margin:0 1rem 1rem;}
+  .controls p {margin:.7rem 0;}
+  [role=status] {font-size:.875rem;}
+  label {display:block;font-weight:600;}
+  output {float:right;font-variant-numeric:tabular-nums;}
+  input {display:block;width:100%;height:2.5rem;accent-color:var(--sl-color-text-accent);}
+  button {padding:.32rem .8rem;font:inherit;font-size:.9rem;border-radius:.5rem;color:inherit;background:transparent;border:1px solid var(--sl-color-gray-3);cursor:pointer;}
+  button:hover {background:var(--sl-color-accent-low);}
+  details {grid-column:1/-1;min-width:0;padding:.8rem 1rem;border-top:1px solid var(--edge);}
+  summary {cursor:pointer;}
+  pre {overflow:auto;max-height:15rem;font-size:.83rem;}
+</style>

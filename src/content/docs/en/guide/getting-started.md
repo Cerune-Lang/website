@@ -1,11 +1,11 @@
 ---
 title: Getting started
-description: Install Cerune v0.8.0 and compare four execution routes.
+description: Install Cerune v0.9.0 and compare four execution routes.
 ---
 
 ## Choose a download
 
-Choose the [v0.8.0 download](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.8.0) for Windows x64, Linux x64 or ARM64, or macOS Intel or Apple Silicon. Follow the [installation instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/distribution/compiler/README.en.md). Check for glibc 2.34 or later on Linux.
+Choose the [v0.9.0 download](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0) for Windows x64, Linux x64 or ARM64, or macOS Intel or Apple Silicon. Follow the [installation instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/compiler/README.en.md). Check for glibc 2.34 or later on Linux.
 
 ```sh
 cerune --version
@@ -38,7 +38,7 @@ cerune run-vm hello.ceru
 Paths beginning with `examples/` on this site are relative to the checkout below.
 
 ```sh
-git clone --branch v0.8.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
+git clone --branch v0.9.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
 cerune run examples/hello.ceru
 ```
