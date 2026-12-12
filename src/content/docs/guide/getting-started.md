@@ -1,49 +1,46 @@
 ---
 title: はじめに
-description: Ceruneの入手方法と基本的なCLI操作。
+description: Cerune v0.8.0 のインストールと、4経路での実行。
 ---
 
-このページでは、Ceruneの入手方法、ソースコードの検査、実行方法を説明します。
+## 配布版を選ぶ
 
-## インストール
-
-Windows・Linux・macOS向けの配布物は[GitHub Releases](https://github.com/Cerune-Lang/Cerune/releases)から入手できます。バージョンごとの配布物とインストール手順は[本体README](https://github.com/Cerune-Lang/Cerune/blob/master/README.md)を参照してください。
-
-RustとCargoがインストールされている場合は、ソースから実行できます。
+[v0.8.0 の配布物](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.8.0)から手元の OS と CPU に合うものを選び、[インストール手順](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/distribution/compiler/README.md)に従います。Windows は x64、Linux と macOS は x64・ARM64 に対応します。Linux では glibc 2.34 以降を確認してください。
 
 ```sh
-git clone https://github.com/Cerune-Lang/Cerune.git
+cerune --version
+```
+
+## ファイルを1つ作る
+
+次の3行を `hello.ceru` として保存します。
+
+```cerune
+count: i64 = 40;
+additional: i64 = 2;
+print(count + additional);
+```
+
+同じディレクトリで検査し、4通りに実行します。
+
+```sh
+cerune check hello.ceru
+cerune run hello.ceru
+cerune run-mir hello.ceru
+cerune run-mir hello.ceru --ssa
+cerune run-vm hello.ceru
+```
+
+`check` が構文と型を検査します。続く4行は HIR、MIR、SSA、VM の順に実行し、それぞれ `42` を表示します。`cerune emit-ir hello.ceru` で、足し算の型が `add.i64` として記録されたことも確認できます。
+
+## 本体のサンプルを使う
+
+このサイトの `examples/` で始まるパスは、次の手順で取得したディレクトリからの相対パスです。
+
+```sh
+git clone --branch v0.8.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-cargo run --quiet -- run examples/hello.ceru
-```
-
-この例では `42` が出力されます。
-
-## CLIから実行する
-
-`cerune` をインストールした場合は、Ceruneリポジトリのルートで以下を実行します。
-
-```sh
-cerune check examples/hello.ceru
 cerune run examples/hello.ceru
-cerune emit-ir examples/hello.ceru
 ```
 
-| コマンド | 処理 |
-| --- | --- |
-| `check` | 構文・意味・型を検査します。プログラムは実行しません。 |
-| `run` | Cerune IRを直接実行します。 |
-| `emit-ir` | 型や名前を解決したCerune IRを出力します。 |
-| `run-vm` | Cerune VMで実行します。 |
-
-:::note
-`check` に成功しても、すべてのコード生成経路で実行できるとは限りません。対応状況は使用するCeruneのバージョンで確認してください。
-:::
-
-## 詳細
-
-- [CLIの使い方](/cli/overview/)
-- [CLIリファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.ja.md)
-- [hello.ceru（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/examples/hello.ceru)
-- [言語リファレンス](/reference/overview/)
-- [Tint](https://tint.hokutaka.dev/)
+Rust と Cargo から試す場合は、最後の行を `cargo run --quiet -- run examples/hello.ceru` に置き換えます。こちらの例は和を `total` に保存してから表示します。[命令列を読む](/internals/overview/) · [プロジェクトを作る](/guide/projects/)

@@ -21,7 +21,7 @@ cerune run examples/hello.ceru
 cerune run-vm examples/hello.ceru
 ```
 
-**`run`はVM実行ではありません。** `run-ir`は`run`の別名です。`check`に成功してもすべての生成経路で実行可能とは限りません。
+`run-ir` は `run` の別名です。SSA を直接試すときは `cerune run-mir examples/hello.ceru --ssa` のようにファイル名の後に指定します。
 
 ## 中間表現とソースの出力
 
@@ -79,20 +79,32 @@ cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu -o target/h
 
 `--target`と`-o`が必須です。出力先には**存在しないディレクトリ**を指定し、親ディレクトリを先に作成してください。`--ssa`、`--lir`も選択できます。ソース本文が記録されますが、プログラム実行・外部ツール起動・リンクは行いません。
 
-## 診断と予算
+## 整形、ビルド、配布
+
+| コマンド | 結果 |
+| --- | --- |
+| `fmt hello.ceru` | 整形結果を表示。`--check` で差を検査し、`--write` で保存 |
+| `build native` | Object を明示した Clang でリンクし、実行ファイルとリンク記録を作成 |
+| `release native` | 成功したビルドから配布用ファイル、依存条件、SHA-256 を作成 |
+| `project` | [登録アプリの実行、検査、配布](/guide/projects/) |
+
+Linux x64 で `/usr/bin/clang-22` を使う例です。出力先には新しいディレクトリ名を指定します。
 
 ```sh
-cerune run-vm examples/hello.ceru --diagnostic-format runtime-v1
+cerune build native examples/hello.ceru --target x86_64-unknown-linux-gnu --linker /usr/bin/clang-22 -o hello-build
+cerune release native hello-build -o hello-release
+./hello-release/build/program
+```
+
+`emit-lir` でリンク前の命令を確認できます。LIR を直接実行する `run-lir` は未実装です。
+
+## 停止理由と上限
+
+```sh
+cerune run examples/runtime_failures/hello_cerune.ceru --diagnostic-format runtime-v1
 cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 ```
 
-`--diagnostic-format runtime-v1`は停止理由、NodeId、ソース位置を記録します。`--string-heap-limit <bytes>`と`--array-heap-limit <bytes>`は、それぞれ既定64 MiBの独立した予算です。プロセス全体のメモリ上限ではなく、`check`と`emit-sources`には指定できません。
+1行目は桁あふれで停止し、理由、式の番号、ソース位置を表示します。[診断の読み方](/internals/overview/)で出力と照合できます。2行目は配列に使える容量を指定します。`--array-heap-limit` と `--string-heap-limit` はそれぞれ既定64 MiBです。`--call-depth-limit` で指定する関数の呼出し深さは既定128です。
 
-## 未対応のコマンドと関連情報
-
-統合された`build`/`release`、`run-lir`は現行CLIにありません。
-
-- [CLI仕様（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.ja.md)
-- [Getting Started](/guide/getting-started/)
-- [コンパイラ内部](/internals/overview/)
-- [Tint](https://tint.hokutaka.dev/)
+[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/design/native-build.ja.md)

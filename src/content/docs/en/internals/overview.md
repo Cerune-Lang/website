@@ -1,54 +1,60 @@
 ---
-title: Compiler Internals
-description: Cerune intermediate representations, execution paths, and code generation.
+title: Compiler internals
+description: Trace an addition and a failing expression back to source.
 ---
 
-Cerune generates intermediate representations from source code and provides multiple execution and code-generation paths. This page summarizes their roles.
+After name and type resolution, Cerune IR (HIR) feeds these execution and generation routes.
 
-## Representations and execution paths
+```text
+.ceru → HIR ┬─ run
+            ├─ Bytecode → run-vm
+            ├─ MIR ┬─ run-mir
+            │      ├─ SSA → run-mir … --ssa
+            │      └─ [--ssa] → x86-64 LIR → ASM / Object → link
+            └─ C / LLVM IR / QBE IR / WAT
+```
 
-| Item | Description |
-| --- | --- |
-| Cerune IR | A shared intermediate representation with resolved types and references |
-| MIR | An intermediate representation with explicit control flow and operations |
-| SSA | A path that converts MIR into SSA form |
-| VM | Execution through Cerune bytecode |
-| Code generation | C, LLVM IR, QBE IR, WAT, native assembly, and object files |
+[HIR](/en/internals/ir/) · [MIR](/en/internals/mir/) · [SSA](/en/internals/ssa/) · [VM](/en/internals/vm/) · [LIR / Native](/en/internals/lir-native/)
 
-## Cerune IR (HIR)
+## Find the addition
 
-See [Cerune IR (HIR)](/en/internals/ir/) for resolved types and names, NodeId and source origins, direct IR execution, and MIR lowering.
-
-## MIR
-
-See [MIR](/en/internals/mir/) for basic blocks, typed locals, branches, ownership operations, and direct MIR execution.
-
-## SSA
-
-See [SSA](/en/internals/ssa/) for scalar SSA construction, block arguments, joins, direct execution, and Native output.
-
-## VM and Bytecode
-
-See [VM and Bytecode](/en/internals/vm/) for VM instructions, the evaluation stack, function frames, and runtime failures.
-
-## LIR and Native code generation
-
-See [LIR and Native Code Generation](/en/internals/lir-native/) for x86-64 lowering from MIR, ASM and object files, and target-specific calling conventions.
-
-## CLI examples
-
-Run these commands from the Cerune repository root:
+Use [examples/hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/hello.ceru) to see how Cerune stores `count + additional` in `total`.
 
 ```sh
 cerune emit-ir examples/hello.ceru
-cerune emit-mir examples/hello.ceru
-cerune run-vm examples/hello.ceru
+cerune emit-bytecode examples/hello.ceru
 ```
 
-The `observe` command saves source information, intermediate representations, and source-to-output mappings from a single compilation. It requires an explicit `--target` and a new output directory specified by `-o`. See the [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.en.md) for details.
+Here are the matching lines from v0.8.0.
 
-## Primary sources
+```text
+#4 %total@2: i64 = #5 add.i64(#6 %count@0:i64, #7 %additional@1:i64)
 
-- [Compiler design documents](https://github.com/Cerune-Lang/Cerune/tree/master/docs/design)
-- [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.en.md)
-- [Tint (view generated outputs)](https://tint.hokutaka.dev/)
+0004  load 0        ; count
+0005  load 1        ; additional
+0006  add.i64
+0007  store 2       ; total
+```
+
+HIR node `#5` identifies the addition in this compilation. The VM loads both values, adds them at instruction `0006` and stores the sum in slot 2.
+
+[Step through the stack and output](/en/guide/bytecode/)
+
+## Preserve both forms
+
+```sh
+cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu --ssa --lir -o hello-observation
+```
+
+Choose a new directory. Compare `program.mir.txt` with `program.ssa.txt` and use `program.ssa-map.txt` to match their values. `observe` saves compiler output without running the program. Review the source text in `sources.json` before sharing it.
+
+## Identify the failing expression
+
+```sh
+cerune run examples/runtime_failures/hello_cerune.ceru --diagnostic-format runtime-v1
+cerune run-vm examples/runtime_failures/hello_cerune.ceru --diagnostic-format runtime-v1
+```
+
+Both print a greeting and the `f32` and `f64` results. Adding one to 255 as `u8` then causes `integer-overflow` before `99` can print. In the diagnostic, `node` identifies the expression and `bytes` locates it in the source. Compare the same file because changing line endings shifts byte offsets.
+
+[Failure example](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/runtime_failures/hello_cerune.ceru) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.en.md)

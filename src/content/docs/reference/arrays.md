@@ -72,10 +72,44 @@ for (value: infer in values) {
 
 `array_len`は入れ子配列の**最外側の長さ**を返します。文字列のバイト数は`array_len`ではなく`byte_len`を使います。
 
-## 制限事項とメモリ予算
+## 追加と容量
 
-- 動的配列の伸長・要素追加、借用スライス、`const`内の動的配列は未実装です。
-- 動的配列の要素領域には既定で64 MiBの予算があります。`--array-heap-limit <bytes>`で変更できます。これはプロセス全体の物理メモリ上限ではありません。
+`array_append(values, item)` は末尾に要素を加えた独立の配列を返します。`mut` の配列で予約済みの領域を使う場合は、次の例のように結果を確認します。
+
+```sh
+cerune run examples/dynamic_arrays/reserve_retry.ceru
+```
+
+[この例](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/dynamic_arrays/reserve_retry.ceru)の初期値は `[10]` です。容量が足りないため `array_try_push` は `false` を返します。`array_reserve(values, 3)` の後に再試行すると `true` になり、値は `[10, 20]`、容量は3になります。先に保存したコピーは `[10]` のままです。
+
+## 必要な範囲だけ読む
+
+[field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/dynamic_arrays/field_slice.ceru) の `total(borrow packet.body.bytes[2 .. 4])` は、`00 FF 0D 0A` のうち末尾の2バイトをコピーせずに読みます。添字2を含み、4の手前で終わります。合計は 13 + 10 = 23 です。
+
+引数は `borrow bytes: [u8]` と宣言します。反復でも `in borrow values` で元の配列を読めます。呼出し後も保持する値は `array_copy` などでコピーします。
+
+## スライスの中で検索する
+
+```cerune
+import "std:bytes" as scan;
+data: [u8; 4] = [65u8, 0u8, 13u8, 10u8];
+lf: [u8; 1] = [10u8];
+print(scan::find(borrow data[1 .. 4], borrow lf));
+print(scan::starts_with(borrow data[1 .. 4], borrow lf));
+```
+
+```text
+data          41  00  0D  0A
+index          0   1   2   3
+data[1 .. 4]      00  0D  0A
+index              0   1   2
+```
+
+検索は NUL から始まります。LF の位置は元の配列で3、渡した範囲で2です。出力は `Some{value: 2}` と `false` です。
+
+## 使用量の上限
+
+- 動的配列の要素領域の上限は既定で64 MiBです。`--array-heap-limit <bytes>` で指定します。
 - コピー中は元とコピー先の領域が同時に必要になる場合があります。
 - LLVM・QBEなどの生成経路では`--target`の明示や外部ツールが必要です。対象ごとの条件は一次資料で確認してください。
 

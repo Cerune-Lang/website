@@ -1,0 +1,117 @@
+---
+interface Props { en?: boolean }
+const { en = false } = Astro.props;
+const label = (ja: string, english: string) => en ? english : ja;
+const empty = label('空', 'Empty');
+// cerune emit-bytecode examples/hello.ceru (v0.8.0). Each row shows the
+// state after the instruction. The rightmost item is the top of the stack.
+const steps = [
+  ['push.i64 40', '40',    '—',  '—', '—',  '—', label('40 を積む', 'Push 40')],
+  ['store 0',     empty,   '40', '—', '—',  '—', label('40 を count に保存', 'Store 40 in count')],
+  ['push.i64 2',  '2',     '40', '—', '—',  '—', label('2 を積む', 'Push 2')],
+  ['store 1',     empty,   '40', '2', '—',  '—', label('2 を additional に保存', 'Store 2 in additional')],
+  ['load 0',      '40',    '40', '2', '—',  '—', label('count から 40 を読む', 'Read 40 from count')],
+  ['load 1',      '40, 2', '40', '2', '—',  '—', label('additional から 2 を読む', 'Read 2 from additional')],
+  ['add.i64',     '42',    '40', '2', '—',  '—', label('2 と 40 を取り出し、和の 42 を積む', 'Pop 2 and 40 and push their sum, 42')],
+  ['store 2',     empty,   '40', '2', '42', '—', label('42 を total に保存', 'Store 42 in total')],
+  ['load 2',      '42',    '40', '2', '42', '—', label('total から 42 を読む', 'Read 42 from total')],
+  ['print.i64',   empty,   '40', '2', '42', '42', label('42 を取り出し、改行を添えて出力', 'Pop 42 and print it with a newline')],
+  ['halt',        empty,   '40', '2', '42', '42', label('実行終了。表は終了時点の値', 'Stop. The table retains the final values')],
+];
+const names = ['count', 'additional', 'total', label('出力', 'Output')];
+const stack = label('スタック', 'Stack');
+---
+<figure class="vm-steps" data-empty={empty}>
+  <figcaption>{label('hello.ceru の命令と値', 'Instructions and values in hello.ceru')}</figcaption>
+  <section hidden>
+    <div class="controls">
+      <button data-move="-1" type="button">{label('前へ', 'Previous')}</button>
+      <label>{label('命令', 'Instruction')} <span data-position></span>
+        <input type="range" min="0" max={steps.length - 1} value="6" />
+      </label>
+      <button data-move="1" type="button">{label('次へ', 'Next')}</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <p><strong data-code></strong> · <span data-action></span></p>
+      <dl class="flow">
+        <div><dt>{label('実行前のスタック', 'Stack before')}</dt><dd data-before></dd></div>
+        <div><dt>{label('実行後のスタック', 'Stack after')}</dt><dd data-after></dd></div>
+      </dl>
+      <dl class="slots">
+        {names.map(name => <div><dt>{name}</dt><dd data-value></dd></div>)}
+      </dl>
+    </div>
+  </section>
+  <details open>
+    <summary>{label('全11命令の一覧', 'All 11 instructions')}</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label={label('命令ごとの値', 'Values after each instruction')}>
+      <table>
+        <thead><tr><th scope="col">{label('命令', 'Instruction')}</th><th scope="col">{stack}</th>
+          {names.map(name => <th scope="col">{name}</th>)}
+        </tr></thead>
+        <tbody>
+          {steps.map(([op, ...values], i) => (
+            <tr data-description={values[5]}>
+              <th scope="row">{String(i).padStart(4, '0')} {op}</th>
+              {values.slice(0, 5).map(value => <td>{value}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('.vm-steps')) {
+    const section = box.querySelector('section')!;
+    const slider = box.querySelector('input')!;
+    const rows = box.querySelectorAll<HTMLTableRowElement>('tbody tr');
+    const buttons = box.querySelectorAll<HTMLButtonElement>('button');
+    const show = () => {
+      const i = slider.valueAsNumber;
+      const row = rows[i];
+      const code = row.cells[0].textContent;
+      const action = row.dataset.description!;
+      box.querySelector('[data-position]')!.textContent = (i + 1) + ' / ' + rows.length;
+      slider.setAttribute('aria-valuetext', code + ' ' + action);
+      box.querySelector('[data-code]')!.textContent = code;
+      box.querySelector('[data-action]')!.textContent = action;
+      box.querySelector('[data-before]')!.textContent = i ? rows[i - 1].cells[1].textContent : box.dataset.empty!;
+      box.querySelector('[data-after]')!.textContent = row.cells[1].textContent;
+      box.querySelectorAll('[data-value]').forEach((cell, j) => { cell.textContent = row.cells[j + 2].textContent; });
+      buttons.forEach(button => {
+        const next = i + Number(button.dataset.move);
+        button.setAttribute('aria-disabled', String(next < 0 || next >= rows.length));
+      });
+    };
+    buttons.forEach(button => button.addEventListener('click', () => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      slider.valueAsNumber += Number(button.dataset.move);
+      show();
+    }));
+    slider.addEventListener('input', show);
+    show();
+    section.hidden = false;
+    box.querySelector('details')!.open = false;
+  }
+</script>
+<style>
+  .vm-steps { margin-inline: 0; padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; }
+  .vm-steps :is(dd, dt, dl, input, label, button, .controls > *, dl > *) { margin: 0; }
+  figcaption, [data-code] { font-weight: 650; color: var(--sl-color-accent-high); }
+  .controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6rem; }
+  label { text-align: center; font-size: .875rem; min-width: 0; }
+  input { display: block; width: 100%; height: 2rem; accent-color: var(--sl-color-accent); }
+  button { font: inherit; padding: .35rem .65rem; min-height: 44px; cursor: pointer; border: 1px solid currentColor; border-radius: .5rem; color: var(--sl-color-accent-high); background: var(--sl-color-accent-low); }
+  button[aria-disabled="true"] { cursor: default; background: transparent; color: var(--sl-color-gray-3); }
+  dl { display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  dl > div { text-align: center; border-radius: .4rem; background: var(--sl-color-gray-6); padding: .6rem .25rem; }
+  .flow > div:last-child { background: var(--sl-color-accent-low); }
+  .vm-steps dl.slots { margin-top: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); }
+  dt { font-size: .875rem; overflow-wrap: anywhere; }
+  dd { font-size: 1.3rem; font-weight: 650; }
+  dd, [data-code], tbody th { font-family: var(--sl-font-mono); }
+  .scroll { overflow-x: auto; }
+  .scroll table { display: table; white-space: nowrap; }
+  .vm-steps :focus-visible { outline: 3px solid var(--sl-color-accent); outline-offset: 3px; }
+</style>

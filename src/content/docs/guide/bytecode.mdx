@@ -1,0 +1,29 @@
+---
+title: VM の命令を追う
+description: スタックと変数を見ながら、足し算から出力までの11命令を確認します。
+---
+
+import VmSteps from '../../../components/VmSteps.astro';
+
+[本体の hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/hello.ceru) は、`count` の 40 と `additional` の 2 を足し、`total` に保存して表示します。どの時点で 42 が出力されるでしょうか。
+
+図は v0.8.0 の命令列を手順ごとに示した教材です。ボタンやスライダーの矢印キーで表示を切り替えられます。スタックの右端が次に取り出す値です。表の「—」は未設定または出力前を示します。
+
+<VmSteps />
+
+## 計算、保存、出力の順番
+
+1. `0006 add.i64` で 42 がスタックに載ります。
+2. `0007 store 2` はスタックから 42 を取り出し、スロット2の `total` に保存します。
+3. `0008 load 2` で値を再び積み、`0009 print.i64` で初めて 42 と改行が出力されます。
+
+## 手元で照合する
+
+```sh
+cerune emit-bytecode examples/hello.ceru
+cerune run-vm examples/hello.ceru
+```
+
+1行目は命令列、2行目は実行結果を表示します。図の表示位置を変えても、手元のプログラムの実行には影響しません。
+
+[HIR と命令番号の対応](/internals/overview/) · [VM / Bytecode](/internals/vm/)

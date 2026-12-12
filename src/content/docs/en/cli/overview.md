@@ -21,7 +21,7 @@ cerune run examples/hello.ceru
 cerune run-vm examples/hello.ceru
 ```
 
-**`run` does not use the VM.** `run-ir` is an alias for `run`. Passing `check` does not imply every backend can generate the program.
+`run-ir` is an alias for `run`. To execute SSA directly, put the flag after the filename, as in `cerune run-mir examples/hello.ceru --ssa`.
 
 ## Intermediate representations and sources
 
@@ -79,20 +79,32 @@ cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu -o target/h
 
 Both `--target` and `-o` are required. The output directory must **not already exist**; create its parent first. Optional `--ssa` and `--lir` flags are supported. Source text is included, but program execution, external tools, and linking are not performed.
 
-## Diagnostics and budgets
+## Format, build and distribute
+
+| Command | Result |
+| --- | --- |
+| `fmt hello.ceru` | Print formatted source. Check with `--check` or save with `--write` |
+| `build native` | Link the object using the specified Clang and save the executable and link record |
+| `release native` | Package a successful build with runtime requirements and SHA-256 hashes |
+| `project` | [Run, test and distribute a named app](/en/guide/projects/) |
+
+Example for Linux x64 with Clang at `/usr/bin/clang-22`. Choose fresh directory names for the outputs.
 
 ```sh
-cerune run-vm examples/hello.ceru --diagnostic-format runtime-v1
+cerune build native examples/hello.ceru --target x86_64-unknown-linux-gnu --linker /usr/bin/clang-22 -o hello-build
+cerune release native hello-build -o hello-release
+./hello-release/build/program
+```
+
+Inspect the instructions before linking with `emit-lir`. Direct execution with `run-lir` is unavailable.
+
+## Diagnostics and limits
+
+```sh
+cerune run examples/runtime_failures/hello_cerune.ceru --diagnostic-format runtime-v1
 cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 ```
 
-`--diagnostic-format runtime-v1` records runtime reasons, NodeIds, and source ranges. `--string-heap-limit <bytes>` and `--array-heap-limit <bytes>` independently default to 64 MiB. These are not process-wide memory caps; `check` and `emit-sources` reject them.
+The first command stops on overflow and reports a reason, node number and source location. [Read the diagnostic](/en/internals/overview/) alongside the output. The second command limits array storage. `--array-heap-limit` and `--string-heap-limit` each default to 64 MiB. `--call-depth-limit` defaults to 128 active calls.
 
-## Unsupported commands and related pages
-
-Integrated `build`/`release` and `run-lir` are not part of the current CLI.
-
-- [CLI specification (primary source)](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.en.md)
-- [Getting Started](/en/guide/getting-started/)
-- [Compiler Internals](/en/internals/overview/)
-- [Tint](https://tint.hokutaka.dev/)
+[Commands and options](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.en.md) · [Native build](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/design/native-build.en.md)

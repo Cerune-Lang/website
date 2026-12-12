@@ -32,3 +32,10 @@ and compiler internals. The canonical specifications and runnable examples remai
 7. Keep Japanese and English pages consistent in their factual claims.
 8. Distinguish proposals and future plans from implemented features.
 9. In reference examples, choose names, inputs, and outputs that make the demonstrated behavior clear. Avoid arbitrary numeric results without context.
+
+## 公開版の更新 / Updating the documented release
+
+- 日英の同じページに、同じ順序で `cerune` コマンドを書きます。`npm run verify` が行頭のコマンドを照合します。
+- 対象版で `cerune emit-bytecode examples/hello.ceru` を実行し、[命令表](../src/components/VmSteps.astro)の命令・スロット番号と出力を確認します。表の値は説明用に記録したものです。
+- Keep lines starting with `cerune ` in the same order in both languages. `npm run verify` compares these lines.
+- Run `cerune emit-bytecode examples/hello.ceru` with the documented version. Check the [walkthrough](../src/components/VmSteps.astro) against the instructions, slot numbers and program output. The table illustrates a fixed example.

@@ -84,11 +84,20 @@ print("A\0B" == "A");          // false
 
 `print(value);`は文字列の内容をそのまま書き出し、末尾にLFを1つ追加します。文字列に含まれる改行・NULは取り除きません。一方、IRやBytecodeの観測用テキストでは制御文字をエスケープ表示します。
 
-## メモリ予算と制限事項
+## 文字列に使う容量
 
-`concat`で生成した動的文字列には、既定で**64 MiB**の生存データ予算があります。`--string-heap-limit <bytes>`で変更できます。`const`の評価には独立した予算が適用されます。
+`concat` などで作り、まだ使っている文字列の合計は既定で **64 MiB** までです。`--string-heap-limit <bytes>` で変更できます。`const` の評価には専用の上限があります。
 
-**未実装：** 文字列の添字参照、文字数の取得、大小比較、数値への変換、一部分の直接更新。文字列と他の型の暗黙変換も行いません。
+## バイト数と Unicode スカラー値
+
+```cerune
+import "std:string" as str;
+text: string = "空";
+print(byte_len(text));           // 3
+print(str::scalar_count(text));  // 1
+```
+
+`str::byte_at(text, 0)` は UTF-8 の先頭バイトを読みます。結合文字を含む見た目の1文字が複数のスカラー値を持つこともあります。数値の読取りには `std:num` または `std:num::float` を使います。
 
 文字列は各生成経路で使用できますが、LLVM・QBEへの出力では文字列を使う場合に`--target`が必要です。詳しくは[CLI](/cli/overview/)を参照してください。
 

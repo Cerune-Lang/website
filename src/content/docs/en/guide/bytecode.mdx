@@ -1,0 +1,29 @@
+---
+title: Step through the VM
+description: Follow eleven instructions from addition to output and inspect the stack and variables.
+---
+
+import VmSteps from '../../../../components/VmSteps.astro';
+
+[The repository’s hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/hello.ceru) adds `count` (40) and `additional` (2), stores the sum in `total` and prints it. At which instruction does 42 reach the output?
+
+This walkthrough illustrates the v0.8.0 instruction sequence. Use the buttons or the arrow keys on the slider. The rightmost stack value comes off first. A dash marks an unassigned slot or no output yet.
+
+<VmSteps en />
+
+## Calculate, store, print
+
+1. `0006 add.i64` puts 42 on the stack.
+2. `0007 store 2` pops 42 into slot 2, named `total`.
+3. `0008 load 2` pushes the value again. Only `0009 print.i64` writes 42 and a newline.
+
+## Check the result locally
+
+```sh
+cerune emit-bytecode examples/hello.ceru
+cerune run-vm examples/hello.ceru
+```
+
+The first command prints the instructions. The second prints the program result. The diagram controls only change the displayed step.
+
+[Match HIR to instructions](/en/internals/overview/) · [VM / Bytecode](/en/internals/vm/)

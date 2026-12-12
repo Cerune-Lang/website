@@ -44,7 +44,7 @@ A `void` function may reach the end of its body or exit using `return;`. Call `v
 
 Argument expressions are evaluated **once each, from left to right**. Cerune does not implicitly convert arguments between numeric types.
 
-Arrays and named product types are passed as values. Modifying a received value does not change the caller's value. Cerune sets no fixed language-level limit on the number of parameters.
+Ordinary array and product parameters receive values. Changes inside the function leave the caller’s copy intact. For read-only access, [borrow a range](/en/reference/arrays/).
 
 Parameters and local bindings are only visible inside their function. Functions cannot directly read top-level runtime bindings.
 
@@ -74,7 +74,13 @@ print(first::<string, 2>(["first", "second"]));
 
 Specify type and length arguments **explicitly, in declaration order**, with `::<...>`. A length argument may be a positive integer literal, an integer constant name, or an enclosing length parameter.
 
-**Current limitations:** Type-argument inference, traits, generic type definitions, and recursion are not supported. Generic function bodies are checked for concrete types when those instantiations are used; unused instantiations are not necessarily checked.
+Supply type arguments at the call site. The compiler checks the function body for each instantiation used.
+
+## Recursion and call depth
+
+[Factorial](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/recursion/factorial.ceru) calls itself. In [mutual recursion](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/recursion/mutual.ceru) two functions call each other. `--call-depth-limit` limits active source functions to 1–128, with a default of 128.
+
+Cerune evaluates arguments left to right and checks depth before entering the next function. Each generic call and an explicit `main` counts. Generated helpers and the implicit entry point are excluded. The physical stack available for large locals depends on the host.
 
 ## Modules and visibility
 

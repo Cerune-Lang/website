@@ -26,7 +26,7 @@ print(remaining); // 3
 
 ## 型推論（infer）
 
-`infer`を指定すると、宣言時の式から型を決定します。`infer`は実行時に型が変わる仕組みではありません。
+`count: i64 = 40;` は `let count: i64 = 40;` と同じ宣言です。通常の宣言と `for` の初期化では `count: infer = 40;` を `count: = 40;` と書けます。`:` が宣言の印です。配列反復の束縛には型または `infer` を書きます。
 
 ```cerune
 mut value: infer = 1; // i64

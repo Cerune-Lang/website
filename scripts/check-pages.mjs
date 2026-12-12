@@ -2,9 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from 'parse5';
 
 // Compare sources first. Starlight can generate a fallback for a missing translation.
-const pages = new Set(readdirSync('src/content/docs', { recursive: true })
+const sources = new Map(readdirSync('src/content/docs', { recursive: true })
   .filter(file => /\.mdx?$/.test(file))
-  .map(file => file.replaceAll('\\', '/').replace(/\.mdx?$/, '')));
+  .map(file => [file.replaceAll('\\', '/').replace(/\.mdx?$/, ''), file]));
+const pages = new Set(sources.keys());
+function commands(page) {
+  const source = readFileSync('src/content/docs/' + sources.get(page), 'utf8');
+  return source.split(/\r?\n/).filter(line => line.startsWith('cerune ')).join('\n');
+}
 if (!pages.has('index')) throw new Error('Missing home page');
 
 const origin = 'https://cerune.hokutaka.dev';
@@ -14,6 +19,9 @@ const errors = [];
 for (const page of pages) {
   const pair = page.startsWith('en/') ? page.slice(3) : 'en/' + page;
   if (!pages.has(pair)) errors.push(`Missing translation for ${page}: ${pair}`);
+  if (pages.has(pair) && !page.startsWith('en/') && commands(page) !== commands(pair)) {
+    errors.push(`Cerune commands differ between ${page} and ${pair}`);
+  }
   const route = '/' + page.replace(/(^|\/)index$/, '$1').replace(/([^/])$/, '$1/');
   const doc = parse(readFileSync('dist' + route + 'index.html', 'utf8'));
   const ids = new Set();

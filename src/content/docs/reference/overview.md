@@ -53,12 +53,18 @@ UTF-8、文字列の連結、バイト数、エスケープ、比較と不変性
 - 明示的な数値変換。暗黙の数値変換は行いません。
 - 整数の桁あふれや配列の範囲外参照などでは実行を停止します。
 
-## 現在の主な制限
+## 値と外部とのやり取り
 
-再帰、文字列の添字参照、動的配列の伸長、汎用`Option`/`Result`、ファイル・ネットワークI/Oなどは未実装です。機能の正確な対応範囲と今後の計画は一次資料を参照してください。
+[配列](/reference/arrays/)では、保存用のコピーと関数内だけで読むスライスを扱います。[関数](/reference/functions/)では再帰と呼出し深さを説明します。値の有無や処理結果には [Option と Result](/reference/enums-match/) を使えます。
+
+入力、ファイル、子プロセス、SQLite、TCP、C 関数は[標準モジュール](/reference/modules/)と、起動時に渡す接続設定を確認してください。
 
 ## 一次資料
 
 - [言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)
 - [CLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.ja.md)
 - [機能一覧とロードマップ](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.ja.md)
+
+## 実行例
+
+[Option / Result / attempt](/reference/results/) · [入出力 / TCP / SQLite](/reference/io/) · [C / FFI](/reference/ffi/)

@@ -26,8 +26,8 @@ Ceruneソース → HIR → 非SSA MIR → x86-64 LIR
 | HIR → MIR | 評価順、基本ブロック、分岐、所有操作を明示する |
 | MIR → LIR | 指定したx86-64ターゲットの呼出規約、スタックフレーム、命令を選ぶ |
 | LIR → ASM | レジスタ操作、関数の入口・出口、実行時検査や補助処理を展開する |
-| ASM → Object | Cerune内蔵エンコーダが命令を符号化し、シンボルと再配置情報を持つELF64/COFFを作る |
-| Object → 実行ファイル | 利用者が別途リンカと必要なライブラリを指定する |
+| 型付き命令 → Object | SASHIMI が命令を符号化し、シンボルと再配置情報を持つ ELF64 / COFF を作る |
+| Object → 実行ファイル | `build native` が指定された Clang を呼び出し、リンクの記録を残す |
 
 CeruneのNative生成は**MIRを入力**に使います。型推論、genericの展開、言語上の値コピー規則をLIRで決め直すものではありません。
 
@@ -95,9 +95,9 @@ LIRの観測テキストは`cerune-lir-observation-v1`として、ターゲッ�
 cerune emit-obj examples/ir_stages/lir_layout.ceru --target x86_64-unknown-linux-gnu --annotate-origins -o target/lir_layout.o
 ```
 
-`emit-obj`は**`--target`と`-o`の両方が必須**です。Cerune自身が対応するx86-64命令を符号化し、Linux向けELF64またはWindows向けCOFFオブジェクトを生成します。この操作に外部アセンブラは必要ありません。
+`emit-obj` では `--target` と `-o` を指定します。Cerune が命令・オペランド・シンボルを組み立て、同じプロセスで動く [SASHIMI](https://github.com/Cerune-Lang/Sashimi) に渡します。`emit-asm` で保存するテキストを経由せず、Linux 用の ELF64 または Windows 用の COFF を生成します。
 
-ただしObjectは完成した実行ファイルではなく、外部シンボルや再配置が残る場合があります。リンク、必要な実行時ライブラリの指定、生成物の実行は別途行います。Ceruneのエンコーダは任意のx86-64アセンブリを受け取る汎用アセンブラではありません。
+Object に残る外部シンボルを解決して実行ファイルを作るには [`build native`](/cli/overview/) を使います。
 
 ## 同じコンパイルのLIRとASMを保存する
 
@@ -123,7 +123,7 @@ LIRの検証器は、ブロックの参照先、関数・定数のID、フレー
 - [LIRの観測・構造検証](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/lir-observation.ja.md)
 - [MIRからNativeへの変換](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-mir.ja.md)
 - [ASMから機械語までの観測](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-code.ja.md)
-- [自前のx86-64エンコーダ](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-encoder.ja.md)
+- [Cerune と SASHIMI の命令の受渡し](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/design/native-encoder.ja.md)
 - [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/lir_layout.ceru)
 - [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/native_calls.ceru)
 - [CLI](/cli/overview/)
