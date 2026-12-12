@@ -9,6 +9,10 @@ hero:
     - text: Run your first program
       link: /en/guide/getting-started/
       icon: right-arrow
+    - text: Graphics gallery
+      link: /en/examples/gallery/
+      icon: right-arrow
+      variant: secondary
     - text: Open Tint
       link: https://tint.hokutaka.dev/
       icon: external
@@ -33,4 +37,4 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | Run, inspect and build | [CLI](/en/cli/overview/) |
 | Read slices and call C functions | [Examples](/en/examples/overview/) |
 
-[Cerune v0.8.0](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/distribution/v0.8.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.en.md)
+[Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/v0.9.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/cli.en.md)

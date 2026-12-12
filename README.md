@@ -55,3 +55,14 @@ To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENS
 ## License
 
 Site copy and source code are not assigned a new license by this initial scaffold. Decide the site's license before accepting outside contributions.
+
+## Refreshing the gallery
+
+The images and WebAssembly program in public/gallery come from [Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/tree/v0.9.0/examples/gallery) under the [MIT license](public/gallery/LICENSE-MIT.txt). Run these commands from the Cerune root with WABT installed. Copy bloom.wasm and the displayed PNGs from examples/gallery/images into public/gallery.
+
+```sh
+cerune emit-wat examples/gallery/bloom.ceru -o target/bloom.wat
+wat2wasm target/bloom.wat -o target/bloom.wasm
+```
+
+For each slider value from 0 to 12, compare the two output frames with Native using four lines of input (V, 3, the value, Q). Update the SHA-256 values in scripts/check-gallery.mjs after comparison. Run npm run verify to check both languages and the 13 drawings.

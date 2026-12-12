@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "verify": "npm run check && npm run build && node scripts/check-pages.mjs"
+    "verify": "npm run check && npm run build && node scripts/check-pages.mjs && node scripts/check-gallery.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

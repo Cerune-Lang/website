@@ -1,0 +1,22 @@
+---
+title: Graphics gallery
+description: Run a recursive Cerune drawing, replay animations and explore CPU rendering to 8K.
+---
+
+import Gallery from '../../../../components/Gallery.astro';
+
+Open a title to read the Cerune source. Use the slider under the planet to run Bloom in your browser.
+
+<Gallery en />
+
+## Run the examples locally
+
+The play buttons show two loops of recorded frames. Select Still to stop. For live controls, download the [Windows x64 viewer and samples](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0) with the compiler. The [gallery guide](https://github.com/Cerune-Lang/Cerune/tree/v0.9.0/examples/gallery/README.en.md) covers the browser host and PNG writer.
+
+### Follow one wave
+
+Each row contains 20 quads. Two triangles, three lines and two opacity changes per quad make **140 commands**. `std:draw::batch` sends them in one print. The order stays visible in the frame. [Compare measured runs](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/v0.9.0-readiness.en.md).
+
+### From a ray to a pixel
+
+The CPU computes the nearest visible point on a sphere or a ring. Four samples per pixel soften edges. At 7680 × 4320 this takes 132,710,400 samples. Each process returns up to 32 rows to the PNG writer.

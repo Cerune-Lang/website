@@ -123,7 +123,7 @@ The LIR validator checks block targets, function/constant references, frame alig
 - [LIR observation and structural validation](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/lir-observation.en.md)
 - [Native lowering from MIR](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-mir.en.md)
 - [Inspecting assembly and machine code](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-code.en.md)
-- [How Cerune passes instructions to SASHIMI](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/design/native-encoder.en.md)
+- [How Cerune passes instructions to SASHIMI](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/design/native-encoder.en.md)
 - [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/lir_layout.ceru)
 - [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/native_calls.ceru)
 - [CLI](/en/cli/overview/)

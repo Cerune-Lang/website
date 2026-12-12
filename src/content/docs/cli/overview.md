@@ -107,4 +107,4 @@ cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 
 1行目は桁あふれで停止し、理由、式の番号、ソース位置を表示します。[診断の読み方](/internals/overview/)で出力と照合できます。2行目は配列に使える容量を指定します。`--array-heap-limit` と `--string-heap-limit` はそれぞれ既定64 MiBです。`--call-depth-limit` で指定する関数の呼出し深さは既定128です。
 
-[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/design/native-build.ja.md)
+[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/design/native-build.ja.md)
