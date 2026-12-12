@@ -18,18 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout website
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/checkout@v7
         with:
-          node-version: '24'
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build Astro site
-        run: npm run build
+          persist-credentials: false
+      - uses: ./.github/actions/build-site
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

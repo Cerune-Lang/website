@@ -2,22 +2,20 @@ name: Website CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: website-check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: '24'
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Build static website
-        run: npm run build
+          persist-credentials: false
+      - uses: ./.github/actions/build-site

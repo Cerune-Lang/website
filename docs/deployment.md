@@ -42,8 +42,8 @@ Cerune Docs is a static Astro/Starlight site. This repository deploys its
 - DNSが反映するまで時間がかかることがある（GitHubによると最大24時間程度）。
 - サイトはルート `/` を前提にビルドされている。GitHub Pagesのデフォルト
   `/website/` URLを正式な公開URLとして使用しない。
-- PR検証は既存の `.github/workflows/ci.yml` が担当する。
-  `deploy.yml` は `main` のみで動作する。
+- PR では `ci.yml`、`main` では `deploy.yml` が共通の `npm run verify` を実行する。
+  日本語と英語のページ、サイト内のリンクを検査し、合格した `dist/` を `main` から公開する。
 - ドメイン管理者が別途GitHubのドメイン検証を設定する場合はGitHubの指示に従う。
 
 参考: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
