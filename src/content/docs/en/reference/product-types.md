@@ -7,6 +7,8 @@ A **named product type** in Cerune groups several values into named fields. Decl
 
 ## Definitions and construction
 
+Keep the following `Task` declaration for the remaining examples on this page.
+
 ```cerune
 type Task {
     title: string,

@@ -1,12 +1,12 @@
 ---
 title: Cerune Docs
-description: Documentation for Cerune language features, CLI usage, and compiler internals.
+description: Run a Cerune program and trace its calculations and diagnostics back to source.
 template: splash
 hero:
   title: Cerune Docs
-  tagline: Documentation for Cerune language features, usage, and compiler internals.
+  tagline: Run one program four ways and follow a source expression down to its instructions.
   actions:
-    - text: Getting Started
+    - text: Run your first program
       link: /en/guide/getting-started/
       icon: right-arrow
     - text: Open Tint
@@ -15,18 +15,22 @@ hero:
       variant: minimal
 ---
 
-Cerune is an experimental programming language supporting static typing, direct IR execution, VM execution, and code generation in multiple formats.
+Cerune is an experimental, statically typed language. Where does this addition take place?
 
-## Documentation
+```cerune
+count: i64 = 40;
+additional: i64 = 2;
+print(count + additional);
+```
 
-- **[Getting Started](/en/guide/getting-started/)** — Installation, source validation, and execution.
-- **[Language Reference](/en/reference/overview/)** — Types, syntax, supported features, and limitations.
-- **[CLI](/en/cli/overview/)** — Validation, execution, generation, and observation commands.
-- **[Compiler Internals](/en/internals/overview/)** — IR, MIR, SSA, execution paths, and code generation.
-- **[Examples](/en/examples/overview/)** — Programs maintained in the core repository and how to run them.
+The output is **42**. [Follow the compilation](/en/internals/overview/) to find `add.i64` in the intermediate representation and the VM instructions.
 
-## Source documents
+| Task | Guide |
+| --- | --- |
+| See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
+| Understand types and copying | [Language reference](/en/reference/overview/) |
+| Name an app and test its input and output | [Projects](/en/guide/projects/) |
+| Run, inspect and build | [CLI](/en/cli/overview/) |
+| Read slices and call C functions | [Examples](/en/examples/overview/) |
 
-This website is **secondary explanatory documentation**. For precise definitions and implementation limits, consult the [Cerune language reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md) and [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.en.md).
-
-[Tint](https://tint.hokutaka.dev/) provides an interface for inspecting Cerune source and compiler outputs.
+[Cerune v0.8.0](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/distribution/v0.8.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.en.md)

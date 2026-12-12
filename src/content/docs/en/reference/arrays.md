@@ -72,10 +72,44 @@ Iteration **evaluates and copies the subject once at loop entry**. Updating the 
 
 `array_len` returns the **outermost length** of a nested array. For UTF-8 string byte lengths, use `byte_len` instead.
 
-## Limitations and memory budgets
+## Appending and capacity
 
-- Growing or appending to a dynamic array, borrowed slices, and dynamic arrays inside `const` are not implemented.
-- Dynamic array element storage has a default budget of 64 MiB, configurable with `--array-heap-limit <bytes>`. This is not a process-wide physical memory cap.
+`array_append(values, item)` returns an independent array with an extra element. To reuse reserved space on a mutable array, check the result as shown below.
+
+```sh
+cerune run examples/dynamic_arrays/reserve_retry.ceru
+```
+
+The [example](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/dynamic_arrays/reserve_retry.ceru) starts with `[10]`. The array is full, so `array_try_push` returns `false`. After `array_reserve(values, 3)`, retrying returns `true`. The array now holds `[10, 20]` with capacity 3. The earlier copy still holds `[10]`.
+
+## Borrow a range
+
+In [field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/dynamic_arrays/field_slice.ceru), `total(borrow packet.body.bytes[2 .. 4])` reads the last two bytes of `00 FF 0D 0A` without copying them. The range starts at index 2 and ends before 4. The sum is 13 + 10 = 23.
+
+Declare the parameter as `borrow bytes: [u8]`. In loops, `in borrow values` reads the original array. Use `array_copy` to keep an owned copy after the call.
+
+## Search within a slice
+
+```cerune
+import "std:bytes" as scan;
+data: [u8; 4] = [65u8, 0u8, 13u8, 10u8];
+lf: [u8; 1] = [10u8];
+print(scan::find(borrow data[1 .. 4], borrow lf));
+print(scan::starts_with(borrow data[1 .. 4], borrow lf));
+```
+
+```text
+data          41  00  0D  0A
+index          0   1   2   3
+data[1 .. 4]      00  0D  0A
+index              0   1   2
+```
+
+The search starts at NUL. LF is at index 3 in the original array and index 2 in the slice. The program prints `Some{value: 2}` and `false`.
+
+## Memory limit
+
+- The default limit on dynamic array element storage is 64 MiB. Set it with `--array-heap-limit <bytes>`.
 - Copying may require both the original and new allocations at the same time.
 - LLVM, QBE, and some other output paths require explicit targets or external tools. See the primary documentation for backend-specific constraints.
 

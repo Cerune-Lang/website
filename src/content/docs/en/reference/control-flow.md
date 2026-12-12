@@ -88,6 +88,8 @@ match value {
 
 `match` can be used as **either a statement or an expression**. Statement arms have the form `=> { statements... }`; expression arms use `=> expression`. For an expression, every arm must produce a compatible result type.
 
+Use `Lookup` and `value` from the preceding example.
+
 ```cerune
 label: string = match value {
     Lookup::Found { text: text } => text,

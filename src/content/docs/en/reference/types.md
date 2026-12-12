@@ -15,7 +15,7 @@ Cerune is a statically typed language. Types are resolved during source validati
 | Boolean | `bool` | `true`, `false`, logical operations, and comparisons |
 | Strings | `string` | Immutable UTF-8 strings. Output, equality comparison, and concatenation |
 
-Use `concat` to concatenate strings and `byte_len` to get the number of **UTF-8 bytes**. Counting characters and string indexing are not implemented. See [Strings](/en/reference/strings/) for details.
+Use `concat` to join strings, `byte_len` for UTF-8 bytes and `scalar_count` from `std:string` for Unicode scalar values. [Strings](/en/reference/strings/)
 
 :::note
 A type's numeric range is not the same as its storage width. In the current implementation, smaller integer types also occupy 64-bit storage regions in generated code; changing `i64` to `i8` does not necessarily reduce memory usage.
@@ -32,7 +32,7 @@ A type's numeric range is not the same as its storage width. In the current impl
 
 `array_len` returns the outer array length as `i64` for both array kinds. Changes to a copied array do not modify the original array.
 
-**Current limitations:** Appending or growing a dynamic array and borrowing slices are not implemented. Named product-type fields cannot be assigned directly; construct a new value and reassign the whole binding. Generic `Option`/`Result` types are also not implemented.
+[Dynamic arrays](/en/reference/arrays/) support appends and borrowed ranges. To change a product field, construct a new value with `..base` and reassign the binding. `Option<T>` and `Result<T, E>` are enums from [standard modules](/en/reference/modules/).
 
 See [Arrays](/en/reference/arrays/) for array operations, [Product Types](/en/reference/product-types/) for named product definitions and updates, and [Enums and Match](/en/reference/enums-match/) for sum types and pattern matching.
 

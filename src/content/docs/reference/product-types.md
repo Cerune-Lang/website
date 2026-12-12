@@ -7,6 +7,8 @@ Ceruneの**名前付き積型（product type）**は、複数の値を名前付�
 
 ## 型の定義と値の構築
 
+このページでは以降のコードでも次の `Task` 定義を使います。
+
 ```cerune
 type Task {
     title: string,

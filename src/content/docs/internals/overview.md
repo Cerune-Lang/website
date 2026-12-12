@@ -1,54 +1,60 @@
 ---
 title: コンパイラ内部
-description: Ceruneの中間表現、実行経路、コード生成。
+description: 足し算の命令と、桁あふれで停止した式をソースまで追います。
 ---
 
-Ceruneはソースコードから中間表現を生成し、複数の方法で実行・コード生成を行います。このページでは、各経路の役割をまとめます。
+型と名前を解決した Cerune IR（HIR）から、次のように実行・生成が進みます。
 
-## 中間表現と実行経路
+```text
+.ceru → HIR ┬─ run
+            ├─ Bytecode → run-vm
+            ├─ MIR ┬─ run-mir
+            │      ├─ SSA → run-mir … --ssa
+            │      └─ [--ssa] → x86-64 LIR → ASM / Object → link
+            └─ C / LLVM IR / QBE IR / WAT
+```
 
-| 項目 | 内容 |
-| --- | --- |
-| Cerune IR | 型や参照を解決した共通の中間表現 |
-| MIR | 制御フローや操作を明示した中間表現 |
-| SSA | MIRをSSA形式に変換する経路 |
-| VM | Cerune bytecodeを使う実行経路 |
-| コード生成 | C、LLVM IR、QBE IR、WAT、Native ASM、Objectなど |
+[HIR](/internals/ir/) · [MIR](/internals/mir/) · [SSA](/internals/ssa/) · [VM](/internals/vm/) · [LIR / Native](/internals/lir-native/)
 
-## Cerune IR（HIR）
+## 足し算を見つける
 
-型や名前の解決結果、NodeIdとソース位置、IRの直接実行とMIRへの変換については[Cerune IR（HIR）](/internals/ir/)を参照してください。
-
-## MIR
-
-基本ブロック、型付き局所値、分岐、所有操作、MIRの直接実行については[MIR](/internals/mir/)を参照してください。
-
-## SSA
-
-SSAへの変換、ブロック引数、合流する値の受け渡し、直接実行、Native生成は[SSA](/internals/ssa/)を参照してください。
-
-## VM・Bytecode
-
-Bytecode命令、VMの評価スタックと関数フレーム、実行時エラーは[VM・Bytecode](/internals/vm/)を参照してください。
-
-## LIR・Nativeコード生成
-
-MIRからのx86-64 LIR変換、ASMとObjectの生成、ターゲット別の呼出規約は[LIR・Nativeコード生成](/internals/lir-native/)を参照してください。
-
-## コマンド例
-
-Ceruneリポジトリのルートで実行します。
+本体の [examples/hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/hello.ceru) で `total` に保存する値は `count + additional` です。
 
 ```sh
 cerune emit-ir examples/hello.ceru
-cerune emit-mir examples/hello.ceru
-cerune run-vm examples/hello.ceru
+cerune emit-bytecode examples/hello.ceru
 ```
 
-`observe`コマンドでは同じコンパイルからソース情報、複数の中間表現、生成物との対応情報を保存できます。`--target`と新しい出力ディレクトリの`-o`指定が必要です。詳しくは[CLIの仕様](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.ja.md)を確認してください。
+v0.8.0 の出力から同じ計算を抜き出します。
 
-## 一次資料
+```text
+#4 %total@2: i64 = #5 add.i64(#6 %count@0:i64, #7 %additional@1:i64)
 
-- [コンパイラ設計文書](https://github.com/Cerune-Lang/Cerune/tree/master/docs/design)
-- [CLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.ja.md)
-- [Tint（生成結果の表示）](https://tint.hokutaka.dev/)
+0004  load 0        ; count
+0005  load 1        ; additional
+0006  add.i64
+0007  store 2       ; total
+```
+
+HIR の `#5` はこのコンパイルでの加算式の番号です。VM は2つの値を順に読み、命令 `0006` で加算し、結果をスロット2に保存します。
+
+[図でスタックと出力の変化を追う](/guide/bytecode/)
+
+## 変換前後を残す
+
+```sh
+cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu --ssa --lir -o hello-observation
+```
+
+新しいディレクトリを指定します。`program.mir.txt` で変換前、`program.ssa.txt` で SSA 変換後、`program.ssa-map.txt` で対応を確認できます。`observe` は実行前に生成物を保存します。`sources.json` にソース本文が入るため、共有前に確認してください。
+
+## どの式で停止したか
+
+```sh
+cerune run examples/runtime_failures/hello_cerune.ceru --diagnostic-format runtime-v1
+cerune run-vm examples/runtime_failures/hello_cerune.ceru --diagnostic-format runtime-v1
+```
+
+どちらも挨拶、`f32` と `f64` の計算結果を表示します。その後、`u8` の 255 に1を足す式で `integer-overflow` が発生し、最後の `99` は出ません。診断の `node` は式の番号、`bytes` はソース中のバイト範囲です。改行を変えると位置も変わるので、同じファイルで比較します。
+
+[停止するサンプル](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/runtime_failures/hello_cerune.ceru) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.ja.md)

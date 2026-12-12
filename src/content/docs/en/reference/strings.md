@@ -84,11 +84,20 @@ print("A\0B" == "A");          // false
 
 `print(value);` writes the string contents unchanged and appends one LF. Existing line breaks and NUL bytes are preserved. By contrast, observation text for IR and bytecode escapes control characters.
 
-## Memory budgets and limitations
+## String storage
 
-Dynamic strings created with `concat` have a default **64 MiB** live-data budget, configurable with `--string-heap-limit <bytes>`. Compile-time `const` evaluation uses a separate budget.
+Dynamic strings created with `concat` have a default **64 MiB** live-data limit, configurable with `--string-heap-limit <bytes>`. Compile-time `const` evaluation uses a separate limit.
 
-**Not implemented:** String indexing, character counts, ordering comparisons, numeric conversions, and in-place substring updates. Strings do not implicitly convert to other types.
+## Bytes and Unicode scalar values
+
+```cerune
+import "std:string" as str;
+text: string = "空";
+print(byte_len(text));           // 3
+print(str::scalar_count(text));  // 1
+```
+
+`str::byte_at(text, 0)` reads the first UTF-8 byte. A visible character with combining marks can contain several scalar values. Use `std:num` or `std:num::float` to parse numbers.
 
 Strings are supported across generation routes, but LLVM and QBE emission require `--target` when strings are used. See the [CLI guide](/en/cli/overview/).
 

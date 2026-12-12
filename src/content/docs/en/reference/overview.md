@@ -53,12 +53,18 @@ See [Modules](/en/reference/modules/) for file imports, `pub` visibility, namesp
 - Explicit numeric conversions; no implicit numeric conversions.
 - Integer overflow and out-of-bounds array access cause runtime failures.
 
-## Current limitations
+## Values and external operations
 
-Recursion, string indexing, dynamic array growth, generic `Option`/`Result`, and file/network I/O are not implemented. Refer to the primary sources for the supported features, limitations, and planned work.
+[Arrays](/en/reference/arrays/) covers owned copies and borrowed slices. [Functions](/en/reference/functions/) explains recursion and call depth. [Option and Result](/en/reference/enums-match/) represent missing values and operation outcomes.
+
+See [standard modules](/en/reference/modules/) for input, files, subprocesses, SQLite, TCP, C functions and their launch settings.
 
 ## Primary sources
 
 - [Language reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md)
 - [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.en.md)
 - [Feature status and roadmap](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.en.md)
+
+## Worked examples
+
+[Option / Result / attempt](/en/reference/results/) · [I/O / TCP / SQLite](/en/reference/io/) · [C / FFI](/en/reference/ffi/)

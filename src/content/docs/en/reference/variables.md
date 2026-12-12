@@ -26,7 +26,7 @@ Do not repeat the type annotation when assigning to an existing binding. Assigni
 
 ## Type inference (infer)
 
-`infer` determines the type from the declaration's initializer. It does not make a binding dynamically typed.
+`count: i64 = 40;` and `let count: i64 = 40;` declare the same binding. In ordinary declarations and `for` initializers, `count: = 40;` is short for `count: infer = 40;`. The colon marks a declaration. Array iteration bindings still need a type or `infer`.
 
 ```cerune
 mut value: infer = 1; // i64

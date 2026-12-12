@@ -1,32 +1,36 @@
 ---
 title: Cerune Docs
-description: Ceruneの言語機能、CLI、コンパイラ内部の解説。
+description: Cerune のプログラムを実行し、計算や停止理由をソースと照合する方法。
 template: splash
 hero:
   title: Cerune Docs
-  tagline: Ceruneの言語機能、使い方、コンパイラの実装を解説します。
+  tagline: 同じプログラムを4通りに実行し、ソースの式がどの命令になるか確かめます。
   actions:
-    - text: はじめに
+    - text: 最初のプログラム
       link: /guide/getting-started/
       icon: right-arrow
-    - text: Tintを開く
+    - text: Tint で試す
       link: https://tint.hokutaka.dev/
       icon: external
       variant: minimal
 ---
 
-Ceruneは、静的型付け、IR直接実行、VM実行、複数形式へのコード生成に対応する実験的なプログラミング言語です。
+Cerune は静的型付けの実験用プログラミング言語です。たとえば次の足し算はどこで実行されるでしょうか。
 
-## ドキュメント
+```cerune
+count: i64 = 40;
+additional: i64 = 2;
+print(count + additional);
+```
 
-- **[はじめに](/guide/getting-started/)** — インストール方法、構文検査、プログラムの実行。
-- **[言語リファレンス](/reference/overview/)** — 型、構文、実装済みの機能と制限。
-- **[CLI](/cli/overview/)** — 検査、実行、コード生成、観測コマンド。
-- **[コンパイラ内部](/internals/overview/)** — IR、MIR、SSA、実行経路、コード生成。
-- **[サンプル](/examples/overview/)** — 本体リポジトリのコード例と実行方法。
+出力は **42** です。[生成過程を見る](/internals/overview/)では、足し算を表す `add.i64` を中間表現と VM の命令列で探します。
 
-## 情報の参照元
+| 試したいこと | 手順 |
+| --- | --- |
+| 42 がいつ出力されるか調べる | [VM の11命令を追う](/guide/bytecode/) |
+| 値の型やコピーの規則を調べる | [言語リファレンス](/reference/overview/) |
+| アプリに名前を付け、入力と出力をテストする | [プロジェクト](/guide/projects/) |
+| 実行・観測・ビルドを使い分ける | [CLI](/cli/overview/) |
+| 配列の一部を読み、C 関数を呼ぶ | [サンプル](/examples/overview/) |
 
-このサイトはCeruneの仕様を読みやすく説明するための**二次資料**です。正確な定義や実装上の制限は、[Cerune本体の言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)と[CLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.ja.md)を参照してください。
-
-[Tint](https://tint.hokutaka.dev/)ではCeruneのコードとコンパイラの生成結果を確認できます。
+[Cerune v0.8.0](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/distribution/v0.8.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/reference/cli.ja.md)

@@ -26,8 +26,8 @@ The default route lowers non-SSA MIR directly. When `--ssa` is specified, Cerune
 | HIR → MIR | Make evaluation order, basic blocks, branches, and ownership operations explicit |
 | MIR → LIR | Choose x86-64 operations, stack-frame layout, and the selected target's calling convention |
 | LIR → ASM | Expand register operations, prologues, epilogues, runtime checks, and helpers |
-| ASM → Object | Cerune's built-in encoder produces instruction bytes, symbols, and relocations in ELF64/COFF |
-| Object → executable | The caller supplies a separate linker and the required libraries |
+| Typed instructions → Object | SASHIMI encodes instructions, symbols and relocations in ELF64 or COFF |
+| Object → executable | `build native` invokes the specified Clang driver and records the link |
 
 The Native route **takes MIR as input**. LIR does not redo type inference, generic expansion, or Cerune's value-copy semantics.
 
@@ -95,9 +95,9 @@ Identifiers from different stages must not be treated as one numbering system. A
 cerune emit-obj examples/ir_stages/lir_layout.ceru --target x86_64-unknown-linux-gnu --annotate-origins -o target/lir_layout.o
 ```
 
-`emit-obj` **requires both `--target` and `-o`**. Cerune encodes the supported x86-64 instructions itself and produces an ELF64 object for Linux or COFF for Windows, without invoking an external assembler.
+`emit-obj` requires `--target` and `-o`. Cerune selects instructions, operands and symbols and passes them directly to [SASHIMI](https://github.com/Cerune-Lang/Sashimi) in the same process. It produces ELF64 for Linux or COFF for Windows without parsing the text from `emit-asm`.
 
-An object is not a finished executable and may contain unresolved symbols and relocations. Linking, providing runtime libraries, and execution remain separate steps. Cerune's encoder is not a general assembler accepting arbitrary x86-64 source.
+Use [`build native`](/en/cli/overview/) to link the object and resolve external symbols.
 
 ## Observe LIR and ASM from one compilation
 
@@ -123,7 +123,7 @@ The LIR validator checks block targets, function/constant references, frame alig
 - [LIR observation and structural validation](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/lir-observation.en.md)
 - [Native lowering from MIR](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-mir.en.md)
 - [Inspecting assembly and machine code](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-code.en.md)
-- [Built-in x86-64 encoder](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-encoder.en.md)
+- [How Cerune passes instructions to SASHIMI](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/design/native-encoder.en.md)
 - [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/lir_layout.ceru)
 - [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/native_calls.ceru)
 - [CLI](/en/cli/overview/)

@@ -88,6 +88,8 @@ match value {
 
 `match`は**文と式の両方**に対応します。文の分岐は`=> { 文... }`、式の分岐は`=> 式`です。式の場合は、すべての分岐結果の型を揃えます。
 
+直前の `Lookup` と `value` を使います。
+
 ```cerune
 label: string = match value {
     Lookup::Found { text: text } => text,

@@ -18,7 +18,7 @@ Cerune source → parsing and type checking → Cerune IR (HIR)
 
 ## Programs and instructions
 
-Bytecode holds entry instructions, per-function instruction sequences, type and slot information, and string/array memory budgets.
+Bytecode holds entry instructions, per-function instruction sequences, type and slot information, and string/array memory limits.
 
 | Instruction / element | Purpose |
 | --- | --- |
@@ -63,15 +63,15 @@ The program prints `2` from `accept(2)`, followed by the final total `4`. It doe
 
 The `emit-bytecode` output lets you inspect function instruction sequences, conditional jumps, their destinations, and local slots. **An instruction listing is not an execution trace**; compare execution output to understand which branches were taken.
 
-## Arrays, strings, and memory budgets
+## Arrays, strings, and memory limits
 
 The VM handles owned string and array values according to bytecode allocation, retain, and release instructions. It preserves Cerune's value-copy and short-circuit semantics.
 
-`--array-heap-limit <bytes>` budgets live dynamic array element storage, and `--string-heap-limit <bytes>` budgets live dynamic string payloads. Both default to 64 MiB independently. Neither is a total OS or process physical memory cap.
+`--array-heap-limit <bytes>` limits live dynamic array element storage, and `--string-heap-limit <bytes>` limits live dynamic string payloads. Both default to 64 MiB independently. Neither is a total OS or process physical memory cap.
 
 ## Runtime failures and source positions
 
-The VM reports division by zero, integer overflow, invalid array indices, and memory budget exhaustion. It also distinguishes inconsistent bytecode operations, such as stack underflow or uninitialized local reads.
+The VM reports division by zero, integer overflow, invalid array indices, and storage limits being exceeded. It also distinguishes inconsistent bytecode operations, such as stack underflow or uninitialized local reads.
 
 Each internal instruction retains either an originating HIR `NodeId` and source `Span`, or a marker identifying a **compiler-generated instruction**. VM failures record an instruction index, and the CLI can associate that instruction with a source location.
 

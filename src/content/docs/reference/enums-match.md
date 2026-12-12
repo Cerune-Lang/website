@@ -67,6 +67,8 @@ print(describe(lookup("other")));
 
 戻り値ではなく処理を実行したい場合は、`=> { 文... }`という**文の分岐**を使います。
 
+直前の `Lookup` と `lookup` を使います。
+
 ```cerune
 match lookup("intro") {
     Lookup::Found { title: title } => { print(title); },
@@ -106,10 +108,20 @@ match lookup("intro") {
 
 - `enum`のフィールドへの直接アクセスや代入、名前付き積型の`..base`更新式は使用できません。
 - パターン全体のワイルドカードと入れ子パターンは未対応です（フィールドを捨てる`field: _`は対応）。
-- 選択肢のフィールドの既定値、ジェネリック`enum`、組み込みの汎用`Option`/`Result`、暗黙のエラー伝播は未実装です。
+- 値付きの選択肢を作るときはフィールドを指定します。エラーを返すか、処理を続けるかは `match` に書きます。
 - 値として無限の大きさになる再帰的な型は使用できません。
 
 直和型全体の`==`・`!=`と`print`には対応しています。比較・表示の規則は[複合値の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/aggregate-values.ja.md)を参照してください。
+
+## Option / Result
+
+`std:option` の `Option<T>` は `Some` と `None`、`std:result` の `Result<T, E>` は成功値とエラーを表します。次の例は配列の先頭を読み、空の配列なら理由を返します。出力は `42` と `empty` です。
+
+```sh
+cerune run examples/modules/option_result.ceru
+```
+
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/modules/option_result.ceru)
 
 ## サンプルと一次資料
 

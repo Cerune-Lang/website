@@ -9,6 +9,8 @@ Ceruneでは、`import`で別の`.ceru`ファイルにある型・関数・定�
 
 `import "相対パス.ceru" as 別名;`を、関数や型の定義、実行文より前に書きます。
 
+以下の2つのコードを `main.ceru` と `values.ceru` に保存し、同じディレクトリで `cerune run main.ceru` を実行すると `7` が表示されます。
+
 ```cerune
 // main.ceru
 import "values.ceru" as values;
@@ -28,7 +30,7 @@ pub fn reading(amount: u64) -> Reading {
 }
 ```
 
-`values::Reading`は型、`values::reading`は関数を参照します。**importの別名は、そのimportを書いたファイル内だけ**で有効です。利用する側の各ファイルに、必要なimportを明示します。
+`values::Reading` は型、`values::reading` は関数です。通常の `import` の別名はそのファイルで使います。別名も公開するには `pub import "values.ceru" as values;` と書きます。このファイルを `api` として読み込むと `api::values::Reading` で同じ型を参照できます。
 
 ## 公開範囲（pub）
 
@@ -64,19 +66,32 @@ CLIを実行した作業ディレクトリや環境変数から、import先を�
 
 import先に`main`関数があっても自動実行しません。プログラムの入口には、従来どおりトップレベル実行文か引数なしの`fn main() -> void`を使います。
 
-## 仮想標準モジュール
+## 同梱の標準モジュール
 
-ファイル以外に、`std:`形式の仮想標準モジュールをimportできます。現在は`std:io`が用意されています。
+`std:` で始まるモジュールはコンパイラが提供します。`emit-sources` で利用したモジュールの本文と利用者のファイルを確認できます。
 
 ```cerune
-import "std:io" as io;
+import "std:bytes" as scan;
+data: [u8] = array_copy([65u8, 0u8, 66u8]);
+needle: [u8] = array_copy([0u8]);
+print(scan::find(borrow data, borrow needle));
 ```
 
-`io::read_line(max_bytes)`は行入力を行い、`io::ReadLine`の値を返します。対応するホスト接続や実行ターゲットには制限があります。**Windowsコンソール入力は未対応**です。詳しくは[標準モジュールの設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/standard-modules.ja.md)を参照してください。
+真ん中の NUL バイトは位置1にあります。`find` は位置を `Option<i64>` で返します。空の検索語は位置0で一致します。
 
-## 現在の制限
+| モジュール | 用途と起動時の指定 |
+| --- | --- |
+| `std:option` / `std:result` / `std:runtime` | 値の有無、成功・失敗、`attempt` による対応式の停止理由 |
+| `std:string` / `std:bytes` | UTF-8 の変換、バイト列の検索・先頭一致 |
+| `std:num` / `std:num::float` | 整数・浮動小数点数の読取り |
+| `std:env` / `std:io` | 引数と `read_line` による行入力。Windows はファイルかパイプを使用 |
+| `std:fs` / `std:fs::bytes` | テキスト・バイナリファイル · `--file-root` |
+| `std:process` / `std:process::run` | 登録した子プロセス · `--process-config` |
+| `std:db` / `std:db::run` | SQLite · `--db-config` |
+| `std:net::tcp` / `std:net::tcp::server` | TCP 接続・待受け · `--tcp-config` |
+| `std:ffi` | 登録した C 関数 · `--ffi-config` |
 
-再export、ワイルドカードimport、複数段のモジュール参照、外部の実行時変数へのアクセス、可変なモジュール共有状態は未実装です。パッケージ配布・バージョン解決・動的ロードも対象外です。
+接続先と操作の許可は実行者が指定します。各経路で使える機能は[本体のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/README.md)で確認してください。外部ライブラリの版とソースの記録には[プロジェクト](/guide/projects/)を使います。
 
 ## サンプルと一次資料
 
@@ -87,3 +102,7 @@ import "std:io" as io;
 - [モジュールのサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/master/examples/modules/README.md)
 
 このページは仕様の要約です。名前解決、公開範囲、パスの検査、依存ファイルの扱いは[言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)と[モジュールの設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/modules.ja.md)を参照してください。
+
+## 実行例
+
+[Option / Result / attempt](/reference/results/) · [入出力 / TCP / SQLite](/reference/io/) · [C / FFI](/reference/ffi/)

@@ -1,49 +1,46 @@
 ---
-title: Getting Started
-description: Install Cerune and use the basic CLI commands.
+title: Getting started
+description: Install Cerune v0.8.0 and compare four execution routes.
 ---
 
-This page covers installation, source validation, and program execution.
+## Choose a download
 
-## Installation
-
-Download a distribution for Windows, Linux, or macOS from [GitHub Releases](https://github.com/Cerune-Lang/Cerune/releases). See the [core README](https://github.com/Cerune-Lang/Cerune/blob/master/README.md) for version-specific packages and installation instructions.
-
-With Rust and Cargo installed, you can run Cerune from source:
+Choose the [v0.8.0 download](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.8.0) for Windows x64, Linux x64 or ARM64, or macOS Intel or Apple Silicon. Follow the [installation instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/docs/distribution/compiler/README.en.md). Check for glibc 2.34 or later on Linux.
 
 ```sh
-git clone https://github.com/Cerune-Lang/Cerune.git
+cerune --version
+```
+
+## Create a file
+
+Save these three lines as `hello.ceru`.
+
+```cerune
+count: i64 = 40;
+additional: i64 = 2;
+print(count + additional);
+```
+
+Check the file and run it four ways from the same directory.
+
+```sh
+cerune check hello.ceru
+cerune run hello.ceru
+cerune run-mir hello.ceru
+cerune run-mir hello.ceru --ssa
+cerune run-vm hello.ceru
+```
+
+`check` validates syntax and types. The next four commands run HIR, MIR, SSA and the VM in order. Each prints `42`. Run `cerune emit-ir hello.ceru` to see the typed addition, `add.i64`.
+
+## Use the repository examples
+
+Paths beginning with `examples/` on this site are relative to the checkout below.
+
+```sh
+git clone --branch v0.8.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-cargo run --quiet -- run examples/hello.ceru
-```
-
-The example prints `42`.
-
-## CLI commands
-
-If `cerune` is installed, run these commands from the Cerune repository root:
-
-```sh
-cerune check examples/hello.ceru
 cerune run examples/hello.ceru
-cerune emit-ir examples/hello.ceru
 ```
 
-| Command | Behavior |
-| --- | --- |
-| `check` | Checks syntax, semantics, and types without running the program. |
-| `run` | Executes Cerune IR directly. |
-| `emit-ir` | Outputs Cerune IR after type and name resolution. |
-| `run-vm` | Executes the program using Cerune VM. |
-
-:::note
-Passing `check` does not guarantee support in every code-generation path. Confirm compatibility with the Cerune version you use.
-:::
-
-## Details
-
-- [CLI guide](/en/cli/overview/)
-- [CLI reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.en.md)
-- [hello.ceru (primary source)](https://github.com/Cerune-Lang/Cerune/blob/master/examples/hello.ceru)
-- [Language Reference](/en/reference/overview/)
-- [Tint](https://tint.hokutaka.dev/)
+With Rust and Cargo, the last command can also be written as `cargo run --quiet -- run examples/hello.ceru`. The repository example stores the sum in `total` before printing it. [Read the instructions](/en/internals/overview/) · [Create a project](/en/guide/projects/)

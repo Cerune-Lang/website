@@ -67,6 +67,8 @@ Each `=> expression` arm must produce a **compatible result type**. A contextual
 
 Use `=> { statements... }` to **execute statements** instead of producing a match result.
 
+Use `Lookup` and `lookup` from the preceding example.
+
 ```cerune
 match lookup("intro") {
     Lookup::Found { title: title } => { print(title); },
@@ -106,10 +108,20 @@ See the official [sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/ma
 
 - Direct field access or assignment on an enum value, and `..base` product updates for enums, are not supported.
 - Whole-arm wildcards and nested patterns are not supported (discarding one field with `field: _` **is** supported).
-- Payload defaults, generic enum declarations, built-in generic `Option`/`Result`, and implicit error propagation are not implemented.
+- Supply the fields when constructing a variant with a payload. Use `match` to decide whether to return an error or continue.
 - Recursive value types requiring infinite storage are rejected.
 
 Whole-enum `==`, `!=`, and `print` are supported. See [aggregate value rules](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/aggregate-values.en.md) for the exact comparison and display behavior.
+
+## Option / Result
+
+`Option<T>` from `std:option` represents `Some` or `None`. `Result<T, E>` from `std:result` carries a success value or an error. The example reads the first element and returns a reason for an empty array. It prints `42` and `empty`.
+
+```sh
+cerune run examples/modules/option_result.ceru
+```
+
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/modules/option_result.ceru)
 
 ## Examples and primary sources
 

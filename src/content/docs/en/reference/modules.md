@@ -9,6 +9,8 @@ Cerune uses `import` to access types, functions, and constants defined in other 
 
 Write `import "relative/path.ceru" as alias;` before definitions and executable statements.
 
+Save the next two blocks as `main.ceru` and `values.ceru` in the same directory. Running `cerune run main.ceru` there prints `7`.
+
 ```cerune
 // main.ceru
 import "values.ceru" as values;
@@ -28,7 +30,7 @@ pub fn reading(amount: u64) -> Reading {
 }
 ```
 
-`values::Reading` refers to an imported type; `values::reading` refers to an imported function. **An import alias is local to the file declaring it.** Every file that uses a dependency must declare its own import.
+`values::Reading` names a type and `values::reading` a function. An ordinary import alias is local to its file. With `pub import "values.ceru" as values;` a caller importing that file as `api` can refer to the same type as `api::values::Reading`.
 
 ## Visibility (pub)
 
@@ -64,19 +66,32 @@ Top-level variable bindings and executable statements such as `print` are not al
 
 An imported `main` function does not execute automatically. The entry file uses either top-level executable statements or a parameterless `fn main() -> void`.
 
-## Virtual standard modules
+## Bundled standard modules
 
-Cerune also supports `std:` virtual module names. Currently, `std:io` is recognized:
+The compiler supplies modules starting with `std:`. Use `emit-sources` to inspect their source alongside your files.
 
 ```cerune
-import "std:io" as io;
+import "std:bytes" as scan;
+data: [u8] = array_copy([65u8, 0u8, 66u8]);
+needle: [u8] = array_copy([0u8]);
+print(scan::find(borrow data, borrow needle));
 ```
 
-`io::read_line(max_bytes)` reads a line and returns an `io::ReadLine` value. Support depends on the input host and execution target; **Windows console input is not supported**. See the [standard module design](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/standard-modules.en.md).
+The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An empty needle matches at index 0.
 
-## Current limitations
+| Modules | Use and launch settings |
+| --- | --- |
+| `std:option` / `std:result` / `std:runtime` | Optional values, results and stop reasons for expressions supported by `attempt` |
+| `std:string` / `std:bytes` | UTF-8 conversion, byte search and prefix matching |
+| `std:num` / `std:num::float` | Parse integers and floating-point numbers |
+| `std:env` / `std:io` | Arguments and `read_line` input. Use files or pipes on Windows |
+| `std:fs` / `std:fs::bytes` | Text and binary files · `--file-root` |
+| `std:process` / `std:process::run` | Registered child processes · `--process-config` |
+| `std:db` / `std:db::run` | SQLite · `--db-config` |
+| `std:net::tcp` / `std:net::tcp::server` | TCP connections and listeners · `--tcp-config` |
+| `std:ffi` | Registered C functions · `--ffi-config` |
 
-Re-exports, wildcard imports, nested module paths, importing runtime variable values, and shared mutable module state are not supported. Package distribution, version resolution, and dynamic loading are also unsupported.
+The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.8.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
 
 ## Examples and primary sources
 
@@ -87,3 +102,7 @@ Re-exports, wildcard imports, nested module paths, importing runtime variable va
 - [Module examples](https://github.com/Cerune-Lang/Cerune/blob/master/examples/modules/README.en.md)
 
 This page summarizes the specification. For precise name resolution, visibility, path checks, and dependency loading behavior, consult the [language reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md) and [module design](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/modules.en.md).
+
+## Worked examples
+
+[Option / Result / attempt](/en/reference/results/) · [I/O / TCP / SQLite](/en/reference/io/) · [C / FFI](/en/reference/ffi/)
