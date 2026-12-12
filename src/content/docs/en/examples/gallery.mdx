@@ -17,6 +17,8 @@ The play buttons show two loops of recorded frames. Select Still to stop. For li
 
 Each row contains 20 quads. Two triangles, three lines and two opacity changes per quad make **140 commands**. `std:draw::batch` sends them in one print. The order stays visible in the frame. [Compare measured runs](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/v0.9.0-readiness.en.md).
 
+On Windows x64, a Native replay of 38 frames took 860 ms with batching and 2735 ms with individual writes. HIR, MIR, SSA and VM took longer to format batches in the [single-frame test](https://github.com/Cerune-Lang/Cerune/issues/469). For dense animations use the Native build.
+
 ### From a ray to a pixel
 
 The CPU computes the nearest visible point on a sphere or a ring. Four samples per pixel soften edges. At 7680 × 4320 this takes 132,710,400 samples. Each process returns up to 32 rows to the PNG writer.

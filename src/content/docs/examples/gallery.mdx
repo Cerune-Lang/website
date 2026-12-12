@@ -17,6 +17,8 @@ import Gallery from '../../../components/Gallery.astro';
 
 水面の1行には四角形が20個あります。1個につき三角形2枚、線3本、透明度の変更2回。合計 **140命令** を `std:draw::batch` でまとめて送り、画面の記録から元の順番を確認できます。[所要時間の比較](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/v0.9.0-readiness.ja.md)
 
+Windows x64 の Native で38画面を再生すると、個別送信で2735ミリ秒、一括送信で860ミリ秒でした。HIR・MIR・SSA・VM の[1画面の試験](https://github.com/Cerune-Lang/Cerune/issues/469)では一括送信のほうが時間を要しました。図形の多いアニメーションには Native ビルドを推奨します。
+
 ### 光線から画素へ
 
 CPU が球や環に当たった光線の交点を求め、手前に見える面の色を計算します。輪郭を滑らかにするために各画素を4点で調べると、7680 × 4320 で合計132,710,400点です。計算した色を32行ずつ PNG 出力ツールに渡します。
