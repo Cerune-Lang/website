@@ -13,6 +13,7 @@ Executable Cerune examples are maintained in the core repository's [examples/](h
 | [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/functions.ceru) | Parameters, return values, and calls |
 | [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/array_iteration.ceru) | Array iteration |
 | [floating_point.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/floating_point.ceru) | Calculations using `f32` and `f64` |
+| [hypot.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ffi/hypot.ceru) | Pass 3 and 4 to a registered C function and print the hypotenuse, `5`. See [library setup for Windows and Linux](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ffi/README.en.md). |
 
 ## Running an example
 

@@ -1,3 +1,4 @@
+import grammar from './vendor/cerune-vscode/cerune.tmLanguage.json' with { type: 'json' };
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { ion } from 'starlight-ion-theme';
@@ -9,6 +10,7 @@ export default defineConfig({
     starlight({
       title: 'Cerune Docs',
       description: 'Ceruneの言語機能、CLI、コンパイラ内部の解説。',
+      expressiveCode: { shiki: { langs: [{ ...grammar, name: 'cerune' }] } },
       favicon: '/favicon.svg',
       defaultLocale: 'root',
       locales: {

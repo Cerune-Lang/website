@@ -2,7 +2,7 @@
 
 The secondary, reader-friendly documentation website for [Cerune](https://github.com/Cerune-Lang/Cerune).
 
-**Planned URL:** https://cerune.hokutaka.dev
+[日本語](https://cerune.hokutaka.dev/) · [English](https://cerune.hokutaka.dev/en/)
 
 - Built with Astro, Starlight, and the Ion theme.
 - Japanese at `/`, English at `/en/`.
@@ -15,12 +15,12 @@ The secondary, reader-friendly documentation website for [Cerune](https://github
 Requires Node.js 22.12+ (Node.js 24 recommended).
 
 ```sh
-npm install
+npm ci
 npm run dev
-npm run build
+npm run verify
 ```
 
-The build outputs static files in `dist/` for hosting at `cerune.hokutaka.dev`.
+Stop the development server with Ctrl+C before running `npm run verify` in the same terminal. This checks Astro, builds `dist/`, then checks the Japanese and English pages and internal links. PRs run the same command. On `main`, Pages publishes the verified files from a single build.
 
 ## Editorial rules
 
@@ -40,6 +40,11 @@ The site is published to **GitHub Pages** from the `main` branch by
 The owner must enable GitHub Pages, set the custom domain and create a DNS CNAME
 record once. See **[docs/deployment.md](docs/deployment.md)** for the exact steps.
 DNS and GitHub Pages settings are not changed by the workflow.
+
+## Code highlighting
+
+Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/92bece67565c9d01b9db28ad5d2c3cae40ac6891/syntaxes/cerune.tmLanguage.json).
+To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENSE) from the same commit into `vendor/cerune-vscode/`, update the link above and verify the code samples.
 
 ## License
 
