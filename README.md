@@ -22,6 +22,12 @@ npm run verify
 
 Stop the development server with Ctrl+C before running `npm run verify` in the same terminal. This checks Astro, builds `dist/`, then checks the Japanese and English pages and internal links. PRs run the same command. On `main`, Pages publishes the verified files from a single build.
 
+## Updating the build dependencies
+
+Ion 2.4.1 requests Iconify Tools 4 while Astro Icon already uses 5. The npm overrides use the same Tools 5 release for both and select css-what 8.1.0 under SVGO 4.1.0. These choices remove the older archive readers and selector parser from the build.
+
+When Ion or SVGO changes, try removing the corresponding override. Regenerate the lockfile, then run `npm ci`, `npm audit` and `npm run verify`. Compare the rendered icons and the VM walkthrough in both languages before merging.
+
 ## Editorial rules
 
 1. Do not copy full specifications from the primary repository.
