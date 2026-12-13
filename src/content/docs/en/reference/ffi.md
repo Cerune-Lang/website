@@ -16,7 +16,7 @@ extern "C" fn hypot(x: f64, y: f64) -> f64;
 print(hypot(3.0f64, 4.0f64));
 ```
 
-The compiler checks the arguments. At runtime Cerune compares the declaration against the registration. Review the [sample configurations](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/ffi/README.en.md) and run the command for your OS. Both print `5`.
+The compiler checks the arguments. At runtime Cerune compares the declaration against the registration. Review the [sample configurations](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/ffi/README.en.md) and run the command for your OS. Both print `5`.
 
 ```sh
 # Windows x64
@@ -27,7 +27,7 @@ cerune run examples/ffi/hypot.ceru --ffi-config examples/ffi/math.linux.example.
 
 ## Choose a registered name at runtime
 
-[dynamic.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/ffi/dynamic.ceru) uses `call` from `std:ffi`. Without a configuration the caller receives status `Unconfigured{}` and value `Void{}` and can decide how to proceed.
+[dynamic.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/ffi/dynamic.ceru) uses `call` from `std:ffi`. Without a configuration the caller receives status `Unconfigured{}` and value `Void{}` and can decide how to proceed.
 
 ```sh
 cerune run examples/ffi/dynamic.ceru
@@ -35,7 +35,7 @@ cerune run examples/ffi/dynamic.ceru
 
 ## Receive bytes
 
-[bytes.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/ffi/bytes.ceru) inspects the processed count from `call_bytes`. If the call fails halfway through four bytes, two valid bytes remain observable.
+[bytes.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/ffi/bytes.ceru) inspects the processed count from `call_bytes`. If the call fails halfway through four bytes, two valid bytes remain observable.
 
 | Output owner | After the call |
 | --- | --- |
@@ -44,4 +44,4 @@ cerune run examples/ffi/dynamic.ceru
 
 The `ffi-bytes` event in `--trace` records the call site, owner, processed and output counts, and release status. Measure actual deallocation on the C side.
 
-[Signatures and registration](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/c-ffi.en.md) · [Byte buffers and release](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/c-ffi-bytes.en.md)
+[Signatures and registration](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/c-ffi.en.md) · [Byte buffers and release](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/c-ffi-bytes.en.md)

@@ -121,7 +121,7 @@ Whole-enum `==`, `!=`, and `print` are supported. See [aggregate value rules](ht
 cerune run examples/modules/option_result.ceru
 ```
 
-[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/modules/option_result.ceru)
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/modules/option_result.ceru)
 
 ## Examples and primary sources
 

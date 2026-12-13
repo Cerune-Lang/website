@@ -111,6 +111,17 @@ SSAの検証器は、値の二重定義、使用前の定義、支配関係、�
 
 SSAからMIRへ戻した後のNative生成は[LIR・Nativeコード生成](/internals/lir-native/)を参照してください。
 
+## 定数式を置き換える
+
+[色の合成の作例](/guide/compute/)で使ったファイルにもう一つの関数 `exposure` があります。次の出力で探してみましょう。
+
+```sh
+cerune emit-mir examples/compute/cells.ceru --ssa
+cerune emit-mir examples/compute/cells.ceru --ssa --pass ssa-const-fold-v1
+```
+
+`mir-i4` の乗算 `2 * 3` が 6 に置き換わり、元の式の位置はそのまま残ります。桁あふれを起こす乗算は、その式を通ったときだけ停止するよう命令を残します。[規則と検証手順](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/ssa-constant-folding.ja.md)
+
 ## 一次資料と実行例
 
 - [MIRのSSA変換（実装と検証）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/mir-ssa.ja.md)

@@ -41,4 +41,4 @@ cerune project test --manifest Cerune.toml --tests Cerune.test.toml --allow-read
 
 `project build native` の `--plan` で入口・対象・リンカ・出力先を確認できます。`project release` では `plan` で対象を決め、`verify` で必須テストと実行ファイルを検査し、`package` で梱包後の実行結果も照合します。
 
-[設定・依存パッケージ・配布手順](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/project-core.ja.md) · [CLI](/cli/overview/)
+[設定・依存パッケージ・配布手順](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/project-core.ja.md) · [CLI](/cli/overview/)

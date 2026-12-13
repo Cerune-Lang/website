@@ -2,8 +2,8 @@
 interface Props { en?: boolean }
 const { en = false } = Astro.props;
 const t = (ja:string, english:string) => en ? english : ja;
-const source = 'https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/gallery/';
-const download = 'https://github.com/Cerune-Lang/Cerune/releases/download/v0.10.0/';
+const source = 'https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/gallery/';
+const download = 'https://github.com/Cerune-Lang/Cerune/releases/download/v0.11.0/';
 const scenes = [
   ['waves','Waves',t('波面の断面を選び、方向キーで位相と視点を変える。','Sample a cross section. Turn and advance the wave with arrow keys.')],
   ['skip','Skip',t('重力で落ちてくる光を、左右キーで打ち返す。','Move with the arrow keys to catch the falling light.')],

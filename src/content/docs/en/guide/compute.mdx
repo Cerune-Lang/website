@@ -1,0 +1,51 @@
+---
+title: Parallel color mixing
+description: Trace one color channel from Cerune to WGSL and compare CPU and GPU results.
+---
+
+import Channels from '../../../../components/Channels.astro';
+
+The [channel function](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/compute/cells.ceru) computes the integer average of two numbers. Apply it to four pairs and you get the red, green, blue and alpha components of a new color.
+
+<Channels en />
+
+In the first row 240 + 80 gives 320. The largest `u8` is 255, so the function widens both inputs to `u16` before adding. The largest possible sum is 510. Dividing by two brings the result back into range.
+
+## Run on the CPU
+
+From the [v0.11.0 source directory](/en/guide/getting-started/), pass [two arrays](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/compute/channel.json). The diagram above shows this run’s values.
+
+```sh
+cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --workers 2
+```
+
+```text
+[160,120,140,255]
+```
+
+Each worker reads two values at the same index and writes only the result for that index. Even if the blue channel finishes first, red is still first in the output.
+
+## Find the addition in WGSL
+
+```sh
+cerune emit-wgsl examples/compute/cells.ceru --function channel -o channel.wgsl
+```
+
+You can read this file on a machine without a GPU. Find the addition and the guard just above it.
+
+```text
+if (v3 > 65535u - v5) { results[lane] = vec2<u32>(2u, 0u); return; } // integer-overflow
+v6 = v3 + v5;
+```
+
+WGSL uses 32-bit words here. The check keeps the Cerune `u16` limit of 65,535. The preceding comment gives the original MIR instruction, node and byte range.
+
+## Compare with a GPU
+
+This example requires a physical Vulkan device. Choose `dx12` or `metal` for another supported API. Use a fresh output directory each time.
+
+```sh
+cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --backend compare --gpu-api vulkan --gpu-device hardware --observe color-run
+```
+
+Open `color-run/compute.json`. An `exact` count of 4 under `comparison` means every channel matched. Compare device setup, transfer and compute time before choosing where to run. See [limits and measurements](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/compute.en.md) or [compare SSA before and after folding](/en/internals/ssa/).

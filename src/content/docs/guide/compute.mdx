@@ -1,0 +1,51 @@
+---
+title: 色を混ぜて並列計算を試す
+description: 色の成分を一つ選んで、元の式、WGSL、CPU と GPU の計算結果をたどります。
+---
+
+import Channels from '../../../components/Channels.astro';
+
+[channel 関数](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/compute/cells.ceru)は、2つの整数を足し、2で割った商を返します。赤、緑、青、不透明度の4組を渡すと、新しい色ができます。
+
+<Channels />
+
+先頭の赤の計算は 240 + 80 で 320 になります。`u8` の上限は 255 なので、先に両方を `u16` に広げます。最も大きな和は 510。2で割ると `u8` に戻せます。
+
+## CPU で試す
+
+[v0.11.0 のソースを取得](/guide/getting-started/)してリポジトリの直下で実行します。上の図は[入力の2列](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/compute/channel.json)と、この実行で得た値です。
+
+```sh
+cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --workers 2
+```
+
+```text
+[160,120,140,255]
+```
+
+各スレッドは同じ位置の2つの値を読み、その位置の結果だけを書き込みます。青の計算が先に終わっても、先頭に出るのは赤です。
+
+## WGSL で足し算を見つける
+
+```sh
+cerune emit-wgsl examples/compute/cells.ceru --function channel -o channel.wgsl
+```
+
+このファイルは GPU がない環境でも読めます。足し算と、その直前の検査を探してください。
+
+```text
+if (v3 > 65535u - v5) { results[lane] = vec2<u32>(2u, 0u); return; } // integer-overflow
+v6 = v3 + v5;
+```
+
+WGSL では32ビットの値を使います。最初の行で Cerune の `u16` の上限 65,535 を守っています。直前のコメントに元の MIR 命令、ノード番号、ソースのバイト位置が載ります。
+
+## GPU と照合する
+
+次の例は Vulkan に対応した実機向けです。環境に合わせて `dx12` や `metal` を選べます。出力先には毎回新しい名前を指定します。
+
+```sh
+cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --backend compare --gpu-api vulkan --gpu-device hardware --observe color-run
+```
+
+`color-run/compute.json` を開き、`comparison` の `exact` が 4 なら全成分が一致しています。機器の準備、転送、計算にかかった時間を見比べて、用途に合う実行先を選べます。[上限と実測値](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/compute.ja.md) · [定数式を置き換える前後の SSA](/internals/ssa/)

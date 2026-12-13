@@ -80,11 +80,11 @@ Iteration **evaluates and copies the subject once at loop entry**. Updating the 
 cerune run examples/dynamic_arrays/reserve_retry.ceru
 ```
 
-The [example](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/dynamic_arrays/reserve_retry.ceru) starts with `[10]`. The array is full, so `array_try_push` returns `false`. After `array_reserve(values, 3)`, retrying returns `true`. The array now holds `[10, 20]` with capacity 3. The earlier copy still holds `[10]`.
+The [example](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/dynamic_arrays/reserve_retry.ceru) starts with `[10]`. The array is full, so `array_try_push` returns `false`. After `array_reserve(values, 3)`, retrying returns `true`. The array now holds `[10, 20]` with capacity 3. The earlier copy still holds `[10]`.
 
 ## Borrow a range
 
-In [field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/dynamic_arrays/field_slice.ceru), `total(borrow packet.body.bytes[2 .. 4])` reads the last two bytes of `00 FF 0D 0A` without copying them. The range starts at index 2 and ends before 4. The sum is 13 + 10 = 23.
+In [field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/dynamic_arrays/field_slice.ceru), `total(borrow packet.body.bytes[2 .. 4])` reads the last two bytes of `00 FF 0D 0A` without copying them. The range starts at index 2 and ends before 4. The sum is 13 + 10 = 23.
 
 Declare the parameter as `borrow bytes: [u8]`. In loops, `in borrow values` reads the original array. Use `array_copy` to keep an owned copy after the call.
 
