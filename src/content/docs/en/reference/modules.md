@@ -93,7 +93,7 @@ The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An emp
 | `std:task` / `std:process::task` / `std:net::tcp::task` | [Start, poll or cancel a transfer](/en/reference/io/). Use the same process or TCP registration. |
 | `std:ffi` | Registered C functions · `--ffi-config` |
 
-The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
+The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
 
 ## Examples and primary sources
 

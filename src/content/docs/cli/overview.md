@@ -13,6 +13,7 @@ CeruneのCLIはソースの検査、各中間表現による実行、コード�
 | `run` / `run-ir` | Cerune IRを直接実行 |
 | `run-mir` | MIRを独立に実行 |
 | `run-vm` | Bytecodeに変換してVMで実行 |
+| `compute` | [配列の同じ位置の値を関数に渡し、GPU の結果と照合](/guide/compute/) |
 | `--version` | バージョン表示 |
 
 ```sh
@@ -53,6 +54,7 @@ VMのBytecode生成と実行の詳細は[VM・Bytecode](/internals/vm/)を参照
 | --- | --- |
 | `emit-c` | C（`.c`） |
 | `emit-llvm` | LLVM IR（`.ll`） |
+| `emit-wgsl` | 選んだ関数を配列の各要素に適用する WGSL |
 | `emit-qbe` | QBE IR（`.ssa`） |
 | `emit-wat` | WebAssembly Text（`.wat`） |
 | `emit-asm` | x86-64アセンブリ（`.s`） |
@@ -107,4 +109,4 @@ cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 
 1行目は桁あふれで停止し、理由、式の番号、ソース位置を表示します。[診断の読み方](/internals/overview/)で出力と照合できます。2行目は配列に使える容量を指定します。`--array-heap-limit` と `--string-heap-limit` はそれぞれ既定64 MiBです。`--call-depth-limit` で指定する関数の呼出し深さは既定128です。
 
-[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/native-build.ja.md)
+[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/native-build.ja.md)

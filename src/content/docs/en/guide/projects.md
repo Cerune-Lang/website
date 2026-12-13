@@ -41,4 +41,4 @@ Use `project pack` to create a `.cerupkg` library and `project catalog` to list 
 
 Use `--plan` with `project build native` to inspect the entry point, target, linker and output path. Under `project release`, `plan` selects apps, `verify` checks required tests and executables, and `package` checks the results after unpacking.
 
-[Manifests, dependencies and distribution](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/project-core.en.md) · [CLI](/en/cli/overview/)
+[Manifests, dependencies and distribution](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/project-core.en.md) · [CLI](/en/cli/overview/)

@@ -9,9 +9,9 @@ description: 引数、標準入力、ファイル、子プロセス、TCP と SQ
 cerune run examples/arguments/list.ceru -- one two
 ```
 
-`--` 以降の `one` と `two` が [`std:env` の例](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/arguments/list.ceru)に渡ります。`arg_count()` は 2、各引数は3バイトです。
+`--` 以降の `one` と `two` が [`std:env` の例](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/arguments/list.ceru)に渡ります。`arg_count()` は 2、各引数は3バイトです。
 
-[行入力の例](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/stdin/lines.ceru)は `flush();` で案内を出してから `io::read_line(64)` を呼びます。上限は LF や CRLF を含めて64バイトです。Windows ではファイルかパイプから入力してください。
+[行入力の例](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/stdin/lines.ceru)は `flush();` で案内を出してから `io::read_line(64)` を呼びます。上限は LF や CRLF を含めて64バイトです。Windows ではファイルかパイプから入力してください。
 
 | 入力の順番 | 結果 |
 | --- | --- |
@@ -35,7 +35,7 @@ cerune run examples/process_execution/unconfigured.ceru
 
 ## TCP で受け取り SQLite に保存する
 
-`receive` は届いた分を返します。`receive_exact` は指定数、EOF、失敗のいずれかまで読みます。[このアプリ](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/sqlite/app/checked_packet.ceru)は4バイトを受け取り、末尾の CR/LF を検査します。
+`receive` は届いた分を返します。`receive_exact` は指定数、EOF、失敗のいずれかまで読みます。[このアプリ](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/sqlite/app/checked_packet.ceru)は4バイトを受け取り、末尾の CR/LF を検査します。
 
 ```text
 peer → 00 FF 0D 0A → validate → INSERT … VALUES (?1)
@@ -50,9 +50,9 @@ cd examples/sqlite
 cerune project test --manifest Cerune.locked.toml --tests Cerune.test.toml --allow-read . --case store-packet --json
 ```
 
-`tests.store-packet.passed` が `true` なら、HIR・MIR・SSA・VM で返信と保存後の2行が期待値に一致しました。照合するのは行の内容です。SQLite は v0.10.0 の配布版に同梱されています。
+`tests.store-packet.passed` が `true` なら、HIR・MIR・SSA・VM で返信と保存後の2行が期待値に一致しました。照合するのは行の内容です。SQLite は v0.11.0 の配布版に同梱されています。
 
-[TCP](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/tcp-client.ja.md) · [SQLite](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/sqlite.ja.md) · [接続設定一覧](/reference/modules/)
+[TCP](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/tcp-client.ja.md) · [SQLite](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/sqlite.ja.md) · [接続設定一覧](/reference/modules/)
 
 ## 応答を待つ間も入力を受け取る
 
@@ -64,10 +64,10 @@ cerune project test --manifest Cerune.locked.toml --tests Cerune.test.toml --all
 | 開始 | `start(request)` | `send`、`receive`、`receive_exact` |
 | 結果取得と取消 | `poll(id)`、`cancel(id)` | `poll(id)`、`cancel(id)` |
 
-[async_echo.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/network/async_echo.ceru) の試験は実行ごとに手元で通信相手を起動します。本体のソースを取得したディレクトリで同期版と非同期版を4通りに実行し、計8件を照合できます。
+[async_echo.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/network/async_echo.ceru) の試験は実行ごとに手元で通信相手を起動します。本体のソースを取得したディレクトリで同期版と非同期版を4通りに実行し、計8件を照合できます。
 
 ```sh
 cerune project test --manifest examples/network/Cerune.toml --tests examples/network/Cerune.test.toml --allow-read examples/network
 ```
 
-[取消の順番と途中までの結果を調べる](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/async-io.ja.md)
+[取消の順番と途中までの結果を調べる](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/async-io.ja.md)

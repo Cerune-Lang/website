@@ -1,0 +1,59 @@
+---
+interface Props { en?: boolean }
+const { en = false } = Astro.props;
+const label = (ja: string, english: string) => en ? english : ja;
+// examples/compute/channel.json and the checked output from Cerune v0.11.0.
+const left = [240, 40, 100, 255];
+const right = [80, 200, 180, 255];
+const result = [160, 120, 140, 255];
+const channels = en ? ['Red', 'Green', 'Blue', 'Alpha'] : ['赤', '緑', '青', '不透明度'];
+const colors = [left, right, result];
+const labels = ['left', 'right', label('平均', 'Mean')];
+---
+<figure class="channels">
+  <figcaption>{label('2色の各成分の平均', 'Average of each channel in two colors')}</figcaption>
+  <div class="colors">
+    {colors.map((rgba, index) => (
+      <div>
+        <span class="swatch" style={{backgroundColor: 'rgb(' + rgba.slice(0,3).join(' ') + ')'}} aria-hidden="true"></span>
+        <strong>{labels[index]}</strong>
+        <span class="numbers">{rgba.slice(0,3).join(' · ')}</span>
+      </div>
+    ))}
+  </div>
+  <p>{label('各行を開くと、足し算をした直後の値が見えます。', 'Expand a row to inspect the sum before division.')}</p>
+  {channels.map((name, i) => (
+    <details open={i === 0}>
+      <summary><span>{i} · {name}</span><code>({left[i]} + {right[i]}) / 2 → {result[i]}</code></summary>
+      <div class="sum">
+        <span class="meter" aria-hidden="true">
+          <span style={{width: left[i] / 510 * 100 + '%'}}></span>
+          <span style={{width: right[i] / 510 * 100 + '%'}}></span>
+        </span>
+        <span><code>u16</code> {left[i] + right[i]} → <code>u8</code> {result[i]}</span>
+      </div>
+    </details>
+  ))}
+</figure>
+<style>
+  .channels {
+    margin-inline: 0;
+    padding: clamp(.5rem, 3vw, 1.25rem);
+    border-radius: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+  }
+  figcaption { font-weight: 650; }
+  .colors, .sum { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:.6rem; }
+  .colors > div, .colors span { margin:0; display:block; }
+  .colors { text-align:center; }
+  .swatch { height:3rem; border-radius:.55rem; border:1px solid var(--sl-color-gray-4); }
+  .numbers { font-size: .85rem; font-variant-numeric: tabular-nums; }
+  details { padding: .5rem 0; margin-block:0; }
+  summary { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+  summary code { margin:0 0 0 auto; font-size:.83rem; }
+  .sum { grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); align-items:center; padding-inline-start: .5rem; }
+  .sum span { margin:0; font-variant-numeric: tabular-nums; }
+  .meter { display:flex; height:.85rem; background:var(--sl-color-gray-6); overflow:hidden; border-radius:1rem; }
+  .meter span:first-child { background:rgb(240 40 100); }
+  .meter span:last-child { background:rgb(80 200 180); }
+</style>

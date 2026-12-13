@@ -111,6 +111,17 @@ The SSA validator checks duplicate definitions, dominance and use order, block-a
 
 See [LIR and Native Code Generation](/en/internals/lir-native/) for Native output after SSA-to-MIR lowering.
 
+## Opt into constant folding
+
+Try the [color mixing example](/en/guide/compute/) and look for the function `exposure` in the following output.
+
+```sh
+cerune emit-mir examples/compute/cells.ceru --ssa
+cerune emit-mir examples/compute/cells.ceru --ssa --pass ssa-const-fold-v1
+```
+
+Instruction `mir-i4` now assigns 6 instead of multiplying 2 and 3. The source position remains the same. A multiplication that would overflow stays in the program so the failure occurs only when execution reaches it. [Folding rules and evidence](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/ssa-constant-folding.en.md)
+
 ## Primary sources and examples
 
 - [MIR to SSA construction and validation](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/mir-ssa.en.md)

@@ -22,7 +22,7 @@ export default defineConfig({
         { icon: 'external', label: 'Open Tint', href: 'https://tint.hokutaka.dev/' },
       ],
       sidebar: [
-        { label: 'はじめに', translations: { en: 'Getting Started' }, items: [{ slug: 'guide/getting-started' }, { slug: 'guide/bytecode' }, { slug: 'guide/projects' }, { slug: 'guide/roadmap' }] },
+        { label: 'はじめに', translations: { en: 'Getting Started' }, items: [{ slug: 'guide/getting-started' }, { slug: 'guide/bytecode' }, { slug: 'guide/compute' }, { slug: 'guide/projects' }, { slug: 'guide/roadmap' }] },
         { label: '言語リファレンス', translations: { en: 'Language Reference' }, items: [{ slug: 'reference/overview' }, { slug: 'reference/types' }, { slug: 'reference/operators' }, { slug: 'reference/numeric-conversions' }, { slug: 'reference/strings' }, { slug: 'reference/variables' }, { slug: 'reference/functions' }, { slug: 'reference/arrays' }, { slug: 'reference/product-types' }, { slug: 'reference/enums-match' }, { slug: 'reference/control-flow' }, { slug: 'reference/modules' }, { slug: 'reference/results' }, { slug: 'reference/io' }, { slug: 'reference/ffi' }] },
         { label: 'CLI', items: [{ slug: 'cli/overview' }] },
         { label: 'コンパイラ内部', translations: { en: 'Compiler Internals' }, items: [{ slug: 'internals/overview' }, { slug: 'internals/ir' }, { slug: 'internals/mir' }, { slug: 'internals/ssa' }, { slug: 'internals/vm' }, { slug: 'internals/lir-native' }] },

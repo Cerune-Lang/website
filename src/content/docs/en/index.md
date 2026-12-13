@@ -37,6 +37,7 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | Run, inspect and build | [CLI](/en/cli/overview/) |
 | Read slices and call C functions | [Examples](/en/examples/overview/) |
 | Compare CPU and GPU frames or cancel an operation | [Graphics](/en/examples/gallery/) · [Asynchronous I/O](/en/reference/io/) |
+| Follow four color channels from source to GPU | [Parallel color mixing](/en/guide/compute/) |
 | Compare released and planned features | [Roadmap](/en/guide/roadmap/) |
 
-[Cerune v0.10.0](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/reference/cli.en.md)
+[Cerune v0.11.0](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/distribution/v0.11.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/cli.en.md)

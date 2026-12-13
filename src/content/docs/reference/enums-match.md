@@ -121,7 +121,7 @@ match lookup("intro") {
 cerune run examples/modules/option_result.ceru
 ```
 
-[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/modules/option_result.ceru)
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/modules/option_result.ceru)
 
 ## サンプルと一次資料
 
