@@ -21,7 +21,7 @@ import Gallery from '../../../components/Gallery.astro';
 
 <video id="rings" aria-label="環のある惑星を飛ぶ" controls playsinline preload="none" poster="/films/rings.jpg" src="/films/rings.mp4" width="800" height="450" style="width:100%;height:auto;scroll-margin-top:6rem"></video>
 
-星の軌跡が環に重なり、カメラが環をかすめて振り返ります。Cerune がコマ番号から星とカメラの位置を計算し、C++ で惑星を CPU 描画して Canvas で光の尾を重ねました。どちらの映像も音声は音楽と効果音です。
+環をかすめて岩の間を抜けたカメラが、通り過ぎた岩を振り返ります。Cerune がコマ番号からカメラの位置と向きを計算し、C++ で惑星や岩を CPU 描画しました。画面に重ねた座標や角度は、飛行中のカメラの値です。どちらの映像も音声は音楽と効果音です。
 
 ## 手元で動かす
 
