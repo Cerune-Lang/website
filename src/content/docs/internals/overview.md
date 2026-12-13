@@ -18,14 +18,14 @@ description: 足し算の命令と、桁あふれで停止した式をソース�
 
 ## 足し算を見つける
 
-本体の [examples/hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/hello.ceru) で `total` に保存する値は `count + additional` です。
+本体の [examples/hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/hello.ceru) で `total` に保存する値は `count + additional` です。
 
 ```sh
 cerune emit-ir examples/hello.ceru
 cerune emit-bytecode examples/hello.ceru
 ```
 
-v0.9.0 の出力から同じ計算を抜き出します。
+v0.10.0 の出力から同じ計算を抜き出します。
 
 ```text
 #4 %total@2: i64 = #5 add.i64(#6 %count@0:i64, #7 %additional@1:i64)
@@ -57,4 +57,4 @@ cerune run-vm examples/runtime_failures/hello_cerune.ceru --diagnostic-format ru
 
 どちらも挨拶、`f32` と `f64` の計算結果を表示します。その後、`u8` の 255 に1を足す式で `integer-overflow` が発生し、最後の `99` は出ません。診断の `node` は式の番号、`bytes` はソース中のバイト範囲です。改行を変えると位置も変わるので、同じファイルで比較します。
 
-[停止するサンプル](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/runtime_failures/hello_cerune.ceru) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/cli.ja.md)
+[停止するサンプル](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/runtime_failures/hello_cerune.ceru) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/reference/cli.ja.md)

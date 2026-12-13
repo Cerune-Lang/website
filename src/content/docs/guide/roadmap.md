@@ -1,27 +1,30 @@
 ---
 title: ロードマップ
-description: Cerune v0.9.0 で試せる描画、開発中の v0.9.1 と v1.0.0 までの計画。
+description: CPU と GPU の画素比較、非同期処理の使い方と v1.0.0 までの計画。
 ---
 
-## v0.9.0 で試す
+## v0.10.0 で試す
 
-[作品ギャラリー](/examples/gallery/)で花の角度を変え、描画命令を開いてみましょう。[公開版](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0)には Windows x64 用の GUI ツールと作例、CPU で描いた 8K の惑星と 4K のジュリア集合があります。
+Windows・Linux・macOS 向けの[配布キット](/guide/getting-started/)で試せます。
 
-## v0.9.1 で取り組むこと
+| 確かめたいこと | 試し方 |
+| --- | --- |
+| GPU と CPU で同じ波を描けるか | [Waves の画素と所要時間を比較する](/examples/gallery/) |
+| Git の処理中も画面を操作できるか | [選択する行を変える、処理を中断する](/reference/io/) |
+| 相手が途中で送信を終えたらどうなるか | [受け取った分を調べる](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/network/async_echo.ceru) |
 
-同じソースを Windows・Linux・macOS で動かし、キーを押してから画面が変わるまでを追います。実行経路ごとに入力と描画命令を比べ、同じフォントと表示条件で画素を照合します。
+[リリースノート](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.ja.md) · [コンパイラの配布目録と SHA-256](/releases/v0.10.0/dist-manifest.json) · [実機の確認状況](https://github.com/Cerune-Lang/Cerune/issues/472)
 
-- **Windows** では公開版でウィンドウを開けます。日本語入力や複数ウィンドウの操作を改善します。
-- **Linux** では[開発版の操作再生](https://github.com/Cerune-Lang/Cerune/blob/master/examples/gui/README.md)で PNG を作れます。次に Wayland、続いて X11 での表示と入力を試します。
-- **macOS** では Intel と Apple Silicon の両方でコンパイラを実行済みです。GUI の描画と操作再生は今後の試験項目です。
+## これまでの変更
 
-[進捗表 #472](https://github.com/Cerune-Lang/Cerune/issues/472) で、実行器の速度、2D・3D 表現、Repolarium での操作試験を追えます。
+- [v0.9.2](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.9.2-notes.ja.md) で再生区間の選択、ドラッグの取消、連続した RGB 出力に対応しました。
+- [v0.9.1](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.9.1-notes.ja.md) で Linux と macOS の GUI、オフラインで導入できるキットを加えました。
+- [v0.9.0](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.9.0-notes.ja.md) で GUI、2D・3D 描画と CPU レンダリングを導入しました。
 
-## その先の計画
+## 次に取り組むこと
 
 | 版 | 試すこと |
 | --- | --- |
-| v0.10.0 | GPU でも同じ図を描く。通信の応答を待つ間に画面を操作し、取消と完了の順を記録する。 |
 | v0.11.0 | Cerune の式から GPU 向けの命令を生成し、並列計算や最適化の結果を元の計算と比べる。 |
 | v0.12.0 | 実際のアプリ開発で必要になったツール、標準ライブラリ、言語機能を充実させる。 |
 | v1.0.0 | 言語仕様と公開 API の互換性を定め、旧版のプロジェクトを継続して試験する。 |

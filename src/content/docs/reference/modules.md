@@ -81,7 +81,7 @@ print(scan::find(borrow data, borrow needle));
 
 | モジュール | 用途と起動時の指定 |
 | --- | --- |
-| `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` | [描画、投影、命令の一括転送と入力](/examples/gallery/) |
+| `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` / `std:gui::drag` | [描画、投影、命令の一括転送と入力](/examples/gallery/) |
 | `std:option` / `std:result` / `std:runtime` | 値の有無、成功・失敗、`attempt` による対応式の停止理由 |
 | `std:string` / `std:bytes` | UTF-8 の変換、バイト列の検索・先頭一致 |
 | `std:num` / `std:num::float` | 整数・浮動小数点数の読取り |
@@ -90,9 +90,10 @@ print(scan::find(borrow data, borrow needle));
 | `std:process` / `std:process::run` | 登録した子プロセス · `--process-config` |
 | `std:db` / `std:db::run` | SQLite · `--db-config` |
 | `std:net::tcp` / `std:net::tcp::server` | TCP 接続・待受け · `--tcp-config` |
+| `std:task` / `std:process::task` / `std:net::tcp::task` | [受付番号で進捗を調べて取り消す](/reference/io/)。子プロセスや TCP と同じ登録を使用 |
 | `std:ffi` | 登録した C 関数 · `--ffi-config` |
 
-接続先と操作の許可は実行者が指定します。各経路で使える機能は[本体のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/README.md)で確認してください。外部ライブラリの版とソースの記録には[プロジェクト](/guide/projects/)を使います。
+接続先と操作の許可は実行者が指定します。各経路で使える機能は[本体のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/README.md)で確認してください。外部ライブラリの版とソースの記録には[プロジェクト](/guide/projects/)を使います。
 
 ## サンプルと一次資料
 

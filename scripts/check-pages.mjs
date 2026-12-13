@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from 'parse5';
 
@@ -39,8 +40,16 @@ for (const page of pages) {
   visit(doc);
 }
 
+// Cerune-Lang/Cerune release run 49139198044, artifacts-dist-manifest.
+const manifest = '/releases/v0.10.0/dist-manifest.json';
+const data = readFileSync('dist' + manifest);
+if (createHash('sha256').update(data).digest('hex') !== 'e2437c95f6b222f85323bd71a28fcd06fbec72098db5d9a70b4ec0cd6a287ffa') {
+  throw new Error('Published compiler manifest differs from the v0.10.0 release artifact');
+}
+
 for (const { route, url } of links) {
   const path = decodeURIComponent(url.pathname);
+  if (path === manifest && !url.hash) continue;
   const ids = anchors.get(path.endsWith('/') ? path : path + '/');
   if (!ids || (url.hash && !ids.has(decodeURIComponent(url.hash.slice(1))))) {
     errors.push(`${route} links to missing page or anchor ${path}${url.hash}`);
