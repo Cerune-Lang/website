@@ -13,7 +13,7 @@ Windows・Linux・macOS 向けの[配布キット](/guide/getting-started/)で�
 | Git の処理中も画面を操作できるか | [選択する行を変える、処理を中断する](/reference/io/) |
 | 相手が途中で送信を終えたらどうなるか | [受け取った分を調べる](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/network/async_echo.ceru) |
 
-[リリースノート](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.ja.md) · [実機の確認状況](https://github.com/Cerune-Lang/Cerune/issues/472)
+[リリースノート](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.ja.md) · [コンパイラの配布目録と SHA-256](/releases/v0.10.0/dist-manifest.json) · [実機の確認状況](https://github.com/Cerune-Lang/Cerune/issues/472)
 
 ## これまでの変更
 

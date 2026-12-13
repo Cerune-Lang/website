@@ -1,0 +1,2 @@
+# Keep the bytes produced by the release workflow on every checkout.
+public/releases/*/dist-manifest.json -text

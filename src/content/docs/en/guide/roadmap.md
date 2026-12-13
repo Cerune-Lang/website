@@ -13,7 +13,7 @@ description: Compare CPU and GPU frames, use cancellable requests and follow the
 | Can I use the UI during a Git query? | [Switch repositories or cancel a scan](/en/reference/io/) |
 | What if the peer closes early? | [Check the received prefix](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/network/async_echo.ceru) |
 
-[Release notes](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.en.md) · [Hardware checks](https://github.com/Cerune-Lang/Cerune/issues/472)
+[Release notes](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.en.md) · [Compiler manifest and SHA-256 checksums](/releases/v0.10.0/dist-manifest.json) · [Hardware checks](https://github.com/Cerune-Lang/Cerune/issues/472)
 
 ## Earlier releases
 
