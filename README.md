@@ -56,6 +56,10 @@ To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENS
 
 Site copy and source code are not assigned a new license by this initial scaffold. Decide the site's license before accepting outside contributions.
 
+## Short films
+
+The Japanese and English gallery pages share the two finished videos and their posters in `public/films`. Cerune’s READMEs link to `#one-star` and `#rings`. Keep those IDs and poster URLs stable. Only playback files belong here. Source artwork, working files and render caches stay with the production team.
+
 ## Refreshing the gallery
 
 The images and WebAssembly program in public/gallery come from [Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/tree/v0.9.0/examples/gallery) under the [MIT license](public/gallery/LICENSE-MIT.txt). Run these commands from the Cerune root with WABT installed. Copy bloom.wasm and the displayed PNGs from examples/gallery/images into public/gallery.
