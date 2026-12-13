@@ -25,7 +25,11 @@ The camera skims the rings, threads between rocks and turns to look back. Cerune
 
 ## Run the examples locally
 
-The play buttons show two loops of recorded frames. Select Still to stop. For live controls, download the [v0.9.1 kit for Windows, Linux or macOS](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.1). The [gallery guide](https://github.com/Cerune-Lang/Cerune/tree/v0.9.1/examples/gallery/README.en.md) covers the browser host and PNG writer.
+The play buttons show two loops of recorded frames. Select Still to stop. For live controls, download the [v0.10.0 kit for Windows, Linux or macOS](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.10.0). The [gallery guide](https://github.com/Cerune-Lang/Cerune/tree/v0.10.0/examples/gallery/README.en.md) covers the browser host and PNG writer.
+
+### Check Waves on the GPU
+
+The native GUI starts on the CPU. Add `--renderer compare --gpu-api dx12 --observe` on Windows to compare every pixel. Select `vulkan` on Linux or `metal` on macOS. The log shows the device, upload, execution and readback times. Compare on the same machine and use the same font. [Commands and measurements](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/gpu-rendering.en.md)
 
 ### Follow one wave
 

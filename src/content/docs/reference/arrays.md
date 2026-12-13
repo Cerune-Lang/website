@@ -80,11 +80,11 @@ for (value: infer in values) {
 cerune run examples/dynamic_arrays/reserve_retry.ceru
 ```
 
-[この例](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/dynamic_arrays/reserve_retry.ceru)の初期値は `[10]` です。容量が足りないため `array_try_push` は `false` を返します。`array_reserve(values, 3)` の後に再試行すると `true` になり、値は `[10, 20]`、容量は3になります。先に保存したコピーは `[10]` のままです。
+[この例](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/dynamic_arrays/reserve_retry.ceru)の初期値は `[10]` です。容量が足りないため `array_try_push` は `false` を返します。`array_reserve(values, 3)` の後に再試行すると `true` になり、値は `[10, 20]`、容量は3になります。先に保存したコピーは `[10]` のままです。
 
 ## 必要な範囲だけ読む
 
-[field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/dynamic_arrays/field_slice.ceru) の `total(borrow packet.body.bytes[2 .. 4])` は、`00 FF 0D 0A` のうち末尾の2バイトをコピーせずに読みます。添字2を含み、4の手前で終わります。合計は 13 + 10 = 23 です。
+[field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/dynamic_arrays/field_slice.ceru) の `total(borrow packet.body.bytes[2 .. 4])` は、`00 FF 0D 0A` のうち末尾の2バイトをコピーせずに読みます。添字2を含み、4の手前で終わります。合計は 13 + 10 = 23 です。
 
 引数は `borrow bytes: [u8]` と宣言します。反復でも `in borrow values` で元の配列を読めます。呼出し後も保持する値は `array_copy` などでコピーします。
 

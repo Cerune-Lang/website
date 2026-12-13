@@ -81,7 +81,7 @@ The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An emp
 
 | Modules | Use and launch settings |
 | --- | --- |
-| `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` | [Drawing, projection, command batches and events](/en/examples/gallery/) |
+| `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` / `std:gui::drag` | [Drawing, projection, command batches and events](/en/examples/gallery/) |
 | `std:option` / `std:result` / `std:runtime` | Optional values, results and stop reasons for expressions supported by `attempt` |
 | `std:string` / `std:bytes` | UTF-8 conversion, byte search and prefix matching |
 | `std:num` / `std:num::float` | Parse integers and floating-point numbers |
@@ -90,9 +90,10 @@ The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An emp
 | `std:process` / `std:process::run` | Registered child processes · `--process-config` |
 | `std:db` / `std:db::run` | SQLite · `--db-config` |
 | `std:net::tcp` / `std:net::tcp::server` | TCP connections and listeners · `--tcp-config` |
+| `std:task` / `std:process::task` / `std:net::tcp::task` | [Start, poll or cancel a transfer](/en/reference/io/). Use the same process or TCP registration. |
 | `std:ffi` | Registered C functions · `--ffi-config` |
 
-The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
+The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
 
 ## Examples and primary sources
 

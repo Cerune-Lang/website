@@ -107,4 +107,4 @@ cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 
 The first command stops on overflow and reports a reason, node number and source location. [Read the diagnostic](/en/internals/overview/) alongside the output. The second command limits array storage. `--array-heap-limit` and `--string-heap-limit` each default to 64 MiB. `--call-depth-limit` defaults to 128 active calls.
 
-[Commands and options](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/cli.en.md) · [Native build](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/design/native-build.en.md)
+[Commands and options](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/reference/cli.en.md) · [Native build](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/native-build.en.md)

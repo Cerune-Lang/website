@@ -36,6 +36,7 @@ print(count + additional);
 | アプリに名前を付け、入力と出力をテストする | [プロジェクト](/guide/projects/) |
 | 実行・観測・ビルドを使い分ける | [CLI](/cli/overview/) |
 | 配列の一部を読み、C 関数を呼ぶ | [サンプル](/examples/overview/) |
+| 画素を比較する、処理を取り消す | [GPU 描画](/examples/gallery/) · [非同期処理](/reference/io/) |
 | 公開版と開発中の機能を見比べる | [ロードマップ](/guide/roadmap/) |
 
-[Cerune v0.9.0](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/v0.9.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/reference/cli.ja.md)
+[Cerune v0.10.0](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/reference/cli.ja.md)

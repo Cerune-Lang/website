@@ -78,7 +78,7 @@ Supply type arguments at the call site. The compiler checks the function body fo
 
 ## Recursion and call depth
 
-[Factorial](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/recursion/factorial.ceru) calls itself. In [mutual recursion](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/recursion/mutual.ceru) two functions call each other. `--call-depth-limit` limits active source functions to 1–128, with a default of 128.
+[Factorial](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/recursion/factorial.ceru) calls itself. In [mutual recursion](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/recursion/mutual.ceru) two functions call each other. `--call-depth-limit` limits active source functions to 1–128, with a default of 128.
 
 Cerune evaluates arguments left to right and checks depth before entering the next function. Each generic call and an explicit `main` counts. Generated helpers and the implicit entry point are excluded. The physical stack available for large locals depends on the host.
 

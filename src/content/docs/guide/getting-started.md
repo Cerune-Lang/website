@@ -1,11 +1,11 @@
 ---
 title: はじめに
-description: Cerune v0.9.0 のインストールと、4経路での実行。
+description: Cerune v0.10.0 のインストールと、4経路での実行。
 ---
 
 ## 配布版を選ぶ
 
-[v0.9.0 の配布物](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0)から手元の OS と CPU に合うものを選び、[インストール手順](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/distribution/compiler/README.md)に従います。Windows は x64、Linux と macOS は x64・ARM64 に対応します。Linux では glibc 2.34 以降を確認してください。
+[v0.10.0 の配布物](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.10.0)から手元の OS と CPU に合うものを選び、[インストール手順](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/compiler/README.md)に従います。Windows は x64、Linux と macOS は x64・ARM64 に対応します。Linux では glibc 2.34 以降を確認してください。
 
 ```sh
 cerune --version
@@ -38,7 +38,7 @@ cerune run-vm hello.ceru
 このサイトの `examples/` で始まるパスは、次の手順で取得したディレクトリからの相対パスです。
 
 ```sh
-git clone --branch v0.9.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
+git clone --branch v0.10.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
 cerune run examples/hello.ceru
 ```

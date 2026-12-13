@@ -123,7 +123,7 @@ LIRの検証器は、ブロックの参照先、関数・定数のID、フレー
 - [LIRの観測・構造検証](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/lir-observation.ja.md)
 - [MIRからNativeへの変換](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-mir.ja.md)
 - [ASMから機械語までの観測](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-code.ja.md)
-- [Cerune と SASHIMI の命令の受渡し](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/docs/design/native-encoder.ja.md)
+- [Cerune と SASHIMI の命令の受渡し](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/design/native-encoder.ja.md)
 - [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/lir_layout.ceru)
 - [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/native_calls.ceru)
 - [CLI](/cli/overview/)

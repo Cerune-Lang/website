@@ -78,7 +78,7 @@ print(first::<string, 2>(["先頭", "次"]));
 
 ## 再帰と呼出し深さ
 
-[階乗](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/recursion/factorial.ceru)は自分自身を、[相互再帰](https://github.com/Cerune-Lang/Cerune/blob/v0.9.0/examples/recursion/mutual.ceru)では2つの関数が互いを呼びます。`--call-depth-limit` は同時に実行中のソース関数の上限です。既定は128、指定範囲は1〜128です。
+[階乗](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/recursion/factorial.ceru)は自分自身を、[相互再帰](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/examples/recursion/mutual.ceru)では2つの関数が互いを呼びます。`--call-depth-limit` は同時に実行中のソース関数の上限です。既定は128、指定範囲は1〜128です。
 
 引数を左から評価し、次の関数に入る直前に検査します。明示した `main` とジェネリック関数の各呼出しも数えます。コンパイラが生成した補助関数と暗黙の入口は対象外です。大きな局所値で使う物理スタックの量は実行環境に依存します。
 
