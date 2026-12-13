@@ -9,9 +9,23 @@ import Gallery from '../../../components/Gallery.astro';
 
 <Gallery />
 
+## 映像で見る Cerune
+
+### コンセプトPV「星の一行」・28秒
+
+<video id="one-star" aria-label="星の一行" controls playsinline preload="none" poster="/films/one-star.jpg" src="/films/one-star.mp4" width="800" height="450" style="width:100%;height:auto;scroll-margin-top:6rem"></video>
+
+青い星が `print( "✦" );` の一文字になります。5通りの実行で、星の3バイト `E2 9C A6` と改行 `0A` が一致します。命令から元の引用符まで戻る様子を、Cerune で時刻を計算して Canvas で描きました。
+
+### 環のある惑星を飛ぶ・15秒
+
+<video id="rings" aria-label="環のある惑星を飛ぶ" controls playsinline preload="none" poster="/films/rings.jpg" src="/films/rings.mp4" width="800" height="450" style="width:100%;height:auto;scroll-margin-top:6rem"></video>
+
+星の軌跡が環に重なり、カメラが環をかすめて振り返ります。Cerune がコマ番号から星とカメラの位置を計算し、C++ で惑星を CPU 描画して Canvas で光の尾を重ねました。どちらの映像も音声は音楽と効果音です。
+
 ## 手元で動かす
 
-再生ボタンは収録した画像を2周表示します。静止画ボタンで止まります。自分で操作するにはコンパイラと[Windows x64 用の表示ツール・作例](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.0)を入手してください。[手順書](https://github.com/Cerune-Lang/Cerune/tree/v0.9.0/examples/gallery/README.md)にはブラウザ版の起動方法と PNG の作り方もあります。
+再生ボタンは収録した画像を2周表示します。静止画ボタンで止まります。自分で操作するには[Windows・Linux・macOS 用の v0.9.1 キット](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.9.1)を入手してください。[手順書](https://github.com/Cerune-Lang/Cerune/tree/v0.9.1/examples/gallery/README.md)にはブラウザ版の起動方法と PNG の作り方もあります。
 
 ### 波の1行を追う
 
