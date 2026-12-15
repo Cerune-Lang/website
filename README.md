@@ -54,7 +54,9 @@ To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENS
 
 ## License
 
-Site copy and source code are not assigned a new license by this initial scaffold. Decide the site's license before accepting outside contributions.
+The site has no general license for its text and code. Confirm licensing before accepting outside contributions.
+
+**One Star** (film and poster) features a character based on an original illustration © Hokutaka. Generative AI assisted in creating the character artwork. The claim covers the original illustration and human contributions only to the extent protected by applicable law. It does not extend automatically to the generated images as a whole.
 
 ## Short films
 
