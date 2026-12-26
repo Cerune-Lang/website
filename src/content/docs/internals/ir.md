@@ -57,7 +57,7 @@ cerune emit-ir examples/ir_stages/control_flow.ceru -o control_flow.ceir
 
 `emit-ir`は型や参照を解決したHIRの**観測テキスト**を出力します。省略時は標準出力へ表示され、`-o`でファイルに保存できます。
 
-ただし、保存した`.ceir`を読み込んで実行するCLIではありません。ソースを読み込んでHIRを構築する処理と、観測テキストの出力を区別してください。
+`.ceir` で式を確認できます。小さなプログラムを保存して実行するときは [`build ir` と `run-image ir`](/cli/overview/#run-image) を使います。
 
 ## HIRの直接実行
 
@@ -100,8 +100,8 @@ cerune observe examples/ir_stages/control_flow.ceru --target x86_64-unknown-linu
 
 仕様・実装の詳細は次を参照してください。
 
-- [コンパイラ構成とCerune IR](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/architecture.ja.md)
-- [IR Executorの設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/ir-executor.ja.md)
-- [可観測性の契約](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/observability.ja.md)
-- [IR段階のサンプル](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/README.md)
+- [コンパイラ構成とCerune IR](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/architecture.ja.md)
+- [IR Executorの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-executor.ja.md)
+- [可観測性の契約](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/observability.ja.md)
+- [IR段階のサンプル](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.md)
 - [CLIの使い方](/cli/overview/)

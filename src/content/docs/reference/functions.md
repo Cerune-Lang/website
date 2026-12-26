@@ -72,28 +72,38 @@ fn first<T, const N: i64>(values: [T; N]) -> T {
 print(first::<string, 2>(["先頭", "次"]));
 ```
 
-`::<...>`に型と長さを**宣言順で明示**します。長さは正の整数リテラル、整数定数名、外側の長さパラメーターを使えます。
+上の例は `first(["先頭", "次"])` とも書けます。配列から `T = string` と `N = 2` が分かるためです。引数から型や長さが決まらないときは `::<...>` にすべて宣言順で指定します。[推論する場合と明示する場合の比較](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/generic_inference.ceru)
 
-型引数は呼出し側で指定します。コンパイラは実際に使う具体型ごとに関数の本体を検査します。
+コンパイラは使われる型と長さの組合せごとに関数の本体を検査します。長さには正の整数リテラル、整数定数名、外側の長さパラメーターを使えます。
+
+## 関数を値として渡す
+
+[thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/thresholds.ceru) の `above(18)` は 18 を覚えた関数を返します。件数を数える側は `keep: fn(i64) -> bool` で受け取り、`invoke(keep, value)` で測定値を一つずつ調べます。
+
+```sh
+cerune run examples/thresholds.ceru
+```
+
+測定値 `17, 19, 23, 20, 26` のうち、18 を超える値は4件、22 を超える値は2件です。それぞれのクロージャは作成時の基準値を保持しています。
 
 ## 再帰と呼出し深さ
 
-[階乗](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/recursion/factorial.ceru)は自分自身を、[相互再帰](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/recursion/mutual.ceru)では2つの関数が互いを呼びます。`--call-depth-limit` は同時に実行中のソース関数の上限です。既定は128、指定範囲は1〜128です。
+[階乗](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/recursion/factorial.ceru)は自分自身を、[相互再帰](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/recursion/mutual.ceru)では2つの関数が互いを呼びます。`--call-depth-limit` は同時に実行中のソース関数の上限です。既定は128、指定範囲は1〜128です。
 
 引数を左から評価し、次の関数に入る直前に検査します。明示した `main` とジェネリック関数の各呼出しも数えます。コンパイラが生成した補助関数と暗黙の入口は対象外です。大きな局所値で使う物理スタックの量は実行環境に依存します。
 
 ## モジュールと公開範囲
 
-他のモジュールから関数を利用する場合は、`pub fn`で公開し、importした名前空間を通して呼び出します。詳しい構文は[言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)にあります。
+他のモジュールから関数を利用する場合は、`pub fn`で公開し、importした名前空間を通して呼び出します。詳しい構文は[言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)にあります。
 
 ## サンプルと一次資料
 
 以下のコード例はCerune本体で管理されています。
 
-- [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/functions.ceru) — 引数、戻り値、`void`
-- [function_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/function_arguments.ceru) — 引数の評価順と値渡し
-- [function_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/function_values.ceru) — 配列・積型の引数と戻り値
-- [generic_functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/generic_functions.ceru) — 型・長さパラメーター
-- [ir_execution.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_execution.ceru) — 明示的な`main`
+- [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/functions.ceru) — 引数、戻り値、`void`
+- [function_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/function_arguments.ceru) — 引数の評価順と値渡し
+- [function_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/function_values.ceru) — 配列・積型の引数と戻り値
+- [generic_functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/generic_functions.ceru) — 型・長さパラメーター
+- [ir_execution.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_execution.ceru) — 明示的な`main`
 
-このページは仕様の要約です。評価順、型検査、関数の呼び出し規則については[言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)と[関数の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/functions.ja.md)を参照してください。
+このページは仕様の要約です。評価順、型検査、関数の呼び出し規則については[言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)と[関数の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/functions.ja.md)を参照してください。

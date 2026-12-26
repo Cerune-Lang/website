@@ -80,7 +80,7 @@ print(current.done); // true
 
 名前付き積型は**値として扱われます**。他の束縛へ保存した値は、元の束縛を再代入しても変わりません。内部の配列を含め、コピー後の値は独立して扱います。文字列の内容は不変のままです。
 
-積値全体の`==`・`!=`と`print`にも対応しています。比較と表示の具体的な規則は[複合値の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/aggregate-values.ja.md)を参照してください。
+積値全体の`==`・`!=`と`print`にも対応しています。比較と表示の具体的な規則は[複合値の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/aggregate-values.ja.md)を参照してください。
 
 ## 式の評価順
 
@@ -93,7 +93,7 @@ print(current.done); // true
 
 更新式では、省略したフィールドの既定値を再実行しません。すべてのフィールドを明示的に置き換えても、`base`の評価は行います。途中で実行時エラーが起きると、後続の式や値全体の代入は実行しません。
 
-実際の評価順を出力で確認するには、公式の[product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/product_update_order.ceru)が使えます。
+実際の評価順を出力で確認するには、公式の[product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_update_order.ceru)が使えます。
 
 ## 現在の制限
 
@@ -106,12 +106,12 @@ print(current.done); // true
 
 ## サンプルと一次資料
 
-- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/product-point.ceru) — 定義、既定値、フィールド参照
-- [product_update.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/product_update.ceru) — コピー、入れ子、配列を含む更新
-- [product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/product_update_order.ceru) — 更新式と既定値の評価順
-- [product_arrays.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/product_arrays.ceru) — 名前付き型の配列
-- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)
-- [名前付き積型の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/product-types.ja.md)
-- [更新式の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/product-updates.ja.md)
+- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product-point.ceru) — 定義、既定値、フィールド参照
+- [product_update.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_update.ceru) — コピー、入れ子、配列を含む更新
+- [product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_update_order.ceru) — 更新式と既定値の評価順
+- [product_arrays.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_arrays.ceru) — 名前付き型の配列
+- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)
+- [名前付き積型の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/product-types.ja.md)
+- [更新式の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/product-updates.ja.md)
 
 このページは実装済みの機能の要約です。型の検査、評価順、実行時停止の詳細は一次資料で確認してください。

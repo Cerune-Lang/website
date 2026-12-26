@@ -19,7 +19,7 @@ hero:
       variant: minimal
 ---
 
-Cerune is an experimental, statically typed language. Where does this addition take place?
+Cerune is an experimental, statically typed programming language. You can run intermediate representations directly, compare the results with the VM and trace instructions back to their source. Where does this addition take place?
 
 ```cerune
 count: i64 = 40;
@@ -32,6 +32,8 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | Task | Guide |
 | --- | --- |
 | See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
+| Handle a truncated UTF-8 name | [Read a packet and check the result](/en/reference/results/) |
+| Save a program and run it again | [Build and load IR or VM instructions](/en/cli/overview/#run-image) |
 | Understand types and copying | [Language reference](/en/reference/overview/) |
 | Name an app and test its input and output | [Projects](/en/guide/projects/) |
 | Run, inspect and build | [CLI](/en/cli/overview/) |
@@ -40,4 +42,4 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | Follow four color channels from source to GPU | [Parallel color mixing](/en/guide/compute/) |
 | Compare released and planned features | [Roadmap](/en/guide/roadmap/) |
 
-[Cerune v0.11.0](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/distribution/v0.11.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/cli.en.md)
+[Cerune v0.12.0](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.en.md)

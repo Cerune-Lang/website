@@ -116,10 +116,10 @@ See [Operators](/en/reference/operators/) for short-circuit semantics and operat
 
 ## Examples and primary sources
 
-- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/conditional.ceru) — `if` / `else`
-- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/loop_control.ceru) — `while`, `break`, and `continue`
-- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/array_iteration.ceru) — `for … in`
-- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/sum_lookup.ceru) — `enum` and `match`
-- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/short_circuit.ceru) — `&&` and `||`
+- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/conditional.ceru) — `if` / `else`
+- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/loop_control.ceru) — `while`, `break`, and `continue`
+- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/array_iteration.ceru) — `for … in`
+- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_lookup.ceru) — `enum` and `match`
+- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/short_circuit.ceru) — `&&` and `||`
 
-This page summarizes the specification. Consult the [language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md) for exact evaluation order, match exhaustiveness, and branch constraints.
+This page summarizes the specification. Consult the [language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md) for exact evaluation order, match exhaustiveness, and branch constraints.

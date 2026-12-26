@@ -36,7 +36,7 @@ value = 2;            // OK
 
 An integer literal with no contextual type defaults to `i64`, while a floating-point literal defaults to `f64`. Explicit type annotations or surrounding expressions can determine a literal's type instead.
 
-Cerune does not perform implicit numeric conversions. See [Types](/en/reference/types/) and the [primary source's numeric literal rules](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md#numeric-literals).
+Cerune does not perform implicit numeric conversions. See [Types](/en/reference/types/) and the [primary source's numeric literal rules](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md#numeric-literals).
 
 ## Updating arrays and strings
 
@@ -57,9 +57,9 @@ Braced blocks, including the bodies of `if` statements and loops, create new sco
 
 ## Examples and primary sources
 
-- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/conditional.ceru) — Reassignment of outer bindings and bindings inside branches
-- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/loop_control.ceru) — `mut` bindings updated in loops
-- [owned_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/owned_arguments.ceru) — Value copies and array updates
-- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md) — “Mutable bindings and reassignment” and “Conditionals, loops, and block scope”
+- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/conditional.ceru) — Reassignment of outer bindings and bindings inside branches
+- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/loop_control.ceru) — `mut` bindings updated in loops
+- [owned_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/owned_arguments.ceru) — Value copies and array updates
+- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md) — “Mutable bindings and reassignment” and “Conditionals, loops, and block scope”
 
 This page is a summary. Consult the primary specification for exact evaluation-order, assignment, and scoping rules.

@@ -83,27 +83,33 @@ print(scan::find(borrow data, borrow needle));
 | --- | --- |
 | `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` / `std:gui::drag` | [描画、投影、命令の一括転送と入力](/examples/gallery/) |
 | `std:option` / `std:result` / `std:runtime` | 値の有無、成功・失敗、`attempt` による対応式の停止理由 |
-| `std:string` / `std:bytes` | UTF-8 の変換、バイト列の検索・先頭一致 |
+| `std:string` / `std:bytes` | UTF-8 の変換、バイト列の検索、[整数の読取りと文字列の切出し](/reference/results/) |
 | `std:num` / `std:num::float` | 整数・浮動小数点数の読取り |
+| `std:collections` / `std:math` | [配列の一部を借りて検索・集計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sample_window.ceru) |
+| `std:random` | [同じ初期値から同じ乱数列を再現](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/arguments/seed.ceru) |
+| `std:path` | [文字列からファイル名や拡張子を取得](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/path_record.ceru) |
+| `std:test` | [値の一致と浮動小数点数の許容誤差を検査](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/checks.ceru) |
+| `std:time` | `monotonic_ns` で経過時間を測る。[テストで同じ時刻を再生](/guide/projects/) |
 | `std:env` / `std:io` | 引数と `read_line` による行入力。Windows はファイルかパイプを使用 |
 | `std:fs` / `std:fs::bytes` | テキスト・バイナリファイル · `--file-root` |
 | `std:process` / `std:process::run` | 登録した子プロセス · `--process-config` |
 | `std:db` / `std:db::run` | SQLite · `--db-config` |
 | `std:net::tcp` / `std:net::tcp::server` | TCP 接続・待受け · `--tcp-config` |
+| `std:net::tcp` / `std:net::https` | [TLS による TCP 通信と HTTPS GET](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/secure-clients.ja.md) には `--features tls` を指定したソースビルドと `--tcp-config` での接続先の登録が必要 |
 | `std:task` / `std:process::task` / `std:net::tcp::task` | [受付番号で進捗を調べて取り消す](/reference/io/)。子プロセスや TCP と同じ登録を使用 |
 | `std:ffi` | 登録した C 関数 · `--ffi-config` |
 
-接続先と操作の許可は実行者が指定します。各経路で使える機能は[本体のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/README.md)で確認してください。外部ライブラリの版とソースの記録には[プロジェクト](/guide/projects/)を使います。
+接続先と操作の許可は実行者が指定します。各経路で使える機能は[本体のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/README.md)で確認してください。外部ライブラリの版とソースの記録には[プロジェクト](/guide/projects/)を使います。
 
 ## サンプルと一次資料
 
-- [modules/main.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/modules/main.ceru) — `import`と公開型・公開関数の使用
-- [modules/values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/modules/values.ceru) — `pub`と非公開関数
-- [modules/sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/modules/sum_lookup.ceru) — 別ファイルの`enum`と`match`
-- [modules/constant_array_lengths.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/modules/constant_array_lengths.ceru) — 公開定数を使う配列長
-- [モジュールのサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/master/examples/modules/README.md)
+- [modules/main.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/main.ceru) — `import`と公開型・公開関数の使用
+- [modules/values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/values.ceru) — `pub`と非公開関数
+- [modules/sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/sum_lookup.ceru) — 別ファイルの`enum`と`match`
+- [modules/constant_array_lengths.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/constant_array_lengths.ceru) — 公開定数を使う配列長
+- [モジュールのサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/README.md)
 
-このページは仕様の要約です。名前解決、公開範囲、パスの検査、依存ファイルの扱いは[言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)と[モジュールの設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/modules.ja.md)を参照してください。
+このページは仕様の要約です。名前解決、公開範囲、パスの検査、依存ファイルの扱いは[言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)と[モジュールの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/modules.ja.md)を参照してください。
 
 ## 実行例
 

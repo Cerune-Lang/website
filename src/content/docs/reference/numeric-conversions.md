@@ -129,13 +129,13 @@ IRとBytecodeには**変換元・変換先の型、正確な変換か丸め・�
 
 暗黙の数値変換、整数のビット切り詰め、型の値域からの暗黙の折り返しには対応していません。通常の`f32`・`f64`演算で起きた丸めを、変換操作によって取り消すこともできません。
 
-- [integer_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/integer_conversions.ceru) — 値を保つ変換
-- [rounding_quantities.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/rounding_quantities.ceru) — 区画番号と必要な箱数
-- [rounding_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/rounding_conversions.ceru) — 5種類の丸め
-- [saturating_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/saturating_conversions.ceru) — 画素値などの飽和
-- [rounding_evaluation_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/rounding_evaluation_order.ceru) — 評価順と短絡評価
-- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)
-- [丸め・飽和変換の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/rounding-conversions.ja.md)
-- [切り捨て変換の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/truncating-conversions.ja.md)
+- [integer_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/integer_conversions.ceru) — 値を保つ変換
+- [rounding_quantities.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/rounding_quantities.ceru) — 区画番号と必要な箱数
+- [rounding_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/rounding_conversions.ceru) — 5種類の丸め
+- [saturating_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/saturating_conversions.ceru) — 画素値などの飽和
+- [rounding_evaluation_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/rounding_evaluation_order.ceru) — 評価順と短絡評価
+- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)
+- [丸め・飽和変換の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/rounding-conversions.ja.md)
+- [切り捨て変換の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/truncating-conversions.ja.md)
 
 このページは実装済み機能の要約です。正確な変換条件、特殊値、停止理由と生成コードの処理は一次資料を参照してください。

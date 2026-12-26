@@ -1,11 +1,13 @@
 ---
 title: Getting started
-description: Install Cerune v0.11.0 and compare four execution routes.
+description: Install Cerune v0.12.0 and compare four execution routes.
 ---
 
 ## Choose a download
 
-Choose the [v0.11.0 download](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.11.0) for Windows x64, Linux x64 or ARM64, or macOS Intel or Apple Silicon. Follow the [installation instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/distribution/compiler/README.en.md). Check for glibc 2.34 or later on Linux.
+Choose the [v0.12.0 kit](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.12.0) for Windows x64, Linux x64 or ARM64, or macOS on Apple Silicon. Linux requires glibc 2.34 or later. [v0.11.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.11.0) is the last release for Intel Macs.
+
+Download `cerune-kit-0.12.0-<target>.tar.gz` and its `.sha256` file. Follow the [installation instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/compiler/README.en.md) to verify the checksum, install the kit and run `doctor`. Add the installation directory to your `PATH` and check that the command below prints `cerune 0.12.0`.
 
 ```sh
 cerune --version
@@ -38,7 +40,7 @@ cerune run-vm hello.ceru
 Paths beginning with `examples/` on this site are relative to the checkout below.
 
 ```sh
-git clone --branch v0.11.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
+git clone --branch v0.12.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
 cerune run examples/hello.ceru
 ```

@@ -19,7 +19,7 @@ hero:
       variant: minimal
 ---
 
-Cerune は静的型付けの実験用プログラミング言語です。たとえば次の足し算はどこで実行されるでしょうか。
+Cerune は静的型付けの実験用プログラミング言語です。中間表現を直接実行したときと VM で実行したときの結果を比べ、命令から元の式をたどれます。たとえば、次の足し算はどこで実行されるでしょうか。
 
 ```cerune
 count: i64 = 40;
@@ -32,6 +32,8 @@ print(count + additional);
 | 試したいこと | 手順 |
 | --- | --- |
 | 42 がいつ出力されるか調べる | [VM の11命令を追う](/guide/bytecode/) |
+| 途中で切れた日本語の名前を見つける | [バイト数を読み、結果を調べる](/reference/results/) |
+| プログラムを保存して実行する | [IR と VM 命令の読込み](/cli/overview/#run-image) |
 | 値の型やコピーの規則を調べる | [言語リファレンス](/reference/overview/) |
 | アプリに名前を付け、入力と出力をテストする | [プロジェクト](/guide/projects/) |
 | 実行・観測・ビルドを使い分ける | [CLI](/cli/overview/) |
@@ -40,4 +42,4 @@ print(count + additional);
 | 色の成分ごとに計算をたどる | [色を混ぜて並列計算を試す](/guide/compute/) |
 | 公開版と開発中の機能を見比べる | [ロードマップ](/guide/roadmap/) |
 
-[Cerune v0.11.0](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/distribution/v0.11.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/cli.ja.md)
+[Cerune v0.12.0](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md)

@@ -57,7 +57,7 @@ cerune emit-ir examples/ir_stages/control_flow.ceru -o control_flow.ceir
 
 `emit-ir` produces **observation text** for resolved HIR. It writes to standard output by default, or a file with `-o`.
 
-The resulting `.ceir` text is not a loadable execution input. Reading source to construct HIR and displaying HIR are separate operations.
+Use `.ceir` to inspect expressions. To save a small program for execution, use [`build ir` and `run-image ir`](/en/cli/overview/#run-image).
 
 ## Direct execution of HIR
 
@@ -100,8 +100,8 @@ See [MIR](/en/internals/mir/) for the lowered representation.
 
 For precise definitions and implementation details, see:
 
-- [Compiler architecture and Cerune IR](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/architecture.en.md)
-- [IR Executor design](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/ir-executor.en.md)
-- [Observability contract](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/observability.en.md)
-- [IR stage examples](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/README.en.md)
+- [Compiler architecture and Cerune IR](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/architecture.en.md)
+- [IR Executor design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-executor.en.md)
+- [Observability contract](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/observability.en.md)
+- [IR stage examples](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.en.md)
 - [CLI guide](/en/cli/overview/)

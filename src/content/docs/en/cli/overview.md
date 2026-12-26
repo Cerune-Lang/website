@@ -3,12 +3,13 @@ title: CLI
 description: Cerune validation, execution, code emission, and observation commands.
 ---
 
-The Cerune CLI validates source, executes intermediate representations, and generates code. For exact syntax and limitations see the [authoritative CLI reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.en.md).
+The Cerune CLI validates source, executes intermediate representations, and generates code. For exact syntax and limitations see the [authoritative CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.en.md).
 
 ## Validation and execution
 
 | Command | Purpose |
 | --- | --- |
+| `lsp` | Check a document sent by an editor. [Start a project session](/en/guide/projects/) to follow imports |
 | `check` | Parse, validate semantics, and type-check without running |
 | `run` / `run-ir` | Execute Cerune IR directly |
 | `run-mir` | Execute MIR independently |
@@ -40,7 +41,7 @@ cerune emit-mir examples/hello.ceru -o hello.mir.txt
 cerune emit-sources examples/modules/main.ceru -o sources.json
 ```
 
-Text-producing `emit-*` commands normally write to stdout and accept `-o`. `emit-sources` includes full source contents, so review before sharing. Previously emitted IR text is not accepted as input to `run`.
+Text-producing `emit-*` commands normally write to stdout and accept `-o`. `emit-sources` includes full source contents, so review before sharing.
 
 See [VM and Bytecode](/en/internals/vm/) for bytecode generation and VM execution details.
 
@@ -81,6 +82,21 @@ cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu -o target/h
 
 Both `--target` and `-o` are required. The output directory must **not already exist**; create its parent first. Optional `--ssa` and `--lir` flags are supported. Source text is included, but program execution, external tools, and linking are not performed.
 
+## run-image
+
+Use `emit-ir` and `emit-bytecode` to read instructions. To run saved instructions, build a JSON file for each route. Try [packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/packet_counter.ceru) from the [v0.12.0 source directory](/en/guide/getting-started/). Choose new output names.
+
+```sh
+cerune build ir examples/packet_counter.ceru --include-sources -o packet.ir.json
+cerune build vm examples/packet_counter.ceru --include-sources -o packet.vm.json
+cerune run-image ir packet.ir.json
+cerune run-image vm packet.vm.json
+```
+
+After `packet counter`, both runs print the original number `9223372036854775808` and the updated copy `9223372036854775809`. The program also checks that both packets carry the same text.
+
+**Each file includes the full source.** Review it before sharing. The v0.12.0 compiler accepts up to 16 KiB of source for this operation. See [supported types and instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/owned-routes.en.md).
+
 ## Format, build and distribute
 
 | Command | Result |
@@ -109,4 +125,4 @@ cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 
 The first command stops on overflow and reports a reason, node number and source location. [Read the diagnostic](/en/internals/overview/) alongside the output. The second command limits array storage. `--array-heap-limit` and `--string-heap-limit` each default to 64 MiB. `--call-depth-limit` defaults to 128 active calls.
 
-[Commands and options](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/cli.en.md) · [Native build](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/native-build.en.md)
+[Commands and options](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.en.md) · [Native build](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-build.en.md)

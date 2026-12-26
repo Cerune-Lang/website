@@ -56,7 +56,7 @@ This preserves the original values when exchanging `left` and `right`. When lowe
 
 ## Inspect and execute SSA
 
-The [ssa_values.ceru example](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/ssa_values.ceru) demonstrates branch merges, loops containing `continue`, and repeated value swaps.
+The [ssa_values.ceru example](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/ssa_values.ceru) demonstrates branch merges, loops containing `continue`, and repeated value swaps.
 
 From the Cerune repository root:
 
@@ -120,12 +120,23 @@ cerune emit-mir examples/compute/cells.ceru --ssa
 cerune emit-mir examples/compute/cells.ceru --ssa --pass ssa-const-fold-v1
 ```
 
-Instruction `mir-i4` now assigns 6 instead of multiplying 2 and 3. The source position remains the same. A multiplication that would overflow stays in the program so the failure occurs only when execution reaches it. [Folding rules and evidence](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/ssa-constant-folding.en.md)
+Instruction `mir-i4` now assigns 6 instead of multiplying 2 and 3. The source position remains the same. A multiplication that would overflow stays in the program so the failure occurs only when execution reaches it. [Folding rules and evidence](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ssa-constant-folding.en.md)
+
+## Compute part of a pixel once per row
+
+In [pixels.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/experiments/timing/pixels.ceru), red and green stay constant across a row. Blue depends on the pixel position. Compare the two SSA listings for `scanline`.
+
+```sh
+cerune emit-mir experiments/timing/pixels.ceru --ssa
+cerune emit-mir experiments/timing/pixels.ceru --ssa --pass ssa-licm-v1
+```
+
+Find `mir-i11`, the bitwise AND that keeps red and green. It moves from the loop body `bb2` to the entry `bb0` and still refers to `hir=#11`. Reading a clock or dividing by a variable stays inside the loop. Moving either operation could change what happens when the row has zero pixels. [Which instructions can move?](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ssa-licm.en.md)
 
 ## Primary sources and examples
 
-- [MIR to SSA construction and validation](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/mir-ssa.en.md)
-- [HIR, MIR, and LIR stages](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/ir-stages.en.md)
-- [SSA examples](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/README.en.md)
-- [ssa_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/ssa_values.ceru)
+- [MIR to SSA construction and validation](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/mir-ssa.en.md)
+- [HIR, MIR, and LIR stages](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-stages.en.md)
+- [SSA examples](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.en.md)
+- [ssa_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/ssa_values.ceru)
 - [CLI guide](/en/cli/overview/)

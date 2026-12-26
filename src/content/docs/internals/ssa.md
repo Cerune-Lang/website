@@ -56,7 +56,7 @@ head(left: u8, right: u8, index: u8):
 
 ## SSAの観測と直接実行
 
-[Cerune本体のssa_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/ssa_values.ceru)では、条件分岐での値の合流、`continue`を含むループ、2つの値の入れ替えを確認できます。
+[Cerune本体のssa_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/ssa_values.ceru)では、条件分岐での値の合流、`continue`を含むループ、2つの値の入れ替えを確認できます。
 
 Ceruneリポジトリのルートで実行します。
 
@@ -120,12 +120,23 @@ cerune emit-mir examples/compute/cells.ceru --ssa
 cerune emit-mir examples/compute/cells.ceru --ssa --pass ssa-const-fold-v1
 ```
 
-`mir-i4` の乗算 `2 * 3` が 6 に置き換わり、元の式の位置はそのまま残ります。桁あふれを起こす乗算は、その式を通ったときだけ停止するよう命令を残します。[規則と検証手順](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/ssa-constant-folding.ja.md)
+`mir-i4` の乗算 `2 * 3` が 6 に置き換わり、元の式の位置はそのまま残ります。桁あふれを起こす乗算は、その式を通ったときだけ停止するよう命令を残します。[規則と検証手順](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ssa-constant-folding.ja.md)
+
+## 画素の計算を1行につき1回に減らす
+
+[pixels.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/experiments/timing/pixels.ceru) では同じ行の赤と緑は一定で、青は画素の位置によって変わります。次の2つの出力で `scanline` の SSA を比べます。
+
+```sh
+cerune emit-mir experiments/timing/pixels.ceru --ssa
+cerune emit-mir experiments/timing/pixels.ceru --ssa --pass ssa-licm-v1
+```
+
+赤と緑を取り出すビット AND の命令 `mir-i11` を探しましょう。ループ本体の `bb2` から入口の `bb0` に移り、元の式の番号は `hir=#11` のままです。時計を読む処理や変数による除算はループ内に残ります。先に実行すると画素数がゼロのときにも時刻を読んだり、ゼロ除算で止まったりするためです。[移動できる命令と条件](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ssa-licm.ja.md)
 
 ## 一次資料と実行例
 
-- [MIRのSSA変換（実装と検証）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/mir-ssa.ja.md)
-- [MIRと他の中間表現](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/ir-stages.ja.md)
-- [SSAの実行例](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/README.md)
-- [ssa_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/ssa_values.ceru)
+- [MIRのSSA変換（実装と検証）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/mir-ssa.ja.md)
+- [MIRと他の中間表現](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-stages.ja.md)
+- [SSAの実行例](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.md)
+- [ssa_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/ssa_values.ceru)
 - [CLIの使い方](/cli/overview/)
