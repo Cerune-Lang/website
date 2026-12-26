@@ -12,7 +12,7 @@ The secondary, reader-friendly documentation website for [Cerune](https://github
 
 ## Run locally
 
-Requires Node.js 22.12+ (Node.js 24 recommended).
+Requires Node.js 22.23.4+ (Node.js 24 recommended).
 
 ```sh
 npm ci
@@ -24,7 +24,9 @@ Stop the development server with Ctrl+C before running `npm run verify` in the s
 
 ## Updating the build dependencies
 
-Ion 2.4.1 requests Iconify Tools 4 while Astro Icon already uses 5. The npm overrides use the same Tools 5 release for both and select css-what 8.1.0 under SVGO 4.1.0. These choices remove the older archive readers and selector parser from the build.
+Ion 2.4.1 requests Iconify Tools 4 while Astro Icon already uses 5. The first npm override selects Tools 5.0.14 for both.
+
+SVGO 4.1.0 requests css-select 6, which requires domutils 3. The override for this SVGO version selects css-select 7.0.0 and css-what 8.1.0 so the lockfile can use domutils 4.1.2. See the [upstream change](https://github.com/svg/svgo/pull/2357).
 
 When Ion or SVGO changes, try removing the corresponding override. Regenerate the lockfile, then run `npm ci`, `npm audit` and `npm run verify`. Compare the rendered icons and the VM walkthrough in both languages before merging.
 
