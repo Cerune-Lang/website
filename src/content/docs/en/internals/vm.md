@@ -14,7 +14,7 @@ Cerune source → parsing and type checking → Cerune IR (HIR)
                                                  └─ Bytecode → Cerune VM → run-vm
 ```
 
-`emit-bytecode` emits **human-readable observation text**, while `run-vm` compiles source to bytecode and executes it. The CLI does **not** load previously emitted bytecode text for execution.
+`emit-bytecode` emits **human-readable observation text**, while `run-vm` compiles source to bytecode and executes it. Use [`build vm` and `run-image vm`](/en/cli/overview/#run-image) to save and execute a small program.
 
 ## Programs and instructions
 
@@ -43,7 +43,7 @@ A program starts with top-level executable statements or an explicit parameterle
 
 ## Inspect branches and short-circuiting
 
-The official [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/control_flow.ceru) demonstrates `continue` and `break` in a `for` loop, as well as short-circuit evaluation that avoids unnecessary function calls.
+The official [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru) demonstrates `continue` and `break` in a `for` loop, as well as short-circuit evaluation that avoids unnecessary function calls.
 
 Run these commands from the core Cerune repository root:
 
@@ -91,10 +91,10 @@ The embedding API does not compile, link, or run emitted C, LLVM, QBE, or WAT ar
 
 ## Primary sources and examples
 
-- [Compiler architecture](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/architecture.en.md)
-- [Bytecode implementation](https://github.com/Cerune-Lang/Cerune/blob/master/src/bytecode.rs)
-- [VM implementation](https://github.com/Cerune-Lang/Cerune/blob/master/src/vm.rs)
-- [VM embedding design](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/vm-embedding.en.md)
-- [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/control_flow.ceru)
-- [call_sequence.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/runtime_failures/call_sequence.ceru)
+- [Compiler architecture](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/architecture.en.md)
+- [Bytecode implementation](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/src/bytecode.rs)
+- [VM implementation](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/src/vm.rs)
+- [VM embedding design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/vm-embedding.en.md)
+- [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru)
+- [call_sequence.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/runtime_failures/call_sequence.ceru)
 - [CLI](/en/cli/overview/)

@@ -1,11 +1,13 @@
 ---
 title: はじめに
-description: Cerune v0.11.0 のインストールと、4経路での実行。
+description: Cerune v0.12.0 のインストールと、4経路での実行。
 ---
 
 ## 配布版を選ぶ
 
-[v0.11.0 の配布物](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.11.0)から手元の OS と CPU に合うものを選び、[インストール手順](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/distribution/compiler/README.md)に従います。Windows は x64、Linux と macOS は x64・ARM64 に対応します。Linux では glibc 2.34 以降を確認してください。
+[v0.12.0 のキット](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.12.0)は Windows x64、Linux x64・ARM64、macOS Apple Silicon 向けです。Linux では glibc 2.34 以降が必要です。Intel Mac の最終配布版は [v0.11.0](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.11.0) です。
+
+`cerune-kit-0.12.0-<target>.tar.gz` と同名の `.sha256` を取得します。[OS ごとの手順](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/compiler/README.md)に沿って SHA-256 を照合し、インストール後に `doctor` でファイルを検査します。インストール先を `PATH` に追加し、次のコマンドで `cerune 0.12.0` と表示されることを確認します。
 
 ```sh
 cerune --version
@@ -38,7 +40,7 @@ cerune run-vm hello.ceru
 このサイトの `examples/` で始まるパスは、次の手順で取得したディレクトリからの相対パスです。
 
 ```sh
-git clone --branch v0.11.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
+git clone --branch v0.12.0 --depth 1 https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
 cerune run examples/hello.ceru
 ```

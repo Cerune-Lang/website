@@ -3,12 +3,13 @@ title: CLI
 description: Ceruneの検査、実行、生成、観測コマンド。
 ---
 
-CeruneのCLIはソースの検査、各中間表現による実行、コード生成に使用します。正確なオプションと制限は[本体のCLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/cli.ja.md)を参照してください。
+CeruneのCLIはソースの検査、各中間表現による実行、コード生成に使用します。正確なオプションと制限は[本体のCLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md)を参照してください。
 
 ## 検査と実行
 
 | コマンド | 用途 |
 | --- | --- |
+| `lsp` | エディタが送った本文を検査。依存ファイルも読む場合は[登録アプリ名と読取り範囲を指定](/guide/projects/) |
 | `check` | 構文・意味・型の検査。実行はしない |
 | `run` / `run-ir` | Cerune IRを直接実行 |
 | `run-mir` | MIRを独立に実行 |
@@ -40,7 +41,7 @@ cerune emit-mir examples/hello.ceru -o hello.mir.txt
 cerune emit-sources examples/modules/main.ceru -o sources.json
 ```
 
-テキストを出す`emit-*`は通常stdoutへ出力し、`-o`で保存できます。`emit-sources`にはソース本文が含まれるため共有前に確認してください。生成したIRテキストは`run`の入力形式ではありません。
+テキストを出す`emit-*`は通常stdoutへ出力し、`-o`で保存できます。`emit-sources`にはソース本文が含まれるため共有前に確認してください。
 
 VMのBytecode生成と実行の詳細は[VM・Bytecode](/internals/vm/)を参照してください。
 
@@ -81,6 +82,21 @@ cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu -o target/h
 
 `--target`と`-o`が必須です。出力先には**存在しないディレクトリ**を指定し、親ディレクトリを先に作成してください。`--ssa`、`--lir`も選択できます。ソース本文が記録されますが、プログラム実行・外部ツール起動・リンクは行いません。
 
+## run-image
+
+命令を読むには `emit-ir` と `emit-bytecode` を使います。保存した命令を実行するには、経路ごとに JSON ファイルを作ります。[v0.12.0 のソースを取得](/guide/getting-started/)し、[packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/packet_counter.ceru) を使って試します。出力には新しいファイル名を指定してください。
+
+```sh
+cerune build ir examples/packet_counter.ceru --include-sources -o packet.ir.json
+cerune build vm examples/packet_counter.ceru --include-sources -o packet.vm.json
+cerune run-image ir packet.ir.json
+cerune run-image vm packet.vm.json
+```
+
+どちらの実行でも `packet counter` に続いて、元の番号 `9223372036854775808` とコピーを更新した番号 `9223372036854775809` が表示されます。両方のパケットが同じ文字列を持つことも確認できます。
+
+**各ファイルにはソース全文が入ります。** 共有前に内容を確認してください。v0.12.0 で保存できるソースは合計 16 KiB までです。[保存に対応する型と命令](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/owned-routes.ja.md)
+
 ## 整形、ビルド、配布
 
 | コマンド | 結果 |
@@ -109,4 +125,4 @@ cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 
 1行目は桁あふれで停止し、理由、式の番号、ソース位置を表示します。[診断の読み方](/internals/overview/)で出力と照合できます。2行目は配列に使える容量を指定します。`--array-heap-limit` と `--string-heap-limit` はそれぞれ既定64 MiBです。`--call-depth-limit` で指定する関数の呼出し深さは既定128です。
 
-[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/native-build.ja.md)
+[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-build.ja.md)

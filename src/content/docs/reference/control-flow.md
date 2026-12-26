@@ -116,10 +116,10 @@ print(count != 0 && 12 / count > 2); // false
 
 ## サンプルと一次資料
 
-- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/conditional.ceru) — `if` / `else`
-- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/loop_control.ceru) — `while`、`break`、`continue`
-- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/array_iteration.ceru) — `for … in`
-- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/sum_lookup.ceru) — `enum`と`match`
-- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/short_circuit.ceru) — `&&`と`||`
+- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/conditional.ceru) — `if` / `else`
+- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/loop_control.ceru) — `while`、`break`、`continue`
+- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/array_iteration.ceru) — `for … in`
+- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_lookup.ceru) — `enum`と`match`
+- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/short_circuit.ceru) — `&&`と`||`
 
-このページは仕様の要約です。正確な評価順、`match`の網羅性、各分岐の制約は[言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)を参照してください。
+このページは仕様の要約です。正確な評価順、`match`の網羅性、各分岐の制約は[言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)を参照してください。

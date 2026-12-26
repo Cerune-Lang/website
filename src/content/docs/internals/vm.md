@@ -14,7 +14,7 @@ Ceruneソース → 構文・型の検査 → Cerune IR（HIR）
                                        └─ Bytecode → Cerune VM → run-vm
 ```
 
-`emit-bytecode`はBytecodeの**読み取り用テキスト**を出力し、`run-vm`はソースからBytecodeを作ってVMで実行します。**出力したBytecodeテキストを読み込んで実行するCLIではありません。**
+`emit-bytecode`はBytecodeの**読み取り用テキスト**を出力し、`run-vm`はソースからBytecodeを作ってVMで実行します。小さなプログラムを保存して実行するときは [`build vm` と `run-image vm`](/cli/overview/#run-image) を使います。
 
 ## プログラムと命令
 
@@ -43,7 +43,7 @@ VMは現在実行している**命令番号（PC）**、式の値を置く**評�
 
 ## 分岐と短絡評価を観測する
 
-公式の[control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/control_flow.ceru)は、`for`の`continue`・`break`と、不要な関数呼び出しを省く短絡評価を確認する例です。
+公式の[control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru)は、`for`の`continue`・`break`と、不要な関数呼び出しを省く短絡評価を確認する例です。
 
 Ceruneリポジトリのルートで実行します。
 
@@ -91,10 +91,10 @@ Rust向けには、生成済みの`BytecodeProgram`を保持して、関数へ�
 
 ## 一次資料と実例
 
-- [コンパイラの設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/architecture.ja.md)
-- [Bytecodeの実装](https://github.com/Cerune-Lang/Cerune/blob/master/src/bytecode.rs)
-- [VMの実装](https://github.com/Cerune-Lang/Cerune/blob/master/src/vm.rs)
-- [VM埋め込みの設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/vm-embedding.ja.md)
-- [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/control_flow.ceru)
-- [call_sequence.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/runtime_failures/call_sequence.ceru)
+- [コンパイラの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/architecture.ja.md)
+- [Bytecodeの実装](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/src/bytecode.rs)
+- [VMの実装](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/src/vm.rs)
+- [VM埋め込みの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/vm-embedding.ja.md)
+- [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru)
+- [call_sequence.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/runtime_failures/call_sequence.ceru)
 - [CLI](/cli/overview/)

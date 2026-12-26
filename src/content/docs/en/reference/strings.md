@@ -97,17 +97,19 @@ print(byte_len(text));           // 3
 print(str::scalar_count(text));  // 1
 ```
 
+`str::slice(text, start, end)` returns the text from byte offset `start` up to, but excluding, `end`. For `港町`, the range `0..3` gives `Some` containing `港`. The range `0..2` ends inside the character and gives `None`. [Try both ranges](/en/reference/results/).
+
 `str::byte_at(text, 0)` reads the first UTF-8 byte. A visible character with combining marks can contain several scalar values. Use `std:num` or `std:num::float` to parse numbers.
 
 Strings are supported across generation routes, but LLVM and QBE emission require `--target` when strings are used. See the [CLI guide](/en/cli/overview/).
 
 ## Examples and primary sources
 
-- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_values.ceru) — Reassignment and equality
-- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_concat.ceru) — Concatenation, copies, line breaks, and NUL
-- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_byte_length.ceru) — UTF-8 byte length and evaluation order
-- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_lookup.ceru) — String-based lookup
-- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md#strings)
-- [String design](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/strings.en.md)
+- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_values.ceru) — Reassignment and equality
+- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_concat.ceru) — Concatenation, copies, line breaks, and NUL
+- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_byte_length.ceru) — UTF-8 byte length and evaluation order
+- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_lookup.ceru) — String-based lookup
+- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md#strings)
+- [String design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/strings.en.md)
 
 This page summarizes implemented behavior. See the primary sources for exact evaluation order, memory management, and runtime failure conditions.

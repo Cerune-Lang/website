@@ -97,17 +97,19 @@ print(byte_len(text));           // 3
 print(str::scalar_count(text));  // 1
 ```
 
+`str::slice(text, start, end)` は `start` から `end` の直前までのバイトを文字列として取り出します。`港町` の `0..3` は `港` を含む `Some`、文字の途中で終わる `0..2` は `None` です。[2通りの範囲を試す](/reference/results/)
+
 `str::byte_at(text, 0)` は UTF-8 の先頭バイトを読みます。結合文字を含む見た目の1文字が複数のスカラー値を持つこともあります。数値の読取りには `std:num` または `std:num::float` を使います。
 
 文字列は各生成経路で使用できますが、LLVM・QBEへの出力では文字列を使う場合に`--target`が必要です。詳しくは[CLI](/cli/overview/)を参照してください。
 
 ## サンプルと一次資料
 
-- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_values.ceru) — 再代入と比較
-- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_concat.ceru) — 連結、コピー、改行・NUL
-- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_byte_length.ceru) — UTF-8バイト数と評価順
-- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_lookup.ceru) — 文字列をキーにした検索
-- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md#文字列)
-- [文字列の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/strings.ja.md)
+- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_values.ceru) — 再代入と比較
+- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_concat.ceru) — 連結、コピー、改行・NUL
+- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_byte_length.ceru) — UTF-8バイト数と評価順
+- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_lookup.ceru) — 文字列をキーにした検索
+- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md#文字列)
+- [文字列の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/strings.ja.md)
 
 このページは仕様の要約です。詳細な評価順、メモリの管理、停止条件は一次資料を参照してください。

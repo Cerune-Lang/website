@@ -33,6 +33,26 @@ cerune project test --manifest Cerune.toml --tests Cerune.test.toml --allow-read
 
 `next-overflow` は HIR・MIR・SSA・VM で実行します。ひな形の `src/counter.ceru` の1行41列で `integer-overflow` が起き、それまでの出力も期待どおりなら `PASS` です。
 
+## 同じ時刻を渡して8通りの実行を比べる
+
+[v0.12.0 のソースを取得](/guide/getting-started/)し、リポジトリ直下で[2件のテスト](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/project_timing/Cerune.test.toml)を実行します。HIR、MIR、SSA、4種類の SSA 最適化、VM を比べます。
+
+```sh
+cerune project test --manifest examples/project_timing/Cerune.toml --tests examples/project_timing/Cerune.test.toml --allow-read examples/project_timing
+```
+
+`elapsed` は 0 と 77 ナノ秒を渡し、経過時間が毎回 77 になることを調べます。`short` は 0 だけを渡します。`sum` を表示したあと、16行15列で `clock-samples-exhausted` により停止すれば合格です。全件が一致すると `PASS` が16件並びます。
+
+## エディタで依存ファイルも検査する
+
+エディタの LSP クライアントで、`.ceru` の言語 ID を `cerune`、作業ディレクトリを `my-counter` に設定します。起動コマンドには次の1行を指定します。
+
+```sh
+cerune project lsp count --manifest Cerune.toml --allow-read .
+```
+
+サーバーは許可されたディレクトリ内で、プロジェクトが宣言したソースを読みます。編集中の本文と同梱モジュールだけを使う場合は `cerune lsp` で起動できます。[エディタの設定](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md)
+
 ## 参照するライブラリを固定する
 
 `project pack` で公開するライブラリを `.cerupkg` にまとめ、`project catalog` で名前・版・SHA-256 の一覧を作ります。利用側は `project fetch` で許可した HTTPS 配布元から取得できます。`project lock` は選んだ版やソースの SHA-256 を `Cerune.lock` に記録します。
@@ -41,4 +61,4 @@ cerune project test --manifest Cerune.toml --tests Cerune.test.toml --allow-read
 
 `project build native` の `--plan` で入口・対象・リンカ・出力先を確認できます。`project release` では `plan` で対象を決め、`verify` で必須テストと実行ファイルを検査し、`package` で梱包後の実行結果も照合します。
 
-[設定・依存パッケージ・配布手順](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/project-core.ja.md) · [CLI](/cli/overview/)
+[設定・依存パッケージ・配布手順](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/project-core.ja.md) · [CLI](/cli/overview/)

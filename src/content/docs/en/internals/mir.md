@@ -56,7 +56,7 @@ cerune emit-mir examples/ir_stages/control_flow.ceru
 cerune emit-mir examples/ir_stages/control_flow.ceru -o target/control_flow.mir.txt
 ```
 
-The [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/control_flow.ceru) example includes short-circuit logic and `for` loops with `continue` and `break`. In the output, inspect `derived=short-circuit-rhs`, `derived=for-update`, `derived=loop-exit`, and branch destinations.
+The [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru) example includes short-circuit logic and `for` loops with `continue` and `break`. In the output, inspect `derived=short-circuit-rhs`, `derived=for-update`, `derived=loop-exit`, and branch destinations.
 
 By default, `emit-mir` produces **unoptimized non-SSA MIR**. SSA output can be requested separately with an explicit `--ssa` option.
 
@@ -86,9 +86,9 @@ See [LIR and Native Code Generation](/en/internals/lir-native/) for target-speci
 
 ## Primary sources and examples
 
-- [HIR / MIR / LIR stage design](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/ir-stages.en.md)
-- [Independent MIR executor](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/mir-executor.en.md)
-- [MIR input for Native](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-mir.en.md)
-- [IR stage examples](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/README.en.md)
-- [owned_values.ceru: ownership and cleanup](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/owned_values.ceru)
+- [HIR / MIR / LIR stage design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-stages.en.md)
+- [Independent MIR executor](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/mir-executor.en.md)
+- [MIR input for Native](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-mir.en.md)
+- [IR stage examples](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.en.md)
+- [owned_values.ceru: ownership and cleanup](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/owned_values.ceru)
 - [CLI](/en/cli/overview/)

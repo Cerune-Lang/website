@@ -52,16 +52,16 @@ Ceruneは静的型付け言語です。型はソースコードの検査時に�
 
 以下の実行可能なコードはすべてCerune本体で管理されています。
 
-- [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/hello.ceru) — 整数の束縛と加算
-- [floating_point.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/floating_point.ceru) — `f32`と`f64`
-- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/string_byte_length.ceru) — 文字列のバイト数
-- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/array_iteration.ceru) — 固定長配列の反復
-- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/product-point.ceru) — 名前付き積型
-- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/sum_lookup.ceru) — `enum`と`match`
+- [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/hello.ceru) — 整数の束縛と加算
+- [floating_point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/floating_point.ceru) — `f32`と`f64`
+- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_byte_length.ceru) — 文字列のバイト数
+- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/array_iteration.ceru) — 固定長配列の反復
+- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product-point.ceru) — 名前付き積型
+- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_lookup.ceru) — `enum`と`match`
 
 ## 一次資料
 
 このページは仕様を要約した二次資料です。型の値域、変換条件、評価順、停止条件の定義は次を参照してください。
 
-- [言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)
+- [言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)
 - [機能と実装状況](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.ja.md)

@@ -80,11 +80,11 @@ for (value: infer in values) {
 cerune run examples/dynamic_arrays/reserve_retry.ceru
 ```
 
-[この例](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/dynamic_arrays/reserve_retry.ceru)の初期値は `[10]` です。容量が足りないため `array_try_push` は `false` を返します。`array_reserve(values, 3)` の後に再試行すると `true` になり、値は `[10, 20]`、容量は3になります。先に保存したコピーは `[10]` のままです。
+[この例](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/dynamic_arrays/reserve_retry.ceru)の初期値は `[10]` です。容量が足りないため `array_try_push` は `false` を返します。`array_reserve(values, 3)` の後に再試行すると `true` になり、値は `[10, 20]`、容量は3になります。先に保存したコピーは `[10]` のままです。
 
 ## 必要な範囲だけ読む
 
-[field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/dynamic_arrays/field_slice.ceru) の `total(borrow packet.body.bytes[2 .. 4])` は、`00 FF 0D 0A` のうち末尾の2バイトをコピーせずに読みます。添字2を含み、4の手前で終わります。合計は 13 + 10 = 23 です。
+[field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/dynamic_arrays/field_slice.ceru) の `total(borrow packet.body.bytes[2 .. 4])` は、`00 FF 0D 0A` のうち末尾の2バイトをコピーせずに読みます。添字2を含み、4の手前で終わります。合計は 13 + 10 = 23 です。
 
 引数は `borrow bytes: [u8]` と宣言します。反復でも `in borrow values` で元の配列を読めます。呼出し後も保持する値は `array_copy` などでコピーします。
 
@@ -117,11 +117,11 @@ index              0   1   2
 
 以下の実行可能な例はCerune本体で管理されています。
 
-- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/array_iteration.ceru) — 固定長配列の反復とコピー
-- [array_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/array_length.ceru) — 要素数と入れ子配列
-- [constant_array_lengths.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/constant_array_lengths.ceru) — 定数による配列長
-- [dynamic_arrays/copy.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/dynamic_arrays/copy.ceru) — 動的配列のコピー・更新・範囲指定
-- [dynamic_arrays/repeat.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/dynamic_arrays/repeat.ceru) — 指定個数による配列生成
-- [動的配列のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/master/examples/dynamic_arrays/README.md)
+- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/array_iteration.ceru) — 固定長配列の反復とコピー
+- [array_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/array_length.ceru) — 要素数と入れ子配列
+- [constant_array_lengths.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/constant_array_lengths.ceru) — 定数による配列長
+- [dynamic_arrays/copy.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/dynamic_arrays/copy.ceru) — 動的配列のコピー・更新・範囲指定
+- [dynamic_arrays/repeat.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/dynamic_arrays/repeat.ceru) — 指定個数による配列生成
+- [動的配列のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/dynamic_arrays/README.md)
 
-このページは要約です。正確な評価順、所有、添字の範囲検査、停止条件は[言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.ja.md)と[動的配列の設計](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/owned-arrays.ja.md)を参照してください。
+このページは要約です。正確な評価順、所有、添字の範囲検査、停止条件は[言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)と[動的配列の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/owned-arrays.ja.md)を参照してください。

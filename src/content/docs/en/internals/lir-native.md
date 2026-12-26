@@ -44,7 +44,7 @@ Native generation supports two targets:
 
 Argument register/stack placement and frame setup depend on the selected target. Cerune **does not infer a target from the OS running the compiler**.
 
-The official [lir_layout.ceru example](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/lir_layout.ceru) takes seven `i64` arguments and returns a two-field value:
+The official [lir_layout.ceru example](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/lir_layout.ceru) takes seven `i64` arguments and returns a two-field value:
 
 ```cerune
 type Pair { first: i64, last: i64, }
@@ -120,10 +120,10 @@ The LIR validator checks block targets, function/constant references, frame alig
 
 ## Primary sources and examples
 
-- [LIR observation and structural validation](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/lir-observation.en.md)
-- [Native lowering from MIR](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-mir.en.md)
-- [Inspecting assembly and machine code](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/native-code.en.md)
-- [How Cerune passes instructions to SASHIMI](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/design/native-encoder.en.md)
-- [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/lir_layout.ceru)
-- [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_stages/native_calls.ceru)
+- [LIR observation and structural validation](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/lir-observation.en.md)
+- [Native lowering from MIR](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-mir.en.md)
+- [Inspecting assembly and machine code](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-code.en.md)
+- [How Cerune passes instructions to SASHIMI](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-encoder.en.md)
+- [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/lir_layout.ceru)
+- [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/native_calls.ceru)
 - [CLI](/en/cli/overview/)

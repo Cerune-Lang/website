@@ -72,28 +72,38 @@ fn first<T, const N: i64>(values: [T; N]) -> T {
 print(first::<string, 2>(["first", "second"]));
 ```
 
-Specify type and length arguments **explicitly, in declaration order**, with `::<...>`. A length argument may be a positive integer literal, an integer constant name, or an enclosing length parameter.
+You can also call `first(["first", "second"])`. The compiler infers `T = string` and `N = 2` from the array. If the arguments leave a type or length unknown, supply all arguments in declaration order with `::<...>`. [Compare inferred and explicit calls](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/generic_inference.ceru).
 
-Supply type arguments at the call site. The compiler checks the function body for each instantiation used.
+The compiler checks each instantiation used. Length arguments accept positive integer literals, integer constants and enclosing length parameters.
+
+## Pass a function as a value
+
+In [thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/thresholds.ceru), `above(18)` returns a function that remembers 18. The counting function receives it as `keep: fn(i64) -> bool` and tests each reading with `invoke(keep, value)`.
+
+```sh
+cerune run examples/thresholds.ceru
+```
+
+Of the readings `17, 19, 23, 20, 26`, four exceed 18 and two exceed 22. Each closure saves its own threshold when created.
 
 ## Recursion and call depth
 
-[Factorial](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/recursion/factorial.ceru) calls itself. In [mutual recursion](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/examples/recursion/mutual.ceru) two functions call each other. `--call-depth-limit` limits active source functions to 1–128, with a default of 128.
+[Factorial](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/recursion/factorial.ceru) calls itself. In [mutual recursion](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/recursion/mutual.ceru) two functions call each other. `--call-depth-limit` limits active source functions to 1–128, with a default of 128.
 
 Cerune evaluates arguments left to right and checks depth before entering the next function. Each generic call and an explicit `main` counts. Generated helpers and the implicit entry point are excluded. The physical stack available for large locals depends on the host.
 
 ## Modules and visibility
 
-Use `pub fn` to export a function for another module, then call it through the imported namespace. See the [language reference](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md) for module syntax.
+Use `pub fn` to export a function for another module, then call it through the imported namespace. See the [language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md) for module syntax.
 
 ## Examples and primary sources
 
 These examples are maintained in the core Cerune repository:
 
-- [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/functions.ceru) — Arguments, return values, and `void`
-- [function_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/function_arguments.ceru) — Evaluation order and value passing
-- [function_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/function_values.ceru) — Arrays and product types as arguments and results
-- [generic_functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/generic_functions.ceru) — Type and length parameters
-- [ir_execution.ceru](https://github.com/Cerune-Lang/Cerune/blob/master/examples/ir_execution.ceru) — Explicit `main`
+- [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/functions.ceru) — Arguments, return values, and `void`
+- [function_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/function_arguments.ceru) — Evaluation order and value passing
+- [function_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/function_values.ceru) — Arrays and product types as arguments and results
+- [generic_functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/generic_functions.ceru) — Type and length parameters
+- [ir_execution.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_execution.ceru) — Explicit `main`
 
-This page is a summary. For precise evaluation order, type checking, and call semantics, consult the [language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/master/docs/reference/language.en.md) and [function design](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/functions.en.md).
+This page is a summary. For precise evaluation order, type checking, and call semantics, consult the [language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md) and [function design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/functions.en.md).
