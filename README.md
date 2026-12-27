@@ -51,7 +51,7 @@ DNS and GitHub Pages settings are not changed by the workflow.
 
 ## Code highlighting
 
-Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/92bece67565c9d01b9db28ad5d2c3cae40ac6891/syntaxes/cerune.tmLanguage.json).
+Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/457b14e2fa5cbffd18b6f670080857a8cfe7b0ac/syntaxes/cerune.tmLanguage.json).
 To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENSE) from the same commit into `vendor/cerune-vscode/`, update the link above and verify the code samples.
 
 ## License

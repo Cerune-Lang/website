@@ -50,8 +50,20 @@ See [Control Flow](/en/reference/control-flow/) for conditional statements, loop
 See [Modules](/en/reference/modules/) for file imports, `pub` visibility, namespaces, and dependency rules.
 
 ## Syntax and behavior
-- Explicit numeric conversions; no implicit numeric conversions.
+
+- Use an explicit conversion to change a number’s type.
 - Integer overflow and out-of-bounds array access cause runtime failures.
+
+### Comments
+
+`//` starts a comment that runs to the end of the line. Each `*/` closes the innermost `/*`. In this example, both lines of the note are comments. The program prints `4` and then the literal text `/* text */`.
+
+```cerune
+/* Deal 12 cards.
+   /* Three players */ Four cards each. */
+print(12 / /* players */ 3);
+print("/* text */"); // Keep the markers.
+```
 
 ## Values and external operations
 
