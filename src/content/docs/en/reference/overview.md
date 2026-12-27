@@ -60,9 +60,9 @@ See [Modules](/en/reference/modules/) for file imports, `pub` visibility, namesp
 
 ```cerune
 /* Deal 12 cards.
-   /* Three players */ Four cards each. */
+   /* 3 players */ 4 cards each. */
 print(12 / /* players */ 3);
-print("/* text */"); // Keep the markers.
+print("/* text */"); // As written.
 ```
 
 ## Values and external operations
