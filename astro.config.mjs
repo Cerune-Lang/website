@@ -53,6 +53,26 @@ export default defineConfig({
             { slug: 'how/verification' },
           ] },
         ] },
+        { label: '型システム', translations: { en: 'Type System' }, collapsed: true, items: [
+          { slug: 'types/overview' },
+          { slug: 'types/compounds' },
+          { slug: 'types/functions' },
+          { slug: 'types/ownership' },
+        ] },
+        { label: 'プログラミングパラダイム', translations: { en: 'Programming Paradigms' }, collapsed: true, items: [
+          { slug: 'paradigms/overview' },
+          { slug: 'paradigms/functions' },
+          { slug: 'paradigms/objects' },
+          { slug: 'paradigms/data' },
+          { slug: 'paradigms/concurrency' },
+          { slug: 'paradigms/compare' },
+        ] },
+        { label: '構文プロファイル', translations: { en: 'Syntax Profiles' }, collapsed: true, items: [
+          { slug: 'syntax/overview' },
+          { slug: 'syntax/projects' },
+          { slug: 'syntax/formatting' },
+          { slug: 'syntax/playground' },
+        ] },
         { label: '言語リファレンス', translations: { en: 'Language Reference' }, items: [{ slug: 'reference/overview' }, { slug: 'reference/types' }, { slug: 'reference/operators' }, { slug: 'reference/numeric-conversions' }, { slug: 'reference/strings' }, { slug: 'reference/variables' }, { slug: 'reference/constants' }, { slug: 'reference/functions' }, { slug: 'reference/generics' }, { slug: 'reference/arrays' }, { slug: 'reference/tuples' }, { slug: 'reference/product-types' }, { slug: 'reference/enums-match' }, { slug: 'reference/control-flow' }, { slug: 'reference/modules' }, { slug: 'reference/results' }, { slug: 'reference/development' }] },
         { label: '標準ライブラリと実践', translations: { en: 'Standard Library in Practice' }, items: [
           { slug: 'reference/standard-library' },

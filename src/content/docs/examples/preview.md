@@ -179,6 +179,8 @@ cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86
 
 </details>
 
+[配列の上限を変えて比べる](/paradigms/compare/)と、重さを保存している途中で止まる場合と、すべての重さを集めてからコピーで止まる場合を確認できます。
+
 ## 波括弧とインデントを切り替える
 
 `fn` で名前を付けた関数や `if`・`else if`・`else`・`while`・`for` の文では、行末に `:` を置き、次の行から空白で字下げできます。代入や呼出しの末尾の `;` は残します。`if` 文では `else` を対応する `if` と同じ位置にそろえます。パターンを使う束縛では、[数字の行を合計する例](/reference/development/#整数を読み取れた行だけを合計する)のように調べる値の後ろに `else:` を書けます。

@@ -1,0 +1,88 @@
+---
+title: 個数を数えるか、重さも残すか
+description: 同じ 5 個の荷物をループと filter で調べ、配列の上限を変えると、どの操作で止まるかを確かめます。
+sidebar:
+  label: 集計方法とメモリの比較
+---
+
+import ParcelLimits from '../../../components/ParcelLimits.astro';
+
+追加の検査に回す荷物は何個でしょうか。受付で必要なのは個数だけです。検査台では重さも一覧で見たいので、500 g を超える荷物を順に集めます。
+
+| 重さ | 500 g | 550 g | 700 g | 480 g | 550 g |
+| --- | --- | --- | --- | --- | --- |
+| ここまでの個数 | 0 | 1 | 2 | 2 | 3 |
+| 一覧に追加する値 | — | 550 | 700 | — | 550 |
+
+5 個すべてを調べると、どちらの方法でも判定関数 `heavy` を 5 回呼びます。ループは個数を更新し、`filter` は条件に合った重さを新しい配列に残します。最後の 550 g は 2 個目の荷物と同じ重さですが、一覧にはもう一度入ります。
+
+## 上限を 1 バイト変えると
+
+次の図は、開発版で[荷物の例](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/parcel_types.ceru)を実行したときの出力と停止位置から、重さをどこまで保存できたかを示したものです。動的配列に使える容量の上限は実行前に指定します。47 バイトと 48 バイトで実行した結果を見比べてください。図の「—」はまだ確保していない枠です。
+
+<ParcelLimits />
+
+個数を求める `count_heavy` は固定長配列を借りて読むので、上限が 0 バイトでも `3` と表示できます。続いて `filter` が動的配列に重さを保存します。
+
+この例では `i64` が 1 個 8 バイトです。[`filter` の実装](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L24-L39)は最初に 1 枠を予約し、次の重さを追加するときに 3 枠まで広げます。関数から返すときは、作業用の 3 枠とコピー先の 3 枠が同時に必要です。こうして `(3 + 3) × 8 = 48` バイトになります。48 バイトの図はコピー直後の様子です。関数から戻ると作業用の配列を解放し、`selected` に 24 バイト分の要素が残ります。
+
+| 上限 | `filter` が判定した個数 | 最後に確認できること |
+| --- | --- | --- |
+| 0〜7 バイト | 2 個 | 最初の 550 g を入れる枠の予約で止まる |
+| 8〜23 バイト | 3 個 | 700 g を選び、作業用の配列を広げるところで止まる |
+| 24〜47 バイト | 5 個 | 3 個そろった後、`return results` でコピーするときに止まる |
+| 48 バイト | 5 個 | 一覧を表示し、その長さが 3 だと確かめられる |
+
+## 同じ判定関数で試す
+
+[公開版 v0.13.0 のループ](/paradigms/overview/)から試せます。次の例は型の別名と `filter` を使うので、[開発版をソースから実行する手順](/examples/preview/#ソースから開発版を実行する)に沿って `Cargo.toml` のある場所に保存してください。
+
+[型の別名](/reference/development/#型に名前を付ける)で `Mass` は `i64`、`Predicate<Mass>` は重さを一つ受け取って `bool` を返す関数を表します。両方の呼び出しが [`borrow`](/types/ownership/) で同じ入力を読みます。
+
+```cerune title="parcel_types.ceru"
+import "std:collections::transform" as transform;
+
+type Mass = i64;
+type Predicate<T> = fn(T) -> bool;
+type Batch<T> = [T];
+
+fn count_heavy(borrow weights: Batch<Mass>, test: Predicate<Mass>) -> i64 {
+    mut count: i64 = 0;
+    for (grams: Mass in borrow weights) {
+        if invoke(test, grams) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+weights: = [500, 550, 700, 480, 550];
+limit: Mass = 500;
+heavy: Predicate<Mass> = fn [limit: Mass](grams: Mass) -> bool {
+    return grams > limit;
+};
+print(count_heavy(borrow weights, heavy));
+selected: Batch<Mass> = transform::filter(borrow weights, heavy);
+print(selected);
+print(array_len(selected));
+```
+
+```sh
+cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 48
+```
+
+```text
+3
+[550, 700, 550]
+3
+```
+
+上限を 47 バイトに下げます。
+
+```sh
+cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 47 --diagnostic-format runtime-v1
+```
+
+標準出力に最初の `3` が残り、診断の `code=allocation-limit-exceeded` が確保できなかった理由を示します。上限を 23 バイトにすると停止理由は同じでも、位置は [`return results`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L38) から [`array_reserve`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L33) に移ります。
+
+[計測した時間を比べる](/examples/preview/#個数だけを数えるか重さも残すか) · [宣言や条件の表記を変えてみる](/syntax/playground/) · [ランタイムの役割](/internals/components/#runtime)

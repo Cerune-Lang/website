@@ -66,6 +66,8 @@ Braced blocks, including the bodies of `if` statements and loops, create new sco
 
 ## Examples and primary sources
 
+[Try four ways to write a declaration](/en/syntax/overview/) with and without `let` and `infer`. See why the loop still needs `mut`.
+
 - [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/conditional.ceru) — Reassignment of outer bindings and bindings inside branches
 - [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/loop_control.ceru) — `mut` bindings updated in loops
 - [owned_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/owned_arguments.ceru) — Value copies and array updates

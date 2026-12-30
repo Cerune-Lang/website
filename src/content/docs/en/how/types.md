@@ -54,4 +54,6 @@ See how Cerune v0.13.0 [handles an explicit integer suffix](https://github.com/C
 
 In [`ids.ceru` on v0.13.0](/en/reference/types/#catch-a-mix-up-between-ids), single-field records help the compiler catch a mix-up between warehouse and parcel IDs. In [`weights.ceru` on the v0.14.0 development build](/en/reference/development/#name-existing-types), `Mass` is an alias for `i64`. Append `print(over_limit(550i64));` to see that a function expecting `Mass` accepts an `i64` directly. The last line of output is `true`.
 
+In [the parcel weight exercise](/en/types/overview/), compare a type mismatch caught before execution with an out-of-range conversion that stops a running program.
+
 Restore the original expression. Next, follow [evaluation order and short-circuiting](/en/how/evaluation/) to see how `2 + units * 3` produces `14`.

@@ -105,6 +105,8 @@ When neither a suffix nor the surrounding expression supplies a type, integers d
 
 ## Examples
 
+[Make a parcel label](/en/types/compounds/) and see which value Cerune points to when you mix up two IDs.
+
 These executable programs are maintained in the core Cerune repository:
 
 - [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/hello.ceru) — Integer bindings and addition
