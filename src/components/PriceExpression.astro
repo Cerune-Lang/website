@@ -1,0 +1,109 @@
+---
+interface Props { en?: boolean }
+const { en = false } = Astro.props;
+const label = (ja: string, english: string) => en ? english : ja;
+// The arithmetic instructions are from cerune emit-bytecode price.ceru (v0.13.0).
+const variants = [
+  {
+    id: "default", expression: "2 + units * 3", root: "+", inner: "×",
+    order: [1, 2, 2], calculation: [["0003", "mul.i64", "4 × 3 = 12"], ["0004", "add.i64", "2 + 12 = 14"]],
+    summary: label("単価と個数を掛けてから基本料金を足します。", "Multiply by the unit price, then add the fixed charge."),
+  },
+  {
+    id: "grouped", expression: "(2 + units) * 3", root: "×", inner: "+",
+    order: [2, 2, 1], calculation: [["0002", "add.i64", "2 + 4 = 6"], ["0004", "mul.i64", "6 × 3 = 18"]],
+    summary: label("先に足すと、基本料金にも 3 が掛かります。", "Adding inside the parentheses first triples the fixed charge too."),
+  },
+];
+---
+
+<div class="price-preview not-content">
+  <fieldset>
+    <legend>{label("料金の式を選ぶ", "Choose a price expression")}</legend>
+    <div class="choices">
+      {variants.map(({id, expression}, index) => (
+        <label>
+          <input type="radio" name="price-grouping" value={id} checked={index === 0} />
+          <code>{expression}</code>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true">
+    {variants.map(({ id, expression, root, inner, order, calculation, summary }) => {
+      const left = id === "grouped";
+      const x = left ? 85 : 175;
+      return (
+        <div class:list={["variant", id]}>
+          <svg aria-hidden="true" viewBox="0 0 260 174" width="260" height="174" fill="none">
+            <g stroke="var(--sl-color-gray-3)" stroke-width="1.7" stroke-linecap="round">
+              <path d={`M130 27 L${x} 86 M130 27 L${left ? 220 : 40} 86`} />
+              <path d={`M${x - 45} 145 L${x} 86 L${x + 45} 145`} />
+            </g>
+            <g text-anchor="middle" font-family="var(--sl-font-mono)">
+              {[[130, 27, root], [x, 86, inner]].map(([cx, cy, symbol]) => (
+                <g transform={`translate(${cx} ${cy})`}>
+                  <circle r="19" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" />
+                  <text y="7" font-size="22" fill="var(--sl-color-accent-high)">{symbol}</text>
+                </g>
+              ))}
+              {["2", "units", "3"].map((token, i) => (
+                <g transform={`translate(${40 + 90 * i} ${27 + 59 * order[i]})`}>
+                  <rect x="-35" y="-16" width="70" height="32" rx="6" fill="var(--sl-color-black)" stroke="var(--sl-color-gray-4)" />
+                  <text y="5" font-size="16" fill="var(--sl-color-white)">{token}</text>
+                </g>
+              ))}
+            </g>
+          </svg>
+          <div>
+            <strong><code>{expression}</code></strong>
+            <p>{summary}</p>
+            <ol aria-label={label("VM で計算する順番", "Arithmetic in VM order")}>
+              {calculation.map(([pc, op, value]) => (
+                <li><code>{pc} {op}</code> <span>{value}</span></li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .price-preview {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: .75rem;
+    padding: 1rem;
+    margin-block: 1.5rem;
+  }
+  fieldset { display: none; margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { font-weight: 600; margin-bottom: .5rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+  label {
+    display: flex; gap: .4rem; align-items: center; min-height: 2.75rem; cursor: pointer;
+    padding: .4rem .7rem; border: 1px solid var(--sl-color-gray-4); border-radius: .5rem;
+  }
+  input { margin: 0; accent-color: var(--sl-color-accent); }
+  label:focus-within { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  .variant {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: .8rem; align-items: center; padding-top: 1rem;
+  }
+  svg { width: 100%; max-width: 18rem; height: auto; margin-inline: auto; }
+  code { font-size: .9rem; overflow-wrap: anywhere; }
+  p { margin: .35rem 0 .75rem; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem; align-items: baseline; }
+  li + li { border-top: 1px solid var(--sl-color-gray-5); margin-top: .25rem; padding-top: .25rem; }
+  li span { font-weight: 600; color: var(--sl-color-accent-high); }
+  /* The two complete examples remain visible in print and on older browsers. */
+  @supports selector(:has(*)) {
+    @media screen {
+      fieldset { display: block; }
+      label:has(:checked) { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); }
+      .price-preview:has([value=default]:checked) .grouped,
+      .price-preview:has([value=grouped]:checked) .default { display: none; }
+    }
+  }
+</style>

@@ -13,7 +13,7 @@ hero:
       link: /examples/gallery/
       icon: right-arrow
       variant: secondary
-    - text: Tint で試す
+    - text: Tint* で試す
       link: https://tint.hokutaka.dev/
       icon: external
       variant: minimal
@@ -29,13 +29,18 @@ print(40 + 2);
 
 | 試したいこと | 手順 |
 | --- | --- |
+| 料金の式がどう読まれ、計算されるかを追う | [プログラミング言語の仕組み](/how/overview/) |
 | 42 がいつ出力されるか調べる | [VM の11命令を追う](/guide/bytecode/) |
 | 途中で切れた日本語の名前を見つける | [バイト数を読み、結果を調べる](/reference/results/) |
 | プログラムを保存して実行する | [IR と VM 命令の読込み](/cli/overview/#run-image) |
+| 在庫の少ない棚を探す | [ループ、再帰、クロージャを比べる](/examples/recipes/) |
 | 値の型やコピーの規則を調べる | [言語リファレンス](/reference/overview/) |
 | アプリに名前を付け、入力と出力をテストする | [プロジェクト](/guide/projects/) |
+| 文字列、数値、時刻などの関数を探す | [標準モジュール一覧](/reference/standard-library/) |
+| ゼロ除算が起きた呼出しを調べる | [停止した式を追う](/cli/trace/) |
 | 実行・観測・ビルドを使い分ける | [CLI](/cli/overview/) |
 | 配列の一部を読み、C 関数を呼ぶ | [サンプル](/examples/overview/) |
+| 入力に合わせて絵を動かす | [描画とイベント](/guide/drawing/) |
 | 画素を比較する、処理を取り消す | [GPU 描画](/examples/gallery/) · [非同期処理](/reference/io/) |
 | 色の成分ごとに計算をたどる | [色を混ぜて並列計算を試す](/guide/compute/) |
 | 公開版と開発中の機能を見比べる | [ロードマップ](/guide/roadmap/) |

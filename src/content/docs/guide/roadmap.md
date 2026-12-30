@@ -27,6 +27,10 @@ cerune run examples/matching_rows.ceru
 
 [リリースノート](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.ja.md) · [コンパイラの配布目録と SHA-256](https://github.com/Cerune-Lang/Cerune/releases/download/v0.13.0/dist-manifest.json) · [実機の確認状況](https://github.com/Cerune-Lang/Cerune/issues/472)
 
+## v0.14.0 に向けて開発中の機能
+
+[開発版の例](/examples/preview/)では、荷物の重さをループと `map`・`fold` で集計します。字下げによるブロックの書き方や、整数の先頭にゼロを補う方法も試せます。
+
 ## これまでの変更
 
 - [v0.12.0](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.ja.md) で、途中で切れた UTF-8 の検出、クロージャ、IR と VM 命令の保存に対応しました。[v0.12.0 からの更新](/guide/getting-started/#更新と削除)

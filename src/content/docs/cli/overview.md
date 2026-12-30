@@ -5,6 +5,8 @@ description: Ceruneの検査、実行、生成、観測コマンド。
 
 CeruneのCLIはソースの検査、各中間表現による実行、コード生成に使用します。正確なオプションと制限は[本体のCLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.ja.md)を参照してください。
 
+実行中に計算が止まったら、[停止した式を追う](/cli/trace/)で、記録した呼出しの順番とエラー位置を照合できます。
+
 ## 検査と実行
 
 | コマンド | 用途 |

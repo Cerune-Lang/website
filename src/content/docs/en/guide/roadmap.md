@@ -27,6 +27,10 @@ Run it from the [source directory](/en/guide/getting-started/#repository-example
 
 [Release notes](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.en.md) · [Compiler manifest and SHA-256 checksums](https://github.com/Cerune-Lang/Cerune/releases/download/v0.13.0/dist-manifest.json) · [Hardware checks](https://github.com/Cerune-Lang/Cerune/issues/472)
 
+## In development for v0.14.0
+
+The [development examples](/en/examples/preview/) weigh a shipment with a loop and with `map` and `fold`. Try indented blocks and zero-padded integers in the same build.
+
 ## Earlier releases
 
 - [v0.12.0](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.en.md) added checks for truncated UTF-8, closures and saved IR and VM instructions. [Upgrade from v0.12.0](/en/guide/getting-started/#update-or-remove-a-version)

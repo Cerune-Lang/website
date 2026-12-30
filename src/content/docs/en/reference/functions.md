@@ -76,7 +76,23 @@ You can also call `first(["first", "second"])`. The compiler infers `T = string`
 
 The compiler checks each instantiation used. Length arguments accept positive integer literals, integer constants and enclosing length parameters.
 
+[Generics and type constraints](/en/reference/generics/) shows how to accept numeric types with `T: Number` and use the same type argument in a named product and a function.
+
 ## Pass a function as a value
+
+Write `fn low` to save the function that checks for fewer than three items. Pass that function as the first argument to `invoke`, followed by the count to check. Two items give `true` and three give `false`.
+
+```cerune title="restock.ceru"
+fn low(count: i64) -> bool {
+    return count < 3;
+}
+
+check: fn(i64) -> bool = fn low;
+print(invoke(check, 2));
+print(invoke(check, 3));
+```
+
+To choose the threshold later, create a closure and specify what to save with a typed capture such as `[limit: i64]`. The closure reads the value it saved at creation. [Search inventory with three thresholds](/en/examples/recipes/)
 
 In [thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/thresholds.ceru), `above(18)` returns a function that remembers 18. The counting function receives it as `keep: fn(i64) -> bool` and tests each reading with `invoke(keep, value)`.
 

@@ -41,7 +41,8 @@ Definitions are private to their file by default.
 | `pub fn` | Function |
 | `pub type` | Named product type and all its fields |
 | `pub enum` | Sum type with all its variants and fields |
-| `pub const` | Compile-time constant |
+| `pub const` | [Compile-time constant](/en/reference/constants/) |
+| `pub const fn` | A function you can call in a constant initializer |
 
 A public function can call private helpers in the same file. Importers cannot call those helpers directly.
 
@@ -84,8 +85,12 @@ The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An emp
 | `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` / `std:gui::drag` | [Drawing, projection, command batches and events](/en/examples/gallery/) |
 | `std:option` / `std:result` / `std:runtime` | Optional values, results and stop reasons for expressions supported by `attempt` |
 | `std:string` / `std:bytes` | UTF-8 conversion, byte search, [integer reads and string slices](/en/reference/results/) |
-| `std:num` / `std:num::float` | Parse integers and floating-point numbers |
+| `std:string::split` / `std:string::order` | [Split at the first separator](/en/reference/tuples/) or [compare UTF-8 bytes](/en/reference/strings/) |
+| `std:num` / `std:num::float` / `std:num::format` | [Parse and format integers](/en/reference/strings/) or read floating-point numbers |
 | `std:collections` / `std:math` | [Search and sum a borrowed range](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sample_window.ceru) |
+| `std:collections::search` / `std:collections::select` | Return the index of the [first match](/en/examples/recipes/) or [all matching rows](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/matching_rows.ceru) |
+| `std:collections::sort` / `std:collections::ordered` | [Sort indices](/en/reference/strings/) or [find the range of equal values in a sorted array](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) |
+| `std:collections::fifo` | [Use an array as a queue](/en/reference/arrays/) |
 | `std:random` | [Repeat a sequence from the same seed](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/arguments/seed.ceru) |
 | `std:path` | [Get the file name and extension from a string](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/path_record.ceru) |
 | `std:test` | [Check values and floating-point tolerances](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/checks.ceru) |

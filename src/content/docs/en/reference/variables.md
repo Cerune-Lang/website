@@ -22,11 +22,20 @@ print(remaining); // 3
 | `mut name: T = value;` | Declare a binding of type `T` that permits reassignment |
 | `name = value;` | Reassign an existing `mut` binding |
 
-Do not repeat the type annotation when assigning to an existing binding. Assigning to a binding without `mut` is a type-checking error.
+Write only the name on the left when reassigning. Here `initial_stock` keeps the original quantity and the `mut` binding `remaining` holds the new count.
 
 ## Type inference (infer)
 
-`count: i64 = 40;` and `let count: i64 = 40;` declare the same binding. In ordinary declarations and `for` initializers, `count: = 40;` is short for `count: infer = 40;`. The colon marks a declaration. In an array loop, `for (i:, value: in values)` infers both the index and element types. Use [project formatting](/en/guide/projects/#format-declarations-for-a-project) to choose how to spell `let` and `infer`.
+Each of these four declarations infers `i64` from the initial value `40`. The colon marks a declaration. You can omit `let` and `infer` independently.
+
+| Prefix | With `infer` | Without `infer` |
+| --- | --- | --- |
+| With `let` | `let count: infer = 40;` | `let count: = 40;` |
+| Without `let` | `count: infer = 40;` | `count: = 40;` |
+
+With an explicit type such as `let count: i64 = 40;`, only the `let` setting applies. In an array loop, `for (i:, value: in values)` infers both the index and element types.
+
+Use the [project settings](/en/guide/projects/#format-declarations-for-a-project) under `[syntax]` in `Cerune.toml` to set each word to `"required"`, `"forbidden"` or `"optional"` (the default). Running a standalone file with `cerune run file.ceru` accepts all four forms. [Compare two spellings of a search program](/en/examples/recipes/) · [Where a Syntax Profile applies](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/syntax-profile.en.md)
 
 ```cerune
 mut value: infer = 1; // i64
@@ -36,7 +45,7 @@ value = 2;            // OK
 
 An integer literal with no contextual type defaults to `i64`, while a floating-point literal defaults to `f64`. Explicit type annotations or surrounding expressions can determine a literal's type instead.
 
-Cerune does not perform implicit numeric conversions. See [Types](/en/reference/types/) and the [primary source's numeric literal rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md#numeric-literals).
+To use a value with another numeric type, specify the destination type. See [Types](/en/reference/types/) and the [primary source's numeric literal rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md#numeric-literals).
 
 ## Updating arrays and strings
 
@@ -44,7 +53,7 @@ A `mut` array binding permits element updates. Arrays have value-copy semantics,
 
 The contents of a `string` value are immutable. A `mut` string binding can be reassigned to a different string but cannot be used to change part of the string in place. See [Strings](/en/reference/strings/) for examples.
 
-Named product-type fields cannot be directly reassigned either. Construct a new value and reassign the whole binding; see [Product Types](/en/reference/product-types/).
+To update a field in a [named product type](/en/reference/product-types/), create a new value with `..base` and assign it to the variable.
 
 ## Block scope
 

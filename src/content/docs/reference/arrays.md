@@ -36,7 +36,7 @@ print(array_len(values)); // 3
 | `array_repeat::<T>(value, count)` | `value`の独立コピーを`count`個持つ配列を作る |
 | `array_len(values)` | 最外側の要素数を`i64`で返す |
 
-`array_copy_range`の開始・終了位置は`i64`で、`0 <= start <= end <= length`を満たす必要があります。空の動的配列は、たとえば`array_copy_range([1], 0, 0)`で作れます。
+`array_copy_range`の開始・終了位置は`i64`で、`0 <= start <= end <= length`を満たす必要があります。開始と終了が等しいと、結果は空です。公開版 v0.13.0 では、たとえば `array_copy_range([1], 0, 0)` で空の配列を作れます。[v0.14.0 開発版](/examples/preview/)では `array_empty::<i64>()` と書いて、要素の型だけを指定できます。
 
 `array_repeat`は型引数を明示し、個数には非負の`i64`を指定します。負の個数は実行時に停止します。0個でも引数の式は評価されます。
 
@@ -106,6 +106,19 @@ index              0   1   2
 ```
 
 検索は NUL から始まります。LF の位置は元の配列で3、渡した範囲で2です。出力は `Some{value: 2}` と `false` です。
+
+## 順番を利用した検索と待ち行列
+
+[v0.13.0 のソース](/guide/getting-started/#本体のサンプル)から2つの例を実行します。
+
+```sh
+cerune run examples/ordered_lookup.ceru
+cerune run examples/packet_fifo.ceru
+```
+
+[配送記録の例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru)では、昇順の時刻 `[9, 10, 10, 10, 12, 14]` から 10 分の記録を探します。`std:collections::ordered` の `equal_range` が返す `(1, 4)` は、添字 1 から 4 の手前までです。同じ範囲の荷物の重さを足すと 4 + 3 + 8 = 15 kg です。11 分の記録はないため `(4, 4)` と空の範囲になります。
+
+[パケットを受け付けた順に届ける例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru)では、2件分の配列にパケットの添字を保存します。`std:collections::fifo` の `plan_push` が `Full` を返すと、`plan_pop` で先頭の位置を調べ、7番を届けてから9番の追加をやり直します。出力の `(7, 2)`、`(8, 1)`、`(9, 3)` は番号と本文のバイト数です。
 
 ## 使用量の上限
 

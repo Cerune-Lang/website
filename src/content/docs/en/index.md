@@ -13,7 +13,7 @@ hero:
       link: /en/examples/gallery/
       icon: right-arrow
       variant: secondary
-    - text: Open Tint
+    - text: Open Tint*
       link: https://tint.hokutaka.dev/
       icon: external
       variant: minimal
@@ -29,13 +29,18 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 
 | Task | Guide |
 | --- | --- |
+| Follow a price calculation from text to output | [How Programming Languages Work](/en/how/overview/) |
 | See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
 | Handle a truncated UTF-8 name | [Read a packet and check the result](/en/reference/results/) |
 | Save a program and run it again | [Build and load IR or VM instructions](/en/cli/overview/#run-image) |
+| Find the first shelf running low | [Compare a loop, recursion and a closure](/en/examples/recipes/) |
 | Understand types and copying | [Language reference](/en/reference/overview/) |
 | Name an app and test its input and output | [Projects](/en/guide/projects/) |
+| Find functions for text, numbers and time | [Standard modules](/en/reference/standard-library/) |
+| Locate the call where a calculation stopped | [Inspect a recorded failure](/en/cli/trace/) |
 | Run, inspect and build | [CLI](/en/cli/overview/) |
 | Read slices and call C functions | [Examples](/en/examples/overview/) |
+| Respond to input with graphics | [Drawing and events](/en/guide/drawing/) |
 | Compare CPU and GPU frames or cancel an operation | [Graphics](/en/examples/gallery/) · [Asynchronous I/O](/en/reference/io/) |
 | Follow four color channels from source to GPU | [Parallel color mixing](/en/guide/compute/) |
 | Compare released and planned features | [Roadmap](/en/guide/roadmap/) |

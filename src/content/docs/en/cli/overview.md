@@ -5,6 +5,8 @@ description: Cerune validation, execution, code emission, and observation comman
 
 The Cerune CLI validates source, executes intermediate representations, and generates code. For exact syntax and limitations see the [authoritative CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.en.md).
 
+To find the call that led to an error, [match the trace to the failing expression](/en/cli/trace/).
+
 ## Validation and execution
 
 | Command | Purpose |

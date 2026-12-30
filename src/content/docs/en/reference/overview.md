@@ -3,7 +3,11 @@ title: Language Reference
 description: Overview of Cerune types, syntax, and supported language features.
 ---
 
-This page summarizes the main language features. For precise type semantics, evaluation order, and runtime failure conditions, consult the [language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md).
+This reference covers Cerune v0.13.0. Find a function by task in [Standard modules](/en/reference/standard-library/) or follow an expression through the compiler in [How Programming Languages Work](/en/how/overview/).
+
+To run a loop, a recursive function and a closure on the same input, try [Three ways to search stock](/en/examples/recipes/).
+
+When a code block has a filename, save it under that name. For example, save the [label printing program](/en/reference/constants/) as `labels.ceru` and run `cerune run labels.ceru` in the same directory to see the number of labels on each sheet.
 
 ## Types
 
@@ -25,13 +29,21 @@ See [Strings](/en/reference/strings/) for UTF-8, concatenation, byte lengths, es
 
 The [Variables and Bindings](/en/reference/variables/) page covers declarations, reassignment with `mut`, type inference with `infer`, and block scope.
 
+## Constants
+
+[Constants and const fn](/en/reference/constants/) calculates how many sheets of labels to print and uses that value as a fixed array length.
+
 ## Functions
 
-The [Functions](/en/reference/functions/) page covers definitions, parameters, return values, generics, and program entrypoints.
+[Functions](/en/reference/functions/) covers parameters, return values, program entrypoints and passing a function as a value. [Generics and type constraints](/en/reference/generics/) shows how to check integers and floating-point values with the same function.
 
 ## Arrays
 
 The [Arrays](/en/reference/arrays/) page covers fixed-length and dynamic arrays, copying, updates, iteration, and limitations.
+
+## Tuples
+
+[Tuples and destructuring](/en/reference/tuples/) shows how to return multiple values and name each element in a declaration or a `match` arm.
 
 ## Product Types
 
@@ -43,7 +55,7 @@ See [Enums and Match](/en/reference/enums-match/) for `enum` variants with paylo
 
 ## Control Flow
 
-See [Control Flow](/en/reference/control-flow/) for conditional statements, loops, `break` and `continue`, and branching on `enum` variants.
+See [Control Flow](/en/reference/control-flow/) for `if` statements and expressions, loops, `break`, `continue`, `match` and calling a function on block exit with `defer`.
 
 ## Modules
 
@@ -67,7 +79,7 @@ print("/* text */"); // As written.
 
 ## Values and external operations
 
-[Arrays](/en/reference/arrays/) covers owned copies and borrowed slices. [Functions](/en/reference/functions/) explains recursion and call depth. [Option and Result](/en/reference/enums-match/) represent missing values and operation outcomes.
+[Arrays](/en/reference/arrays/) covers owned copies and borrowed slices. [Functions](/en/reference/functions/) explains recursion and call depth. [Values and stop reasons](/en/reference/results/) shows how to examine `Option` and `Result` values, return to the caller with `?` or continue using `binding-else`.
 
 See [standard modules](/en/reference/modules/) for input, files, subprocesses, SQLite, TCP, C functions and their launch settings.
 

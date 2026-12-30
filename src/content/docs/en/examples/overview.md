@@ -5,6 +5,8 @@ description: Examples maintained in the core Cerune repository and how to run th
 
 [Download the v0.13.0 source](/en/guide/getting-started/#repository-examples) and run the commands below from the repository root. The table links to programs in [examples/](https://github.com/Cerune-Lang/Cerune/tree/v0.13.0/examples).
 
+[Three ways to search stock](/en/examples/recipes/) compares a loop, recursion and a closure on the same shelves. Save each example as a single file to run it.
+
 [Try the interactive gallery](/en/examples/gallery/) to grow a flower, compare motion and explore an 8K print.
 
 ## Example list
@@ -38,6 +40,10 @@ cerune run examples/functions.ceru
 cerune run examples/sample_window.ceru --array-heap-limit 0
 ```
 
+## Development examples
+
+The [v0.14.0 development examples](/en/examples/preview/) switch between braces and indentation and add weights with `map` and `fold`. You can also compare `move_right(start, 5)` and `start.move_right(5)` on the same point.
+
 ## Guides by task
 
 - [Values and stop reasons](/en/reference/results/)
@@ -45,4 +51,4 @@ cerune run examples/sample_window.ceru --array-heap-limit 0
 - [Register and run C functions](/en/reference/ffi/)
 - [All examples](https://github.com/Cerune-Lang/Cerune/tree/v0.13.0/examples)
 - [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.en.md)
-- [Tint](https://tint.hokutaka.dev/)
+- [Run Cerune in the browser with Tint*](https://tint.hokutaka.dev/)

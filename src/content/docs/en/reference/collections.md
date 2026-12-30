@@ -1,0 +1,125 @@
+---
+title: Search, sorting and queues
+description: Choose a Cerune v0.13.0 std:collections function to find values or indices, read table rows in sorted order or manage a queue.
+---
+
+## Choose by the result you need
+
+In Cerune v0.13.0, use `borrow` to pass [an array or a slice](/en/reference/arrays/). Each index is an `i64`. **Index 0 is the first element of the range you pass.**
+
+| Result | Module to import | Function |
+| --- | --- | --- |
+| Value at an index | `std:collections` | `get` |
+| First index of an equal value | `std:collections` | `position` |
+| First or last index satisfying a condition | `std:collections::search` | `position_if`, `rposition_if` |
+| All matching indices in input order | `std:collections::select` | `positions_if` |
+| First range matching a sequence of consecutive elements | `std:collections::search` | `find_range` |
+| First insertion point in an ascending array of integers | `std:collections` | `lower_bound` |
+| Range of equal values in an ascending array of integers | `std:collections::ordered` | `equal_range` |
+| Indices for reading the original rows in sorted order | `std:collections::sort` | `stable_indices_by` |
+| Initial queue state and next slots to write or read | `std:collections::fifo` | `start`, `plan_push`, `plan_pop` |
+
+`get` returns the value in [`Some`](/en/reference/results/). A negative index or one at or beyond the length of the supplied range gives `None`. `position`, `position_if`, `rposition_if` and `find_range` return `Some` for a match and `None` for a miss.
+
+When you [pass a test function](/en/examples/recipes/), `position_if` starts at the front and `rposition_if` starts at the back. Each stops at the first match it encounters. `positions_if` tests each element once and returns `[]` if none match. All three make zero calls on empty input. A division by zero in the test function stops execution at that expression.
+
+## Read a timetable in departure order
+
+Save each example under the filename shown. Run the first with `cerune run departures.ceru`. Each row gives a destination in `stops[i]` and the minutes until departure in `minutes[i]`.
+
+```cerune title="departures.ceru"
+import "std:collections" as items;
+import "std:collections::sort" as sort;
+
+fn earlier(a: i64, b: i64) -> bool {
+    return a < b;
+}
+
+stops: = ["Park", "Pier", "Park", "Hill"];
+minutes: [i64; 4] = [8, 3, 4, 3];
+print(items::position(borrow stops, "Park"));
+print(items::get(borrow stops, 4));
+
+order: = sort::stable_indices_by(borrow minutes, fn earlier);
+print(order);
+for (i: in borrow order) {
+    print((minutes[i], stops[i]));
+}
+```
+
+```text
+Some{value: 0}
+None{}
+[1, 3, 2, 0]
+(3, "Pier")
+(3, "Hill")
+(4, "Park")
+(8, "Park")
+```
+
+`Park` appears twice. `position` returns its first index, 0. Index 4 is past the last row. `stable_indices_by` leaves both arrays in place and returns the reading order `[1, 3, 2, 0]`. For equal times, `earlier` returns `false` in both directions. The two departures in 3 minutes keep their original order, `Pier` followed by `Hill`.
+
+Consider the sorted array `[3, 3, 4, 8]`. Looking up 3 gives 0 from `lower_bound` and `(0, 2)` from `equal_range`. The insertion point for 5 is 3, so its range is `(3, 3)`. For a value above the maximum, the insertion point equals the array length. An empty array gives insertion point 0 and range `(0, 0)`.
+
+The [delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) uses `[9, 10, 10, 10, 12, 14]` to select the three deliveries at minute 10 and add up their weights.
+
+## Find a sequence of consecutive elements
+
+`find_range` returns the start of the match and the position just after the last matching element. A result of `(1, 3)` covers indices 1 and 2.
+
+```cerune title="pattern.ceru"
+import "std:collections::search" as search;
+
+data: [i64; 6] = [9, 4, 2, 4, 2, 7];
+key: [i64; 2] = [4, 2];
+print(search::find_range(borrow data, borrow key));
+print(search::find_range(borrow data[3 .. 6], borrow key));
+print(search::find_range(borrow data[4 .. 6], borrow key));
+print(search::find_range(borrow data[0 .. 0], borrow key[0 .. 0]));
+```
+
+```text
+Some{value: (1, 3)}
+Some{value: (0, 2)}
+None{}
+Some{value: (0, 0)}
+```
+
+The second search borrows `[4, 2, 7]` starting at index 3 of the original array. The match begins at the start of that slice, so the result is `(0, 2)`. An empty search sequence matches at `(0, 0)` even in an empty input.
+
+## Take items out in arrival order
+
+`fifo::start` returns an empty queue state with capacity equal to the length of the borrowed range. Keep using that same range. The example stores the number 17 in a single slot and then takes it out.
+
+```cerune title="queue.ceru"
+import "std:collections::fifo" as fifo;
+
+fn main() -> void {
+    mut slots: [i64; 1] = [0];
+    start: = fifo::start(borrow slots);
+    print(fifo::plan_pop(borrow slots, start));
+
+    fifo::Push::Ready { index: at, next: one } =
+        fifo::plan_push(borrow slots, start) else { return; };
+    slots[at] = 17;
+    print(fifo::plan_push(borrow slots, one));
+
+    fifo::Pop::Ready { index: first, next: done } =
+        fifo::plan_pop(borrow slots, one) else { return; };
+    print(slots[first]);
+    print(done.len);
+}
+```
+
+```text
+Empty{}
+Full{}
+17
+0
+```
+
+Use the `index` in `Ready` to write or read the slot, then pass `next` to the next operation. After the pop, the slot still holds 17 and the number of waiting items, `done.len`, is 0.
+
+Popping an empty queue returns `Empty`. Pushing to a full one returns `Full`. The result is `Invalid` if the capacity recorded in the `Cursor` differs from the length of the supplied range or if the head or count is out of bounds. The [packet delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru) handles a full queue by delivering the oldest packet and retrying the push.
+
+[Standard library guide and examples](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.en.md)

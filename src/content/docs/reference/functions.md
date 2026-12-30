@@ -76,7 +76,23 @@ print(first::<string, 2>(["先頭", "次"]));
 
 コンパイラは使われる型と長さの組合せごとに関数の本体を検査します。長さには正の整数リテラル、整数定数名、外側の長さパラメーターを使えます。
 
+[ジェネリクスと型の制約](/reference/generics/)では、`T: Number` で数値型を指定し、名前付き積型と関数に同じ型引数を渡します。
+
 ## 関数を値として渡す
+
+`fn low` と書くと、在庫が3個未満か調べる関数を値として保存できます。`invoke` の最初の引数にその関数を渡し、次に調べる個数を指定します。2個なら `true`、3個なら `false` です。
+
+```cerune title="restock.ceru"
+fn low(count: i64) -> bool {
+    return count < 3;
+}
+
+check: fn(i64) -> bool = fn low;
+print(invoke(check, 2));
+print(invoke(check, 3));
+```
+
+判定に使う基準をあとから選びたい場合は、クロージャを作るときに `[limit: i64]` のように保存する値と型を指定します。クロージャの中では、作成時の値を読み取れます。[在庫検索で基準を3通りに変える](/examples/recipes/)
 
 [thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/thresholds.ceru) の `above(18)` は 18 を覚えた関数を返します。件数を数える側は `keep: fn(i64) -> bool` で受け取り、`invoke(keep, value)` で測定値を一つずつ調べます。
 

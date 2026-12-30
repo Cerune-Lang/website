@@ -7,9 +7,27 @@ const sources = new Map(readdirSync('src/content/docs', { recursive: true })
   .filter(file => /\.mdx?$/.test(file))
   .map(file => [file.replaceAll('\\', '/').replace(/\.mdx?$/, ''), file]));
 const pages = new Set(sources.keys());
-function commands(page) {
-  const source = readFileSync('src/content/docs/' + sources.get(page), 'utf8');
-  return source.split(/\r?\n/).filter(line => line.startsWith('cerune ')).join('\n');
+function examples(page, chapter) {
+  const source = readFileSync('src/content/docs/' + sources.get(page), 'utf8').replaceAll('\r\n', '\n');
+  const steps = chapter ? [] : source.split('\n').filter(line => line.startsWith('cerune '));
+  const programs = [];
+  let afterCommand = false;
+  for (const [block, info, body] of source.matchAll(/^```([^\n]*)\n([\s\S]*?)^```$/gm)) {
+    // Named files can be copied and run verbatim. Short fragments may have translated text.
+    if (/^cerune title="[^"]+\.ceru"$/.test(info)) programs.push(block);
+    if (!chapter) continue;
+    // A command block can have several output excerpts separated by prose.
+    // Standalone diagrams outside those steps can be translated.
+    const language = info.split(' ')[0];
+    const command = language === 'sh' || language === 'powershell';
+    if (command) steps.push(language + '\n' + body.replace(/^[ \t]*#.*\n/gm, ''));
+    if (language === 'text' && afterCommand) {
+      steps.push('text\n' + body);
+      continue;
+    }
+    afterCommand = command;
+  }
+  return { steps: steps.join('\n'), programs };
 }
 if (!pages.has('index')) throw new Error('Missing home page');
 
@@ -17,11 +35,23 @@ const origin = 'https://cerune.hokutaka.dev';
 const anchors = new Map();
 const links = [];
 const errors = [];
+let price;
 for (const page of pages) {
   const pair = page.startsWith('en/') ? page.slice(3) : 'en/' + page;
   if (!pages.has(pair)) errors.push(`Missing translation for ${page}: ${pair}`);
-  if (pages.has(pair) && !page.startsWith('en/') && commands(page) !== commands(pair)) {
-    errors.push(`Cerune commands differ between ${page} and ${pair}`);
+  if (pages.has(pair) && !page.startsWith('en/')) {
+    const chapter = page.startsWith('how/');
+    const ja = examples(page, chapter);
+    const en = examples(pair, chapter);
+    if (ja.steps !== en.steps) errors.push(`Commands or output differ between ${page} and ${pair}`);
+    if (ja.programs.join('\n') !== en.programs.join('\n')) errors.push(`Named Cerune examples differ between ${page} and ${pair}`);
+    if (chapter) {
+      for (const program of ja.programs) {
+        if (!program.startsWith('```cerune title="price.ceru"')) continue;
+        price ??= { page, program };
+        if (price.program !== program) errors.push(`price.ceru differs between ${price.page} and ${page}`);
+      }
+    }
   }
   const route = '/' + page.replace(/(^|\/)index$/, '$1').replace(/([^/])$/, '$1/');
   const doc = parse(readFileSync('dist' + route + 'index.html', 'utf8'));
