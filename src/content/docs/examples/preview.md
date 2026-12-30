@@ -29,7 +29,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach b9a9f998906edbf0e1c947981e69000671307337
+git switch --detach 2e00aa1836cba738333ec38d936367afd253a0c3
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks` と `--conditions` の両方がある版を使います。
@@ -40,7 +40,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の b9a9f998](https://github.com/Cerune-Lang/Cerune/tree/b9a9f998906edbf0e1c947981e69000671307337) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
+作例の確認に使ったのは [Cerune の 2e00aa18](https://github.com/Cerune-Lang/Cerune/tree/2e00aa1836cba738333ec38d936367afd253a0c3) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
 
 ## 荷物の重さを2通りに集計する
 
@@ -181,7 +181,7 @@ cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86
 
 ## 波括弧とインデントを切り替える
 
-`fn` で名前を付けた関数や `if`・`else if`・`else`・`while`・`for` の文では、行末に `:` を置き、次の行から空白で字下げできます。文末の `;` は残し、`else` は対応する `if` と同じ位置にそろえます。
+`fn` で名前を付けた関数や `if`・`else if`・`else`・`while`・`for` の文では、行末に `:` を置き、次の行から空白で字下げできます。代入や呼出しの末尾の `;` は残します。`if` 文では `else` を対応する `if` と同じ位置にそろえます。パターンを使う束縛では、[数字の行を合計する例](/reference/development/#整数を読み取れた行だけを合計する)のように調べる値の後ろに `else:` を書けます。
 
 `parcels.ceru` の `wrap` はクロージャで、戻り値を `if` 式で選びます。クロージャと `if` 式、`match`、空のブロック `{}` には波括弧を使います。
 

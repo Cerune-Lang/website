@@ -29,7 +29,7 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach b9a9f998906edbf0e1c947981e69000671307337
+git switch --detach 2e00aa1836cba738333ec38d936367afd253a0c3
 ```
 
 From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists both `--blocks` and `--conditions`.
@@ -40,7 +40,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at b9a9f998](https://github.com/Cerune-Lang/Cerune/tree/b9a9f998906edbf0e1c947981e69000671307337). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
+The examples were checked with [Cerune at 2e00aa18](https://github.com/Cerune-Lang/Cerune/tree/2e00aa1836cba738333ec38d936367afd253a0c3). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
 
 ## Weigh a shipment two ways
 
@@ -181,7 +181,7 @@ cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86
 
 ## Switch between braces and indentation
 
-For a named `fn` or an `if`, `else if`, `else`, `while` or `for` statement, you can end the header with `:` and indent the following lines with spaces. Keep the `;` at the end of each statement and align `else` with its `if`.
+For a named `fn` or an `if`, `else if`, `else`, `while` or `for` statement, you can end the header with `:` and indent the following lines with spaces. Keep `;` after each assignment or call. In an `if` statement, align `else` with its `if`. For a pattern binding, put `else:` after the value you are testing, as in the [row total](/en/reference/development/#sum-the-rows-that-contain-valid-integers).
 
 In `parcels.ceru`, `wrap` is a closure that chooses a return value with an `if` expression. Keep braces for closures, `if` expressions, `match` and empty blocks `{}`.
 

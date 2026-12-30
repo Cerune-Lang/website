@@ -90,7 +90,7 @@ cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
 
 ## 登録中の配送区間を探す
 
-荷物を拠点 2 から 3 へ直送できるか調べます。[`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/b9a9f998906edbf0e1c947981e69000671307337/examples/dynamic_arrays/borrowed_fields.ceru) の固定長配列 `graph.edges` の 3 枠には、順に `1 → 2`、`2 → 3`、廃止した `2 → 1` が入っています。この例では登録件数を `graph.length` に記録します。値は `2` なので、`borrow graph.edges[0 .. graph.length]` で先頭 2 件だけを借ります。
+荷物を拠点 2 から 3 へ直送できるか調べます。[`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/dynamic_arrays/borrowed_fields.ceru) の固定長配列 `graph.edges` の 3 枠には、順に `1 → 2`、`2 → 3`、廃止した `2 → 1` が入っています。この例では登録件数を `graph.length` に記録します。値は `2` なので、`borrow graph.edges[0 .. graph.length]` で先頭 2 件だけを借ります。
 
 `scan` は `for` で各区間の出発点と到着点を照合します。`search` は同じ条件を調べる判定関数を `std:collections::search` の `position_if` に渡します。
 
@@ -121,23 +121,19 @@ import "std:string" as str;
 
 const MOON: u32 = 127769; // 🌙 (U+1F319)
 
-fn count(total: i64, item: s::Scalar) -> i64 {
+fn count(total: i64, item: s::Scalar) -> i64:
     return total + 1;
-}
 
 label: = "港のCafe\u{301}🌙";
 mut offset: i64 = 0;
-while offset < byte_len(label) {
-    s::Read::Value { scalar: item } = s::next(label, offset) else {
+while offset < byte_len(label):
+    s::Read::Value { scalar: item } = s::next(label, offset) else:
         break;
-    };
-    if item.value == MOON {
+    if item.value == MOON:
         print((item.start, item.end));
         print(str::slice(label, item.start, item.end));
         break;
-    }
     offset = item.end;
-}
 
 print(s::fold(label, 0, fn count));
 ```
@@ -218,6 +214,45 @@ cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
 `review.ceru` に適用する設定を選ぶと、`Cerune.toml` に書く内容、同じ整形を行うコマンド、整形後のコードを見比べられます。表示するのは開発版の `fmt` で確かめた結果です。81 通りすべてで数えた荷物の個数は同じです。
 
 <ProfileExample />
+
+### 整数を読み取れた行だけを合計する
+
+上の例で選んだ `blocks` は、`binding-else` の `else` 節にも使えます。開発版で [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/modules/total.ceru) のループを字下げで書いてみましょう。
+
+```cerune title="sum_rows.ceru"
+import "std:num" as num;
+
+fn total() -> i64:
+    mut sum: i64 = 0;
+    for (text: string in ["12", "pending", "9223372036854775808", "-5"]):
+        num::ParseI64::Value { value: n } = num::parse_i64(text) else:
+            print("skipped");
+            continue;
+        sum = sum + n;
+    return sum;
+
+print(total());
+```
+
+```sh
+cargo run --locked --bin cerune -- run sum_rows.ceru
+```
+
+```text
+skipped
+skipped
+7
+```
+
+`"pending"` は整数に変換できず、`"9223372036854775808"` は `i64` の上限を超えます。どちらも `else:` に進み、`skipped` を表示して `continue;` で次の行に移ります。`sum = sum + n;` まで進むのは `12` と `-5` の 2 行です。
+
+波括弧に戻したときの書き方も確認できます。
+
+```sh
+cargo run --locked --bin cerune -- fmt sum_rows.ceru --blocks braces
+```
+
+`else:` が `else {` に変わり、末尾に `};` が付きます。字下げで書くときは `continue;` の次で字下げを戻すと `else` の本体が終わります。どちらの書き方でもパターンの直後は `=` です。
 
 ## プロジェクトの指定
 

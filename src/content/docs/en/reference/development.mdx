@@ -90,7 +90,7 @@ In `weights.ceru`, place the cursor on `Batch` in `weights: Batch<Mass>`, choose
 
 ## Find an active delivery route
 
-Can we ship a parcel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/b9a9f998906edbf0e1c947981e69000671307337/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
+Can we ship a parcel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
 
 The `for` loop in `scan` checks the origin and destination of each route. `search` passes the same test as a predicate to `position_if` in `std:collections::search`.
 
@@ -121,23 +121,19 @@ import "std:string" as str;
 
 const MOON: u32 = 127769; // 🌙 (U+1F319)
 
-fn count(total: i64, item: s::Scalar) -> i64 {
+fn count(total: i64, item: s::Scalar) -> i64:
     return total + 1;
-}
 
 label: = "港のCafe\u{301}🌙";
 mut offset: i64 = 0;
-while offset < byte_len(label) {
-    s::Read::Value { scalar: item } = s::next(label, offset) else {
+while offset < byte_len(label):
+    s::Read::Value { scalar: item } = s::next(label, offset) else:
         break;
-    };
-    if item.value == MOON {
+    if item.value == MOON:
         print((item.start, item.end));
         print(str::slice(label, item.start, item.end));
         break;
-    }
     offset = item.end;
-}
 
 print(s::fold(label, 0, fn count));
 ```
@@ -218,6 +214,45 @@ The `bare` style keeps parentheses needed for a call like `array_len(weights)` o
 Change one or more settings for `review.ceru`. Compare the lines in `Cerune.toml` with the corresponding `fmt` command and its output. The example uses results recorded with the development compiler. All 81 settings count the same parcels.
 
 <ProfileExample en />
+
+### Sum the rows that contain valid integers
+
+The `blocks` setting above also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/modules/total.ceru) with the development build.
+
+```cerune title="sum_rows.ceru"
+import "std:num" as num;
+
+fn total() -> i64:
+    mut sum: i64 = 0;
+    for (text: string in ["12", "pending", "9223372036854775808", "-5"]):
+        num::ParseI64::Value { value: n } = num::parse_i64(text) else:
+            print("skipped");
+            continue;
+        sum = sum + n;
+    return sum;
+
+print(total());
+```
+
+```sh
+cargo run --locked --bin cerune -- run sum_rows.ceru
+```
+
+```text
+skipped
+skipped
+7
+```
+
+`"pending"` is not an integer and `"9223372036854775808"` exceeds the maximum `i64` value. Both take the `else:` branch, print `skipped` and move to the next row with `continue;`. Only `12` and `-5` reach `sum = sum + n;`.
+
+Preview the same program with braces.
+
+```sh
+cargo run --locked --bin cerune -- fmt sum_rows.ceru --blocks braces
+```
+
+The formatter changes `else:` to `else {` and adds a closing `};`. In the indented version, returning to the previous indentation after `continue;` ends the `else` body. In both spellings, `=` follows the pattern.
 
 ## Project settings
 

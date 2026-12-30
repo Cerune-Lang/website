@@ -18,6 +18,9 @@ const save = [...fmt, '--write'];
 const check = ['project', 'check', ...access];
 const runReview = ['project', 'run', 'review', ...access];
 const expected = '(3, 1)\nreview\n';
+const rowsFile = 'sum_rows.ceru';
+const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
+const cargo = args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n';
 
 function example(locale) {
   const page = new URL(`../src/content/docs/${locale}reference/development.mdx`, import.meta.url);
@@ -28,22 +31,30 @@ function example(locale) {
     assert.equal(matches.length, 1, `Expected one ${title} in ${page.pathname}`);
     return matches[0][2];
   }
-  const commands = [save, check, runReview].map(args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n');
-  assert.ok(blocks.some(([, info, body]) => info === 'sh' && body === commands.join('')), page.pathname);
-  const scalar = block('cerune title="scalar_positions.ceru"');
-  const index = blocks.findIndex(([, , body]) => body === scalar);
-  assert.equal(blocks[index + 1]?.[2], 'cargo run --locked --bin cerune -- run scalar_positions.ceru\n', page.pathname);
-  assert.equal(blocks[index + 2]?.[1], 'text', page.pathname);
+  function listing(file) {
+    const title = `cerune title="${file}"`;
+    const source = block(title);
+    const index = blocks.findIndex(([, info]) => info === title);
+    assert.equal(blocks[index + 1]?.[1], 'sh', page.pathname);
+    assert.equal(blocks[index + 1]?.[2], cargo(['run', file]), page.pathname);
+    assert.equal(blocks[index + 2]?.[1], 'text', page.pathname);
+    return { source, output: blocks[index + 2][2] };
+  }
+  for (const commands of [[save, check, runReview], [formatRows]]) {
+    const commandText = commands.map(cargo).join('');
+    assert.ok(blocks.some(([, info, body]) => info === 'sh' && body === commandText), page.pathname);
+  }
   return {
     source: block('cerune title="review.ceru"'),
     toml: block(`toml title="${manifest}"`),
-    scalar, scalarOutput: blocks[index + 2][2],
+    scalar: listing('scalar_positions.ceru'),
+    rows: listing(rowsFile),
   };
 }
 
 const examples = example('');
 assert.deepEqual(example('en/'), examples, 'The development examples differ between Japanese and English');
-const { source, toml, scalar, scalarOutput } = examples;
+const { source, toml, scalar, rows } = examples;
 assert.match(toml, /^\[syntax\]$/m);
 const base = toml.slice(0, toml.indexOf('[syntax]'));
 const words = ['optional', 'required', 'forbidden'];
@@ -57,14 +68,14 @@ const syntax = settings => '[syntax]\n' + Object.entries(settings).map(([key, va
 
 function checkScalars() {
   // Run the listing and probe its own label in one process.
-  const input = `${scalar}
+  const input = `${scalar.source}
 print(label);
 for (mut i: i64 = -1; i <= byte_len(label) + 1; i = i + 1) {
     print(s::next(label, i));
 }
 `;
   const text = execFileSync(cli, ['run', '--source-stdin'], { cwd: work, input, encoding: 'utf8' });
-  const prefix = scalarOutput + shopName + '\n';
+  const prefix = scalar.output + shopName + '\n';
   assert.equal(text.slice(0, prefix.length), prefix, 'scalar_positions.ceru output or shop name differs');
   const reads = text.slice(prefix.length).trimEnd().split('\n');
   assert.equal(reads.length, 19, 'Expected offsets -1 through 17');
@@ -76,6 +87,17 @@ for (mut i: i64 = -1; i <= byte_len(label) + 1; i = i + 1) {
     return { offset: i - 1, result };
   });
   assert.deepEqual(scalarOffsets().flatMap(group => group.bytes), actual, 'ScalarReader differs from s::next');
+}
+
+function checkRows() {
+  const path = join(work, rowsFile);
+  writeFileSync(path, rows.source);
+  assert.equal(run('run', rowsFile), rows.output, rowsFile);
+  const braces = run(...formatRows);
+  assert.match(braces, /else \{[\s\S]*?\};/, rowsFile);
+  writeFileSync(path, braces);
+  assert.equal(run('run', rowsFile), rows.output, 'Row total after --blocks braces');
+  assert.equal(run('fmt', rowsFile, '--blocks', 'indent'), rows.source, 'Restore the indented row example');
 }
 
 function checkProfile(prefix, infer, blocks, conditions) {
@@ -114,6 +136,7 @@ function checkProject() {
 
 try {
   checkScalars();
+  checkRows();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
   checkProject();
   for (const prefix of words) for (const infer of words) {
@@ -129,4 +152,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified all 81 syntax profiles, both review project configurations and scalar offsets -1 through 17');
+console.log('Verified all 81 syntax profiles, both review project configurations, binding-else and scalar offsets -1 through 17');
