@@ -3,7 +3,7 @@ title: Generics and type constraints
 description: Check integer and floating-point ranges with the same function and declare an enum with a type parameter.
 ---
 
-Generics let you write a function or type and supply concrete types when you use it. This example checks the volume setting from 0 to 100 and the gain from 0.0 to 1.0 with the same function.
+Generics let you define a function or type once. The compiler [instantiates it](/en/internals/components/#generics) for the types you supply. This example checks the volume setting from 0 to 100 and the gain from 0.0 to 1.0 with the same function.
 
 ## Check a numeric range
 

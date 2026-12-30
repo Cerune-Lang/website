@@ -7,7 +7,7 @@ description: Use a trace to locate a call, a return and an expression that stopp
 
 The program prints a price of `14`. What evidence would tell us which function computed it and which line called that function? **Observability** describes how much you can learn about a program’s internal activity from evidence such as output and records.
 
-A **trace** records events in the order they occur. For example, recording the function name and call site at each call lets you reconstruct the order of calls. To understand the arithmetic, look at the corresponding expression or instructions as well. [GDB tracepoints](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Tracepoints.html) are another way to collect data during a run and examine it later.
+A [trace](/en/internals/components/#trace) records events in the order they occur. For example, recording the function name and call site at each call lets you reconstruct the order of calls. To understand the arithmetic, look at the corresponding expression or instructions as well. [GDB tracepoints](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Tracepoints.html) are another way to collect data during a run and examine it later.
 
 ## Cerune traces and source locations
 
@@ -40,7 +40,7 @@ Both commands print `14`. With LF line endings, `price.jsonl` contains the follo
 | Where did it return? | `seq=2`, `return`, `node=0` | `return 2 + units * 3;` on line 2 |
 | Did the recording reach the end? | `end`, `status` | The recorder wrote `complete` |
 
-`file` identifies the source file. `start` and `end` count UTF-8 bytes from zero. Reading from offset `65` up to but excluding `73` gives `price(4)`. Spaces and line endings affect these positions. Each compilation assigns its own `node` identifiers, so keep the source used for that run.
+`file` identifies the source file. `start` and `end` count UTF-8 bytes from zero. Reading from offset `65` up to but excluding `73` gives `price(4)`. Spaces and line endings affect these positions. The `node` field holds a [node identifier](/en/internals/components/#node-id) assigned during compilation. Keep the source used for that run.
 
 To match these events to the [intermediate representation](/en/how/ir/), use the same source file.
 

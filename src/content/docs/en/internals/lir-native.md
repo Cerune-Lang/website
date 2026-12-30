@@ -3,7 +3,7 @@ title: LIR and Native Code Generation
 description: Lowering Cerune MIR to x86-64 LIR, assembly, and ELF or COFF object files.
 ---
 
-Cerune's **LIR (Low-level Intermediate Representation)** is the x86-64-specific representation lowered from [MIR](/en/internals/mir/). It describes register operations, stack storage, and function-call information. **Both assembly and object generation use this LIR.**
+Cerune lowers [MIR](/en/internals/mir/) to an x86-64 [low-level intermediate representation (LIR)](/en/internals/components/#lir). The assembly and [object file](/en/internals/components/#object) generators both use its description of register operations, stack layout and calling conventions.
 
 ## Native generation paths
 

@@ -3,7 +3,7 @@ title: VM and Bytecode
 description: Cerune bytecode instructions, VM execution, function frames, owned values, and runtime diagnostics.
 ---
 
-The Cerune VM is a **stack-based executor** for bytecode generated from typed and resolved [Cerune IR (HIR)](/en/internals/ir/). This is distinct from `run`, which directly executes HIR, and `run-mir`, which executes MIR.
+The [Cerune VM](/en/internals/components/#vm) executes [bytecode](/en/internals/components/#bytecode) generated from [HIR](/en/internals/ir/). Instructions push intermediate values onto a stack and pop them when needed. Use `run-vm` for the VM, `run` for the HIR interpreter and `run-mir` for the MIR interpreter.
 
 ## From HIR to VM
 

@@ -5,7 +5,7 @@ description: Follow calls to a price function and an external output function to
 
 ## How it works
 
-Encoding the instructions chosen during [code generation](/en/how/code-generation/) as bytes gives us machine code. An **object file** can hold machine code, data and names for functions and other items. These names are called **symbols**.
+Encoding the instructions chosen during [code generation](/en/how/code-generation/) as bytes gives us machine code. An [object file](/en/internals/components/#object) can hold machine code, data and names for functions and other items. These names are called **symbols**.
 
 Suppose you write `price` yourself and use a library function to write the result to the terminal. When the compiler emits the call, the final address of the library function is still unknown. A **relocation** records which part of the instruction needs to be adjusted and which symbol to use.
 

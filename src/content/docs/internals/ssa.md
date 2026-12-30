@@ -3,9 +3,9 @@ title: SSA
 description: Ceruneのscalar SSAへの変換、ブロック引数、直接実行、Native生成と検証。
 ---
 
-Ceruneは、[MIR](/internals/mir/)から**scalar SSA（Static Single Assignment）**を構築できます。SSAでは値番号ごとの定義を一つにし、分岐やループで値が合流するときは**ブロック引数**と**辺の実引数**で受け渡します。
+Cerune は [MIR](/internals/mir/) を[静的単一代入形式（SSA）](/internals/components/#ssa) に変換できます。整数などの値には、定義するたびに新しい番号を付けます。分岐の先で処理が合流するときは、実際に通った経路から値を渡し、合流先のブロックで引数として受け取ります。
 
-SSA化は**明示的に選択する表現変換**であり、最適化ではありません。元の非SSA MIRも保持し、変換前後を比較できます。
+`emit-mir` に `--ssa` を付けると、元の MIR と変換後の SSA を見比べられます。さらに [最適化](/internals/components/#optimization) を試すには `--pass` でパスを指定します。
 
 ## MIRからSSAへの変換
 

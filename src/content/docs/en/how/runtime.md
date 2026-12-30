@@ -5,7 +5,7 @@ description: Pass item names as arguments and store the count and total in an ar
 
 ## How it works
 
-Let’s use the price function to prepare a receipt. The program takes item names, records the count and price, then displays the result. The **runtime** provides services such as memory allocation and I/O while the program runs.
+Let’s use the price function to prepare a receipt. The program takes item names, records the count and price, then displays the result. The [runtime](/en/internals/components/#runtime) provides services such as memory allocation and I/O while the program runs.
 
 | Program operation | Example of runtime support |
 | --- | --- |

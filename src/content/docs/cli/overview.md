@@ -7,6 +7,8 @@ CeruneのCLIはソースの検査、各中間表現による実行、コード�
 
 実行中に計算が止まったら、[停止した式を追う](/cli/trace/)で、記録した呼出しの順番とエラー位置を照合できます。
 
+[言語処理系の構成要素索引](/internals/components/)では、`emit-ir` が表示する[高水準中間表現（HIR）](/internals/components/#hir)や、`run-vm` が使う[仮想マシン](/internals/components/#vm)の役割と実装箇所を調べられます。
+
 ## 検査と実行
 
 | コマンド | 用途 |

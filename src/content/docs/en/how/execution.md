@@ -9,7 +9,7 @@ Calling `price(4)` returns `14`. What tells the CPU in which order to multiply a
 
 An **interpreter** is a program that reads expressions or instructions and performs the operations they describe. For example, it can evaluate the two sides of an addition and then add the values.
 
-A **virtual machine (VM)** defines instructions and rules for working with values. Instructions encoded for a VM are often called **bytecode**. [CPython](https://docs.python.org/3/glossary.html#term-bytecode), for example, compiles source code to bytecode and uses an interpreter to execute those instructions.
+A [virtual machine (VM)](/en/internals/components/#vm) defines instructions and rules for working with values. Instructions encoded for a VM are often called [bytecode](/en/internals/components/#bytecode). [CPython](https://docs.python.org/3/glossary.html#term-bytecode), for example, compiles source code to bytecode and uses an interpreter to execute those instructions.
 
 **Native code** consists of machine instructions for a particular CPU. A compiler can generate it ahead of time or translate parts of a running program as needed. The latter is called just-in-time (JIT) compilation. For example, [V8’s Sparkplug compiler](https://v8.dev/blog/sparkplug) translates JavaScript bytecode into machine code.
 

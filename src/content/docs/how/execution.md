@@ -9,7 +9,7 @@ description: 同じ料金計算を中間表現、仮想マシン、ネイティ�
 
 **インタープリタ**は、式や命令を読み、そこに書かれた処理を行うプログラムです。例えば足し算の式を受け取ると、左右の値を求めてから足します。
 
-**仮想マシン（VM）**は、独自の命令と、その命令で値を扱う規則を持ちます。多くの VM は、命令を**バイトコード**という形式で受け取ります。[CPython の例](https://docs.python.org/3/glossary.html#term-bytecode)では、ソースをいったんバイトコードに変換し、インタープリタがその命令を実行します。
+[仮想マシン（VM）](/internals/components/#vm)は、独自の命令と、その命令で値を扱う規則を持ちます。多くの VM は、命令を[バイトコード](/internals/components/#bytecode)という形式で受け取ります。[CPython の例](https://docs.python.org/3/glossary.html#term-bytecode)では、ソースをいったんバイトコードに変換し、インタープリタがその命令を実行します。
 
 **ネイティブコード**は対象の CPU が実行する機械語です。実行前に作る方法も、プログラムを動かしながら必要な部分を機械語に変換する方法（JIT コンパイル）もあります。後者の例として、[V8 の Sparkplug](https://v8.dev/blog/sparkplug) は JavaScript のバイトコードを機械語に変換します。
 

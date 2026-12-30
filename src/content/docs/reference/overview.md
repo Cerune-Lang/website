@@ -11,6 +11,8 @@ Cerune v0.13.0 の書き方を調べられます。関数を目的から探す�
 
 コード欄にファイル名がある場合はその名前で保存します。例えば[ラベル印刷の例](/reference/constants/)を `labels.ceru` に保存し、同じフォルダーで `cerune run labels.ceru` を実行すると、用紙ごとのラベル数を確認できます。
 
+[言語処理系の構成要素索引](/internals/components/)では、[名前解決](/internals/components/#name-resolution)や[型検査](/internals/components/#type-checker)を例に、言語の規則をコードのどこで確かめているか調べられます。
+
 ## 型
 
 整数、浮動小数点、真偽値、文字列、配列、ユーザー定義型の種類と基本的な規則は[型](/reference/types/)にまとめています。

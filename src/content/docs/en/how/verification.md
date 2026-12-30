@@ -8,7 +8,7 @@ description: Run a receipt program four ways. Compare output, exit status and th
 In [the example that added an item](/en/how/semantics/), moving an assignment left the final price unchanged. Before testing an implementation, decide which parts of the behavior must agree.
 
 - **Checking expected results** compares a run with a prediction from the specification or a calculation by hand.
-- **Differential testing** runs the same program with the same input on multiple implementations. If one produces a different result, investigate where the difference first appears.
+- [Differential testing](/en/internals/components/#verification) runs the same program with the same input on multiple implementations. If one produces a different result, investigate where the difference first appears.
 
 All implementations could use the same incorrect formula and agree on the wrong price. Computing an expected price independently can catch a mistake they share.
 

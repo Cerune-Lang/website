@@ -9,7 +9,7 @@ import DiscountFlow from '../../../../components/DiscountFlow.astro';
 
 Start with a base charge of 2 and a unit price of 3. For orders of five or more, charge 2 for every item. An order of four keeps the original price. An order of five gets the discount. Both paths end with the same calculation, adding the base charge to the quantity times the unit price.
 
-The order in which a program executes instructions is its **control flow**. A **basic block** is a sequence of instructions entered at the top and executed in order. Its final instruction can branch, jump to another block or return from the function. A **control flow graph** represents blocks as nodes and possible transfers between them as arrows.
+The order in which a program executes instructions is its **control flow**. A [basic block](/en/internals/components/#basic-block) is a sequence of instructions entered at the top and executed in order. Its final instruction can branch, jump to another block or return from the function. A [control flow graph](/en/internals/components/#cfg) represents blocks as nodes and possible transfers between them as arrows.
 
 In [SSA form](/en/how/ir/), the initial price and the discounted price each have a name. What would happen if the final calculation used the name for the discounted price on every order? An order of four would skip the instruction that defines that value.
 

@@ -5,7 +5,7 @@ description: Trace an addition and a failing expression back to source.
 
 [How Programming Languages Work](/en/how/overview/) follows the price calculation in `price.ceru` from source code to execution. After exploring addition and multiplication in the [introduction to intermediate representations](/en/how/ir/), trace the addition in `hello.ceru` to the instructions that perform it.
 
-After name and type resolution, Cerune IR (HIR) feeds these execution and generation routes.
+The [lexer](/en/internals/components/#lexer) turns source text into tokens. The [parser](/en/internals/components/#parser) combines them into an [abstract syntax tree (AST)](/en/internals/components/#ast). Cerune builds [HIR](/en/internals/components/#hir) using the names and types resolved during [semantic analysis](/en/internals/components/#semantic-analysis). The command you choose determines which path to take from there.
 
 ```text
 .ceru → HIR ┬─ run
@@ -13,11 +13,14 @@ After name and type resolution, Cerune IR (HIR) feeds these execution and genera
             ├─ MIR ┬─ run-mir
             │      ├─ SSA → run-mir … --ssa
             │      │      └→ compute / emit-wgsl
-            │      └─ [--ssa] → x86-64 LIR → ASM / Object → link
+            │      └─ [--ssa] → x86-64 LIR ┬─ ASM
+            │                              └─ Object → link
             └─ C / LLVM IR / QBE IR / WAT
 ```
 
 [HIR](/en/internals/ir/) · [MIR](/en/internals/mir/) · [SSA](/en/internals/ssa/) · [VM](/en/internals/vm/) · [LIR / Native](/en/internals/lir-native/)
+
+The [Language Implementation Index](/en/internals/components/) lists the inputs, outputs and source files for each stage.
 
 ## Find the addition
 

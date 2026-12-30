@@ -30,6 +30,7 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | Task | Guide |
 | --- | --- |
 | Explore language rules, compilation and testing through a price calculation | [How Programming Languages Work](/en/how/overview/) |
+| Look up terms such as lexer and SSA and find their implementation | [Language Implementation Index](/en/internals/components/) |
 | See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
 | Handle a truncated UTF-8 name | [Read a packet and check the result](/en/reference/results/) |
 | Save a program and run it again | [Build and load IR or VM instructions](/en/cli/overview/#run-image) |
