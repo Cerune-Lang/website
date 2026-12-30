@@ -81,3 +81,7 @@ When using [SQLite in Cerune](/en/reference/io/), see the [table name query](htt
 You can use one index to read two columns of stock records too. In the [array example for v0.13.0](/en/reference/collections/#count-stock-movements-by-warehouse), the IDs are sorted. Find the rows for warehouse 12 and read the two changes, `2` and `-2`.
 
 To update totals as goods arrive and leave, try [maps and sets in the development build](/en/reference/development/#look-up-stock-by-warehouse-id). A set lists ID 12 just once. A map lets you use 12 as a key to look up the row count and net change, `(2, 0)`.
+
+How much time does a running total save at lookup? In a [batch of four lookups on the development VM](https://github.com/Cerune-Lang/Cerune/issues/671#issuecomment-8232774377), the map was faster with 3 warehouses. With 48 warehouses, the sorted arrays were faster.
+
+Consider a warehouse with no records. The map in this build scans every ID in order, so a miss takes 48 comparisons for 48 warehouses. With IDs in sorted order, binary search narrows the range by roughly half at each comparison.
