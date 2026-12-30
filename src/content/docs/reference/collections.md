@@ -1,0 +1,125 @@
+---
+title: 配列の検索・並べ替え・待ち行列
+description: Cerune v0.13.0 の std:collections から、値や添字を探す関数、表の行を読む順番を決める関数、待ち行列に使う関数を選びます。
+---
+
+## 欲しい結果から選ぶ
+
+Cerune v0.13.0 では、[配列やその一部](/reference/arrays/)を `borrow` で渡せます。返ってくる添字は `i64` で、**渡した範囲の先頭が 0** です。
+
+| 欲しい結果 | 読み込むモジュール | 関数 |
+| --- | --- | --- |
+| 指定した添字の値 | `std:collections` | `get` |
+| 値が一致する最初の添字 | `std:collections` | `position` |
+| 条件を満たす最初または最後の添字 | `std:collections::search` | `position_if`、`rposition_if` |
+| 条件を満たす全件の添字（入力順） | `std:collections::select` | `positions_if` |
+| 連続した要素が最初に一致する範囲 | `std:collections::search` | `find_range` |
+| 昇順の整数列で、指定値以上になる最初の位置 | `std:collections` | `lower_bound` |
+| 昇順の整数列で、指定値が並ぶ範囲 | `std:collections::ordered` | `equal_range` |
+| 並べ替えた順に元の行を読むための添字 | `std:collections::sort` | `stable_indices_by` |
+| 待ち行列の初期状態と、次に書く位置・読む位置 | `std:collections::fifo` | `start`、`plan_push`、`plan_pop` |
+
+`get` は指定した添字の値を [`Some`](/reference/results/) で返します。添字が負か、渡した範囲の長さ以上なら `None` です。`position`、`position_if`、`rposition_if`、`find_range` も、一致があれば `Some`、なければ `None` を返します。
+
+[条件を関数で渡す例](/examples/recipes/)では、`position_if` は先頭から、`rposition_if` は末尾から調べ、最初の一致で止まります。`positions_if` は各要素を 1 回ずつ調べ、一致が 0 件なら `[]` を返します。空の入力では判定の呼び出しは 0 回です。判定中にゼロ除算が起きると、その式で実行が停止します。
+
+## 時刻表を出発順に読む
+
+各例を表示されたファイル名で保存します。最初の例は `cerune run departures.ceru` で実行できます。`stops[i]` が行き先、`minutes[i]` が出発までの分数です。
+
+```cerune title="departures.ceru"
+import "std:collections" as items;
+import "std:collections::sort" as sort;
+
+fn earlier(a: i64, b: i64) -> bool {
+    return a < b;
+}
+
+stops: = ["Park", "Pier", "Park", "Hill"];
+minutes: [i64; 4] = [8, 3, 4, 3];
+print(items::position(borrow stops, "Park"));
+print(items::get(borrow stops, 4));
+
+order: = sort::stable_indices_by(borrow minutes, fn earlier);
+print(order);
+for (i: in borrow order) {
+    print((minutes[i], stops[i]));
+}
+```
+
+```text
+Some{value: 0}
+None{}
+[1, 3, 2, 0]
+(3, "Pier")
+(3, "Hill")
+(4, "Park")
+(8, "Park")
+```
+
+`Park` は 2 件あり、`position` は最初の行の添字 0 を返します。添字 4 は表の外です。`stable_indices_by` は元の配列を保ち、読む順番を `[1, 3, 2, 0]` で返します。同じ分数の 2 行を `earlier` で比べると、どちらを先に渡しても `false` です。3 分後の 2 件は元の順に `Pier`、`Hill` と並びます。
+
+昇順の整数列 `[3, 3, 4, 8]` で 3 を探すと `lower_bound` は 0、`equal_range` は `(0, 2)` を返します。5 を挿入する位置は 3 なので、5 の範囲は `(3, 3)` です。全要素より大きい値の挿入位置は配列の長さです。空の配列では、挿入位置は 0、範囲は `(0, 0)` です。
+
+[配達時刻の作例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru)では、時刻の列 `[9, 10, 10, 10, 12, 14]` から 10 分に届いた 3 件を選んで重さを合計します。
+
+## 連続した要素を探す
+
+`find_range` は一致した範囲を `(開始位置, 終了位置)` で返します。終了位置は範囲に含めず、その手前までを読みます。`(1, 3)` なら添字 1 と 2 が一致しています。
+
+```cerune title="pattern.ceru"
+import "std:collections::search" as search;
+
+data: [i64; 6] = [9, 4, 2, 4, 2, 7];
+key: [i64; 2] = [4, 2];
+print(search::find_range(borrow data, borrow key));
+print(search::find_range(borrow data[3 .. 6], borrow key));
+print(search::find_range(borrow data[4 .. 6], borrow key));
+print(search::find_range(borrow data[0 .. 0], borrow key[0 .. 0]));
+```
+
+```text
+Some{value: (1, 3)}
+Some{value: (0, 2)}
+None{}
+Some{value: (0, 0)}
+```
+
+2 回目の検索では、元の添字 3 から始まる `[4, 2, 7]` を借ります。その先頭で一致するので、結果は `(0, 2)` です。探す列が空なら、先頭の `(0, 0)` で一致します。最後の行では入力も空で、結果は同じです。
+
+## 先に入れた値から取り出す
+
+`fifo::start` は空の待ち行列の状態を返します。借りた範囲の長さが容量になり、追加と取り出しには同じ範囲を使います。次の例では、番号 17 を 1 件分の配列に入れて取り出します。
+
+```cerune title="queue.ceru"
+import "std:collections::fifo" as fifo;
+
+fn main() -> void {
+    mut slots: [i64; 1] = [0];
+    start: = fifo::start(borrow slots);
+    print(fifo::plan_pop(borrow slots, start));
+
+    fifo::Push::Ready { index: at, next: one } =
+        fifo::plan_push(borrow slots, start) else { return; };
+    slots[at] = 17;
+    print(fifo::plan_push(borrow slots, one));
+
+    fifo::Pop::Ready { index: first, next: done } =
+        fifo::plan_pop(borrow slots, one) else { return; };
+    print(slots[first]);
+    print(done.len);
+}
+```
+
+```text
+Empty{}
+Full{}
+17
+0
+```
+
+`Ready` の `index` が配列の読み書きに使う添字です。読み書きが済んだら、次の操作に `next` を渡します。取り出した後も配列には 17 が残り、待ち件数 `done.len` は 0 になります。
+
+空のときの取り出しは `Empty`、満杯のときの追加は `Full` です。`Cursor` が記録した容量と渡した範囲の長さが違うときや、先頭位置・件数が範囲外のときは `Invalid` を返します。[パケットの配信例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru)では、満杯になると先頭の 1 件を届けてから追加をやり直します。
+
+[標準ライブラリの使い方と実行例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.ja.md)

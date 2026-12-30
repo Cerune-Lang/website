@@ -3,7 +3,7 @@ title: Strings
 description: Cerune UTF-8 strings, immutability, concatenation, byte lengths, escapes, and equality.
 ---
 
-Cerune's `string` is an **immutable UTF-8 value**. String literals use double quotes; empty strings and Japanese text are supported.
+Cerune's `string` is an **immutable UTF-8 value**. Write string literals in double quotes, as in `""` and `"こんにちは"`.
 
 ## Immutability and reassignment
 
@@ -16,9 +16,9 @@ print(saved);    // こんにちは
 print(greeting); // こんばんは
 ```
 
-`mut` lets you **reassign a binding to a different string**; it does not modify the original string's contents. A previously saved value stays unchanged.
+With `mut`, you can assign a new string to `greeting`. The variable `saved` keeps the original value, `"こんにちは"`.
 
-Strings can be function arguments and results, named-type fields, array elements, and `const` values. A `mut` array element can be replaced with a new string, but part of a string cannot be updated in place.
+Strings can be function arguments and results, named-type fields, array elements, and `const` values. To edit part of a string in a mutable array, build the revised string and assign it to that element.
 
 ## Concatenation (concat)
 
@@ -51,7 +51,7 @@ print(byte_len("\u{e9}"));    // 2
 print(byte_len("e\u{301}"));  // 3
 ```
 
-"日本語" has three characters but takes nine bytes. Two spellings that may both look like "é" also have different lengths: `"\u{e9}"` is two bytes, while `"e\u{301}"` is three. Unicode is not normalized.
+The three characters in "日本語" occupy nine bytes. Two spellings that look like "é" can also differ in length. `"\u{e9}"` occupies two bytes and `"e\u{301}"` occupies three. Cerune preserves the input sequence of Unicode scalar values.
 
 The argument expression is evaluated once. The operation works with literals, function results, array elements, and concatenated strings.
 
@@ -67,11 +67,11 @@ The argument expression is evaluated once. The operation works with literals, fu
 
 The `\u{...}` value ranges from `0` through `10FFFF`, excluding surrogates `D800`–`DFFF`. Invalid escapes and unclosed quotes are compilation errors. Use `\n` instead of placing a physical line break inside a string literal.
 
-**NUL does not terminate a string.** `byte_len("A\0B")` returns 3.
+**NUL is one byte of data.** `byte_len("A\0B")` counts `A`, NUL and `B`, returning `3`.
 
 ## Equality and output
 
-`==` and `!=` compare entire string contents. Comparison is **case-sensitive and does not normalize Unicode**.
+`==` and `!=` compare **all UTF-8 bytes**. They distinguish uppercase from lowercase and the two Unicode spellings of "é".
 
 ```cerune
 composed: string = "\u{e9}";
@@ -96,6 +96,65 @@ print(str::find_in(row, 1, byte_len(row), "B"));
 ```
 
 The empty field still gets a place between the separators, so the first line is `A,,B`. The search starts at byte 1 and runs up to the end of the string. The result `Some{value: 3}` gives the position in the original string. In `"海,B"`, `B` starts at byte 4 because `海` occupies three bytes. [Compare fields by range](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_range.ceru)
+
+## Split a label at the first separator and edit its value
+
+Split a station notice at the first `=` to get the field name and value. Trim the ends of both fields and replace each occurrence of `港` in the value with `港駅`.
+
+```cerune title="station_label.ceru"
+import "std:option" as opt;
+import "std:string::split" as split;
+import "std:string::edit" as edit;
+
+for (line: in ["案内 =\t港=北口 港=南口\r\n", "案内"]) {
+    opt::Option::<(string, string)>::Some { value: (key, value) } = split::once(line, "=") else {
+        print("missing =");
+        continue;
+    };
+    print(edit::trim_ascii(key));
+    print(edit::replace_all(edit::trim_ascii(value), "港", "港駅"));
+}
+```
+
+```text
+案内
+Ok{value: "港駅=北口 港駅=南口"}
+missing =
+```
+
+`split::once` returns the text on either side of the first `=` in `Some`. Later `=` characters stay in the value. The line containing only `"案内"` gives `None`, so the `else` block prints `missing =`.
+
+`trim_ascii` removes ASCII whitespace (`0x20` and `0x09` through `0x0D`) from both ends. Here it removes the space after the name, the `\t` before the value and the trailing `\r\n`. Interior spaces and line breaks stay in place, as do full-width spaces.
+
+`replace_all` scans the original string from left to right, resuming after each match. The `港` in the replacement `港駅` stays as written.
+
+### Try an empty separator and an empty search string
+
+```cerune title="label_fields.ceru"
+import "std:string::split" as split;
+import "std:string::edit" as edit;
+
+text: = "海=青";
+print(split::range(text, 0, byte_len(text), "="));
+print(split::once(text, ""));
+print(edit::replace_all(text, "空", "白"));
+print(edit::replace_all(text, "", "白"));
+```
+
+```text
+Some{value: (3, 4)}
+Some{value: ("", "海=青")}
+Ok{value: "海=青"}
+Err{error: EmptyNeedle{}}
+```
+
+| Call | How to read the result |
+| --- | --- |
+| `split::range` | `海` occupies three UTF-8 bytes. In the original string, `=` starts at byte 3 and ends just before byte 4. The result is `None` if the range contains no separator or either endpoint falls inside a multibyte character |
+| `split::once` | An empty separator matches at the start, leaving an empty string on the left and the entire text on the right |
+| `edit::replace_all` | A search for `空` finds no match, so `Ok` contains the original text. An empty search string gives `Err` containing `EmptyNeedle` |
+
+[Scan successive separators and keep empty fields](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/split_fields.ceru) · [Handle Option and Result](/en/reference/results/)
 
 ## Sort in UTF-8 byte order
 

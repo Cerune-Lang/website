@@ -3,7 +3,7 @@ title: 文字列
 description: CeruneのUTF-8文字列、不変性、連結、バイト数、エスケープと比較。
 ---
 
-Ceruneの`string`は、**内容を直接変更できないUTF-8の値**です。二重引用符で囲んで書き、空文字列や日本語も使用できます。
+Cerune の `string` は **UTF-8 で表す不変の値**です。二重引用符で囲んで `""` や `"こんにちは"` と書きます。
 
 ## 不変性と再代入
 
@@ -16,9 +16,9 @@ print(saved);    // こんにちは
 print(greeting); // こんばんは
 ```
 
-`mut`は**束縛に別の文字列を代入できる**という指定であり、文字列の内容を書き換える機能ではありません。以前に保存した値は変わりません。
+`mut` を付けた `greeting` には新しい文字列を代入できます。`saved` は代入前に受け取った「こんにちは」を保持します。
 
-文字列は関数の引数・戻り値、名前付き型のフィールド、配列要素、`const`にも使用できます。`mut`な配列の文字列要素は別の文字列に置き換えられますが、文字列の一部分は直接更新できません。
+文字列は関数の引数や戻り値、名前付き型のフィールド、配列の要素、`const` にも使えます。`mut` を付けた配列で文字列の一部を直すときは、修正した文字列を作って要素に代入します。
 
 ## 文字列の連結（concat）
 
@@ -51,7 +51,7 @@ print(byte_len("\u{e9}"));    // 2
 print(byte_len("e\u{301}"));  // 3
 ```
 
-「日本語」は3文字でも9バイトです。また、同じ「é」に見える場合でも、`"\u{e9}"`は2バイト、`"e\u{301}"`は3バイトです。Unicodeの正規化は行いません。
+「日本語」は 3 文字で 9 バイトです。同じ「é」に見える 2 通りの表記も、`"\u{e9}"` は 2 バイト、`"e\u{301}"` は 3 バイトです。Cerune は入力した Unicode スカラー値の並びをそのまま保ちます。
 
 引数の式は一度だけ評価されます。リテラル、関数の戻り値、配列要素、`concat`の結果にも使用できます。
 
@@ -67,11 +67,11 @@ print(byte_len("e\u{301}"));  // 3
 
 `\u{...}`の値は`0`〜`10FFFF`で、サロゲート領域`D800`〜`DFFF`を除きます。無効なエスケープと閉じていない引用符はコンパイル時に診断します。ソース中の改行を引用符の中へ直接書かず、`\n`を使ってください。
 
-**NULは文字列の終端を表しません。** `byte_len("A\0B")`は3です。
+**NUL も 1 バイト分のデータです。** `byte_len("A\0B")` は `A`、NUL、`B` を数えて `3` を返します。
 
 ## 比較と出力
 
-`==`・`!=`は内容全体を比較し、**大文字・小文字を区別し、Unicodeを正規化しません**。
+`==` と `!=` は **UTF-8 の全バイト**を比較します。大文字と小文字、Unicode の表記が異なる 2 通りの「é」はそれぞれ区別されます。
 
 ```cerune
 composed: string = "\u{e9}";
@@ -96,6 +96,65 @@ print(str::find_in(row, 1, byte_len(row), "B"));
 ```
 
 空の要素にも区切り文字が付くため、1行目は `A,,B` です。`find_in` はバイト位置 1 から末尾の直前までを探し、元の文字列での位置 `Some{value: 3}` を返します。例えば `"海,B"` の `B` は、`海` が3バイトなので位置 4 です。[区切った範囲を比較する例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_range.ceru)
+
+## 最初の区切りでラベルを分け、値を書き換える
+
+駅の案内を最初の `=` で項目名と値に分けます。両端の空白を取り、値の中の「港」を「港駅」に置き換えます。
+
+```cerune title="station_label.ceru"
+import "std:option" as opt;
+import "std:string::split" as split;
+import "std:string::edit" as edit;
+
+for (line: in ["案内 =\t港=北口 港=南口\r\n", "案内"]) {
+    opt::Option::<(string, string)>::Some { value: (key, value) } = split::once(line, "=") else {
+        print("missing =");
+        continue;
+    };
+    print(edit::trim_ascii(key));
+    print(edit::replace_all(edit::trim_ascii(value), "港", "港駅"));
+}
+```
+
+```text
+案内
+Ok{value: "港駅=北口 港駅=南口"}
+missing =
+```
+
+`split::once` は最初の `=` の前後を `Some` に入れて返します。2つ目以降の `=` は値に残ります。`"案内"` だけの行は `None` になるので、`else` で `missing =` を表示します。
+
+`trim_ascii` は両端の半角スペース、タブ、改行など（`0x20` と `0x09`〜`0x0D`）を取り除きます。この例では項目名の後の空白、値の前の `\t`、末尾の `\r\n` が取れます。途中の空白や改行、全角スペースは残ります。
+
+`replace_all` は元の文字列を左から探し、一致した部分の直後から検索を続けます。「港駅」に含まれる「港」はそのまま残ります。
+
+### 空の区切り文字と空の検索語を試す
+
+```cerune title="label_fields.ceru"
+import "std:string::split" as split;
+import "std:string::edit" as edit;
+
+text: = "海=青";
+print(split::range(text, 0, byte_len(text), "="));
+print(split::once(text, ""));
+print(edit::replace_all(text, "空", "白"));
+print(edit::replace_all(text, "", "白"));
+```
+
+```text
+Some{value: (3, 4)}
+Some{value: ("", "海=青")}
+Ok{value: "海=青"}
+Err{error: EmptyNeedle{}}
+```
+
+| 呼び出し | 結果の読み方 |
+| --- | --- |
+| `split::range` | 「海」は UTF-8 で3バイトです。`=` は元の文字列のバイト位置 3 から始まり、直後が 4 です。指定した範囲に区切りがない場合や、範囲の端が文字の途中にある場合は `None` です |
+| `split::once` | 空の区切り文字は先頭で一致するので、左側が空文字列、右側が全文になります |
+| `edit::replace_all` | 「空」が見つからないときは元の文字列を `Ok` に入れて返します。検索語に空文字列を渡すと `Err` に `EmptyNeedle` が入ります |
+
+[区切りを順に探して空の項目も読む](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/split_fields.ceru) · [Option と Result を扱う](/reference/results/)
 
 ## UTF-8 のバイト順に並べる
 

@@ -16,7 +16,7 @@ git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
 ```
 
-`examples/point_path.ceru` がある版を使います。`Cargo.toml` があるフォルダーで次のコマンドを実行し、`cerune fmt` の説明に `--blocks` があることを確認します。
+このページの例は [開発版 `6e2e045d`](https://github.com/Cerune-Lang/Cerune/tree/6e2e045dca98df54045f87c18f12228b07f1c404) で確認しました。`Cargo.toml` があるフォルダーで次のコマンドを実行し、`cerune fmt` の説明に `--blocks` があることを確認します。
 
 ```sh
 cargo run --locked --bin cerune -- --help

@@ -32,7 +32,7 @@ An `i8` represents integers from −128 through 127. Generated code can use a 64
 | Named product types | `type` | Named fields, defaults, and whole-value updates |
 | Sum types | `enum` | Variants with optional payloads and `match` branching |
 
-`array_len` returns the outer array length as `i64` for both array kinds. Changes to a copied array do not modify the original array.
+`array_len` returns the outer array length as `i64` for both array kinds. If you edit an element in the copy, the original keeps its previous value.
 
 [Dynamic arrays](/en/reference/arrays/) support appends and borrowed ranges. To change a product field, construct a new value with `..base` and reassign the binding. `Option<T>` and `Result<T, E>` are enums from [standard modules](/en/reference/modules/).
 
@@ -49,6 +49,30 @@ See [Operators](/en/reference/operators/) for arithmetic, comparisons, boolean l
 Ordinary integer arithmetic stops on overflow or division by zero. To keep the low bits, use [operations such as `wrapping_add`](/en/reference/operators/). Floating-point calculations use different precision for `f32` and `f64`.
 
 Use `void` for a function that does not return a value.
+
+## Numeric literal suffixes and scientific notation
+
+A **numeric literal** is a number written directly in the source code. Store the readings from a voltmeter in millivolts and display them in volts.
+
+```cerune title="voltage.ceru"
+millivolts: = [1250u16, 2500];
+volts_per_mv: f32 = 1.0e-3;
+for (mv: in millivolts) {
+    print(f32(mv) * volts_per_mv);
+}
+```
+
+```text
+1.25
+2.5
+```
+
+- The `u16` at the end of `1250u16` is a **suffix**. When Cerune infers the type of an [array](/en/reference/arrays/), the first element sets the element type. Here `2500` also takes type `u16`.
+- `1.0e-3` means 1.0 × 10⁻³, or 0.001. The declaration gives this number type `f32`. Before multiplying, `f32(mv)` [converts](/en/reference/numeric-conversions/) the reading to the same type.
+
+When neither a suffix nor the surrounding expression supplies a type, integers default to `i64` and floating-point literals to `f64`. Try changing line 1 to `millivolts: = [1250, 2500u16];`. The compiler reports a mismatch because the first element is an `i64` and the second a `u16`. Write `millivolts: [u16; 2] = [1250, 2500];` to give both elements type `u16`.
+
+[Numeric literal rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md#numeric-literals)
 
 ## Examples
 

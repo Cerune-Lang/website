@@ -111,6 +111,26 @@ For every match, also change the first line to `import "std:collections::select"
 
 To try an empty store in any of the three programs, initialize `stock` with `array_repeat::<i64>(0, 0)`. The first-match search returns `None{}` and a search for all matches returns `[]`.
 
+## Trace the order of checks in all three searches
+
+Does the number of shelves visited change when you lower the limit from 2 to 1? Start with the three original programs and add this function below the `import` in each file.
+
+```cerune
+fn needs_stock(count: i64, limit: i64) -> bool {
+    print(count);
+    return count < limit;
+}
+```
+
+Change the comparison below the new function as shown, then run each program again.
+
+| File | Original comparison | Replacement |
+| --- | --- | --- |
+| `loop.ceru` and `search.ceru` | `count < limit` | `needs_stock(count, limit)` |
+| `recursive.ceru` | `stock[i] < limit` | `needs_stock(stock[i], limit)` |
+
+All three programs print each item count they check, one per line. With a limit of 3, they stop after `6`, `3`, `2`. With limits of 2 and 1, both searches visit every shelf in order, printing `6`, `3`, `2`, `5`, `1`. The last shelf holds one item. That is below 2, so the search returns `Some{value: 4}`. It equals 1, so the final search returns `None{}`.
+
 ## Preview declarations with and without let and infer
 
 Run both commands on `search.ceru`. Each prints a preview and leaves the original file intact.
