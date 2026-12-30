@@ -1,0 +1,181 @@
+---
+import { getCollection } from 'astro:content';
+import type { Entry } from '../data/implementation/entry';
+import { frontend } from '../data/implementation/frontend';
+import { middle } from '../data/implementation/middle';
+import { backend } from '../data/implementation/backend';
+import { execution } from '../data/implementation/execution';
+import { observation } from '../data/implementation/observation';
+
+interface Props { en?: boolean }
+const { en = false } = Astro.props;
+const lang = en ? 1 : 0;
+const t = (ja: string, english: string) => en ? english : ja;
+const groups = [
+  { id: 'frontend', title: t('フロントエンド', 'Front end'), entries: frontend },
+  { id: 'middle', title: t('中間表現と最適化', 'Intermediate representations and optimization'), entries: middle },
+  { id: 'backend', title: t('コード生成とリンク', 'Code generation and linking'), entries: backend },
+  { id: 'execution', title: t('実行方式とランタイム', 'Execution and runtime'), entries: execution },
+  { id: 'observation', title: t('可観測性と検証', 'Observability and verification'), entries: observation },
+] satisfies { id: string; title: string; entries: Entry[] }[];
+const entries = groups.flatMap<Entry>(group => group.entries);
+const byId = new Map(entries.map(entry => [entry.id, entry]));
+const pages = new Map((await getCollection('docs')).map(page => [page.id, page.data.title]));
+const slug = (entry: Entry) => (en ? 'en/' : '') + entry.guide;
+const label = (entry: Entry) => entry.name[lang].split(/[（(]/)[0].trim();
+const sourceBase = 'https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/';
+
+if (entries.length !== byId.size) throw new Error('Duplicate implementation index ID');
+for (const entry of entries) {
+  if (!pages.has(slug(entry))) throw new Error('Missing guide for ' + slug(entry));
+  if (entry.related.some(id => id === entry.id || !byId.has(id))) {
+    throw new Error('Invalid related term for ' + entry.id);
+  }
+}
+---
+
+<div class="implementation-index not-content" id="terms">
+  <div class="lookup" role="search" aria-label={t('構成要素索引', 'Implementation index')} hidden>
+    <label for="term-search">{t('用語やファイル名で絞り込む', 'Filter by term or file name')}</label>
+    <div class="tools">
+      <input id="term-search" type="search" autocomplete="off" spellcheck="false"
+        placeholder={t('例　Lexer、構文解析、vm.rs', 'Try Lexer, AST or vm.rs')} />
+      <button type="button">{t('すべて表示', 'Show all')}</button>
+      <output for="term-search" aria-live="polite" aria-atomic="true" data-none={t('該当する項目がありません。', 'No entries found.')} />
+    </div>
+  </div>
+
+  <nav aria-label={t('分野ごとの用語', 'Terms by topic')}>
+    {groups.map(group => (
+      <div class="topic">
+        <span>{group.title}</span>
+        <ul>
+          {group.entries.map(entry => (
+            <li><a href={'#' + entry.id}>{label(entry)}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+
+  {groups.map(group => (
+    <section aria-labelledby={group.id}>
+      <h2 id={group.id}>{group.title}</h2>
+      {group.entries.map((entry: Entry) => (
+        <article id={entry.id} aria-labelledby={'term-' + entry.id} data-term={entry.name.join(' ') + ' ' + entry.source.split('#')[0]}>
+          <header>
+            <h3 id={'term-' + entry.id}><a href={'#' + entry.id}>{entry.name[lang]}</a></h3>
+            <a href="#terms">{t('索引に戻る', 'Back to index')}</a>
+          </header>
+          <p>{entry.role[lang]}</p>
+          <dl>
+            <dt>{entry.data ? t('生成元', 'Origin') : t('入力', 'Input')}</dt>
+            <dd>{entry.input[lang]}</dd>
+            <dt>{entry.data ? t('保持する情報', 'Contents') : t('出力', 'Output')}</dt>
+            <dd>{entry.output[lang]}</dd>
+            <dt>{t('Cerune の例', 'In Cerune')}</dt>
+            <dd>{entry.cerune[lang]}</dd>
+            <dt>{t('実装箇所', 'Source')}</dt>
+            <dd><a href={sourceBase + entry.source}><code>{entry.source.split('#')[0]}</code></a></dd>
+            <dt>{t('解説', 'Guide')}</dt>
+            <dd><a href={'/' + slug(entry) + '/'}>{pages.get(slug(entry))}</a></dd>
+            <dt>{t('関連項目', 'See also')}</dt>
+            <dd>
+              <ul>
+                {entry.related.map(id => <li><a href={'#' + id}>{label(byId.get(id)!)}</a></li>)}
+              </ul>
+            </dd>
+          </dl>
+        </article>
+      ))}
+    </section>
+  ))}
+</div>
+
+<script>
+  const index = document.querySelector<HTMLElement>('.implementation-index')!;
+  const lookup = index.querySelector<HTMLElement>('.lookup')!;
+  const input = lookup.querySelector('input')!;
+  const count = lookup.querySelector('output')!;
+  const normalize = (value: string) => value.normalize('NFKC').trim().toLowerCase();
+  const entries = Array.from(index.querySelectorAll<HTMLElement>('[data-term]'), item => ({
+    item, terms: normalize(item.dataset.term!),
+    link: index.querySelector<HTMLElement>('nav a[href="#' + item.id + '"]')!.closest('li')!,
+  }));
+
+  function filter() {
+    const term = normalize(input.value);
+    let matches = 0;
+    for (const { item, terms, link } of entries) {
+      item.hidden = link.hidden = !terms.includes(term);
+      if (!item.hidden) matches++;
+    }
+    for (const group of index.querySelectorAll<HTMLElement>('.topic, section')) {
+      group.hidden = !group.querySelector(group.matches('section') ? 'article:not([hidden])' : 'li:not([hidden])');
+    }
+    count.value = matches ? matches + ' / ' + entries.length : count.dataset.none!;
+  }
+
+  function reset() {
+    input.value = '';
+    filter();
+  }
+  input.addEventListener('input', filter);
+  lookup.querySelector('button')!.addEventListener('click', () => {
+    reset();
+    input.focus();
+  });
+  // A related term may be hidden by the current search. Restore it before jumping.
+  index.addEventListener('click', event => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link && document.getElementById(link.hash.slice(1))?.hidden) reset();
+  });
+  filter();
+  lookup.hidden = false;
+</script>
+
+<style>
+  .implementation-index { margin-block: 1.25rem; }
+  a { color: var(--sl-color-accent); text-underline-offset: .18em; }
+  a:hover { color: var(--sl-color-accent-high); }
+  :where(a, button, input):focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: .2rem; }
+  input::placeholder { color: var(--sl-color-gray-2); opacity: 1; }
+  .tools, header, ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+  .tools { align-items: center; margin-top: .35rem; gap: .5rem; }
+  input, button {
+    padding: .45rem .7rem;
+    border-radius: .45rem;
+    border: 1px solid var(--sl-color-gray-4);
+    font: inherit;
+    color: var(--sl-color-gray-1);
+    background: var(--sl-color-black);
+  }
+  input { min-width: 0; flex: 1 1 15rem; }
+  button { background: var(--sl-color-gray-7); cursor: pointer; }
+  button:hover { border-color: var(--sl-color-accent); }
+  output, header > a, label { font-size: var(--sl-text-sm); }
+  output { min-inline-size: 4rem; font-variant-numeric: tabular-nums; }
+  nav { margin-block: 1rem; }
+  .topic, article { border-bottom: 1px solid var(--sl-border); }
+  .topic { padding-block: .75rem; }
+  .topic span { color: var(--sl-color-gray-1); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .topic ul { margin-top: .2rem; }
+  li { min-width: 0; overflow-wrap: anywhere; }
+  article { padding-block: 1.4rem; }
+  h2 { font-size: 1.35rem; font-weight: 500; margin: 2.25rem 0 0; }
+  header { justify-content: space-between; }
+  h3 { font-size: 1.1rem; font-weight: 500; margin: 0; }
+  h3 a { color: var(--sl-color-white); text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  p { margin-block: .5rem .75rem; }
+  dl { margin: 0; }
+  dt { color: var(--sl-color-gray-1); }
+  dt:not(:first-child) { margin-top: .6rem; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  code { font-size: .92em; font-family: var(--sl-font-mono); }
+  @media (min-width: 32rem) {
+    dl { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .35rem .9rem; }
+    dt:not(:first-child) { margin-top: 0; }
+  }
+</style>

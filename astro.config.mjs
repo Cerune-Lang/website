@@ -66,7 +66,7 @@ export default defineConfig({
           { slug: 'guide/drawing' },
         ] },
         { label: 'CLI', items: [{ slug: 'cli/overview' }, { slug: 'cli/trace' }] },
-        { label: 'コンパイラ内部', translations: { en: 'Compiler Internals' }, items: [{ slug: 'internals/overview' }, { slug: 'internals/ir' }, { slug: 'internals/mir' }, { slug: 'internals/ssa' }, { slug: 'internals/vm' }, { slug: 'internals/lir-native' }] },
+        { label: 'コンパイラ内部', translations: { en: 'Compiler Internals' }, items: [{ slug: 'internals/overview' }, { slug: 'internals/components' }, { slug: 'internals/ir' }, { slug: 'internals/mir' }, { slug: 'internals/ssa' }, { slug: 'internals/vm' }, { slug: 'internals/lir-native' }] },
         { label: 'サンプル', translations: { en: 'Examples' }, items: [{ slug: 'examples/overview' }, { slug: 'examples/recipes' }, { slug: 'examples/preview' }, { slug: 'examples/gallery' }] },
       ],
       customCss: ['./src/styles/cerune.css'],

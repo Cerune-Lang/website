@@ -1,0 +1,176 @@
+import type { Entry } from './entry';
+
+export const frontend = [
+  {
+    id: 'lexer',
+    name: ['Lexer（字句解析器）', 'Lexer (lexical analyzer)'],
+    role: [
+      'ソースコードを先頭から読み、名前や数、記号を一つずつトークンにします。',
+      'A lexer reads source code from left to right and turns names, numbers and symbols into tokens.',
+    ],
+    input: ['1 ファイル分のソースコード', 'The source text of one file'],
+    output: ['出現順に並んだトークン列', 'Tokens in source order'],
+    cerune: [
+      'Cerune は units * 3 を識別子 units、記号 *、整数 3 と読み取ります。空白を詰めて units*3 と書いても、同じ種類のトークンが同じ順に並びます。',
+      'Cerune reads units * 3 as the identifier units, the symbol * and the integer 3. Writing units*3 gives the same token kinds in the same order.',
+    ],
+    source: 'src/lexer.rs#L127-L155',
+    guide: 'how/lexing',
+    related: ['token', 'parser'],
+  },
+  {
+    id: 'token',
+    name: ['トークン', 'Token'],
+    data: true,
+    role: [
+      'トークンは、構文解析器が名前や記号などを一つずつ読み進めるときの単位です。',
+      'A token is one unit of input to the parser, such as a name or an operator.',
+    ],
+    input: ['字句解析器', 'The lexer'],
+    output: ['種類とソースコード上の範囲', 'A token kind and a source span'],
+    cerune: [
+      'Cerune はキーワード return の種類を Return と記録します。識別子 units では、種類を表す Identifier と一緒に名前のつづりも残します。',
+      'Cerune records the keyword return as Return. For the identifier units, it stores the spelling units along with the kind Identifier.',
+    ],
+    source: 'src/lexer.rs#L79-L83',
+    guide: 'how/lexing',
+    related: ['lexer', 'span', 'parser'],
+  },
+  {
+    id: 'parser',
+    name: ['Parser（構文解析器）', 'Parser'],
+    role: [
+      '文法に従ってトークンを組み合わせ、どの式がどの文や式に含まれるかを読み取ります。',
+      'A parser uses the grammar to group tokens and determine how expressions and statements fit together.',
+    ],
+    input: ['1 ファイル分のトークン列', 'The tokens for one file'],
+    output: ['そのファイルの AST、読み込むモジュールと公開する名前の一覧', 'An AST for the file and lists of imports and exports'],
+    cerune: [
+      'Cerune は 2 + units * 3 を読むとき、掛け算の優先順位が足し算より高いので、units * 3 全体を + の右側の式にします。',
+      'In 2 + units * 3, multiplication takes precedence over addition, so Cerune makes the entire product units * 3 the right operand of +.',
+    ],
+    source: 'src/parser.rs#L1738-L1795',
+    guide: 'how/parsing',
+    related: ['token', 'ast', 'diagnostics'],
+  },
+  {
+    id: 'ast',
+    name: ['AST（抽象構文木）', 'AST (abstract syntax tree)'],
+    data: true,
+    role: [
+      '抽象構文木は、宣言や文、式の入れ子を木の枝で表します。',
+      'An abstract syntax tree shows how declarations, statements and expressions nest inside one another.',
+    ],
+    input: ['構文解析器', 'The parser'],
+    output: ['宣言、文、式の種類とその中身、ソースコード上の範囲', 'Declarations, statements and expressions with their contents and source spans'],
+    cerune: [
+      'Cerune は木の中に Binary というノードを作り、演算子と左右の式を記録します。units * 3 の場合、演算子は *、左の式は units、右の式は 3 です。',
+      'Cerune uses a Binary node for an operation with two operands. In the node for units * 3, the operator is *, the left operand is units and the right operand is 3.',
+    ],
+    source: 'src/ast.rs#L609-L613',
+    guide: 'how/parsing',
+    related: ['parser', 'modules', 'semantic-analysis'],
+  },
+  {
+    id: 'modules',
+    name: ['モジュールの読み込み', 'Module loading'],
+    role: [
+      'プログラムの入口から import をたどり、必要なファイルを順に読み込みます。',
+      'The module loader follows imports from the entry file to find and read the files a program needs.',
+    ],
+    input: ['入口のファイルのパス', 'The path to the entry file'],
+    output: ['読み込んだソースの一覧と、各ファイルの宣言や文をまとめた AST', 'The loaded sources and one AST containing their declarations and statements'],
+    cerune: [
+      'main.ceru の import に相対パス values.ceru を指定すると、Cerune は main.ceru と同じディレクトリで values.ceru を探します。cerune emit-sources main.ceru で両方のファイルの名前と本文を確認できます。',
+      'When main.ceru imports the relative path "values.ceru", Cerune looks for that file in the directory containing main.ceru. Run cerune emit-sources main.ceru to see the names and contents of both files.',
+    ],
+    source: 'src/modules.rs#L654-L686',
+    guide: 'reference/modules',
+    related: ['parser', 'ast', 'name-resolution'],
+  },
+  {
+    id: 'semantic-analysis',
+    name: ['意味解析', 'Semantic analysis'],
+    role: [
+      '文法に沿って書かれた式や文が、名前の使い方や型などの規則を満たすか調べます。',
+      'Semantic analysis checks a parsed program against rules such as which names are in scope and which types an operation accepts.',
+    ],
+    input: ['宣言や式を含む抽象構文木', 'An abstract syntax tree containing declarations and expressions'],
+    output: ['名前の参照先や式の型、規則に合わない箇所の診断', 'Resolved names, expression types and diagnostics for violations'],
+    cerune: [
+      'check と emit-ir は共通の解析処理を使います。ジェネリクスの具体化、配列の長さの計算、match の展開を経て、名前の参照先や式の型を調べます。',
+      'Both check and emit-ir use the same analyzer. Cerune instantiates generics, resolves array lengths and expands match statements and expressions before analyzing names and types.',
+    ],
+    source: 'src/ir/builder.rs#L29-L38',
+    guide: 'how/meaning',
+    related: ['ast', 'name-resolution', 'type-checker', 'hir'],
+  },
+  {
+    id: 'name-resolution',
+    name: ['名前解決', 'Name resolution'],
+    role: [
+      '名前を使った場所から、その名前が指す宣言を探します。',
+      'Name resolution identifies which declaration each use of a name refers to.',
+    ],
+    input: ['使われた名前と、その場所から参照できる宣言', 'A name and the declarations in scope where it appears'],
+    output: ['その名前が指す宣言', 'The declaration that the name refers to'],
+    cerune: [
+      'Cerune は関数の中で変数を探すとき、内側のスコープから順に調べます。関数 price の外に同じ名前の変数があっても、関数内の units * 3 で使うのは仮引数の units です。',
+      'Cerune looks up local names starting in the innermost scope. In the price function, units in units * 3 refers to the parameter even when a variable outside the function has the same name.',
+    ],
+    source: 'src/semantic.rs#L26-L30',
+    guide: 'how/meaning',
+    related: ['modules', 'type-checker', 'hir'],
+  },
+  {
+    id: 'type-checker',
+    name: ['型検査', 'Type checking'],
+    role: [
+      '式の型を調べ、その値を演算や関数の呼び出しに使えるか確かめます。',
+      'The type checker determines the type of an expression and checks whether an operation or function accepts it.',
+    ],
+    input: ['式と、変数や関数の宣言から分かる型', 'An expression and the types known from variable and function declarations'],
+    output: ['式の型、または型が合わない箇所を示す診断', 'The type of the expression or a diagnostic pointing to a mismatch'],
+    cerune: [
+      '関数 price の仮引数が i64 なら、Cerune は price(4) の 4 を i64 として扱います。price(true) に変えると、cerune check は i64 を受け取るところに bool を渡したと報告します。',
+      'If price takes an i64, Cerune treats 4 in price(4) as an i64. Change the call to price(true) and cerune check reports that the argument has type bool where price expects i64.',
+    ],
+    source: 'src/semantic.rs#L2442-L2476',
+    guide: 'how/meaning',
+    related: ['name-resolution', 'generics', 'hir'],
+  },
+  {
+    id: 'generics',
+    name: ['ジェネリクスの具体化', 'Generic instantiation'],
+    role: [
+      '型や配列の長さを引数に取る定義から、実際に使う型や長さに合わせた定義を作ります。',
+      'Generic instantiation fills in type or array length parameters to create a concrete version of a function or type.',
+    ],
+    input: ['ジェネリックな定義と、指定または推論した型や配列の長さ', 'A generic definition and explicit or inferred types and array lengths'],
+    output: ['具体的な型や長さを当てはめた定義と、その使用箇所', 'A concrete definition and a record of its uses'],
+    cerune: [
+      '数値が範囲内かを調べる関数 accepts を u8 と f64 で使うと、Cerune はそれぞれの型に合わせた関数を作ります。もう一度 u8 で呼ぶと、先に作った関数を使います。',
+      'When you call the range-checking function accepts with u8 and f64, Cerune creates one version for each type. Later calls with u8 reuse the u8 version.',
+    ],
+    source: 'src/generics.rs#L599-L664',
+    guide: 'reference/generics',
+    related: ['type-checker', 'lowering', 'hir'],
+  },
+  {
+    id: 'match',
+    name: ['パターン照合（match）', 'Pattern matching (match)'],
+    role: [
+      '値がどのパターンに当てはまるかで処理を選び、その処理で使う値を取り出します。',
+      'Pattern matching selects a branch based on the form of a value and extracts the parts that branch needs.',
+    ],
+    input: ['照合する式と、各分岐のパターンや条件、処理', 'An expression to match and the patterns, conditions and actions in each branch'],
+    output: ['対象を一度だけ評価し、選択肢を示す番号や条件で分岐するコード', 'Code that evaluates the expression once and branches on the variant tag and any conditions'],
+    cerune: [
+      '検索結果 Lookup には、タイトルを持つ Found と、該当するページがないことを示す Missing があります。Cerune は match がすべての場合を扱えるように、各選択肢に if 条件のない分岐があるか確かめます。',
+      'A Lookup result is either Found with a title or Missing when there is no matching page. To check that the match covers every case, Cerune looks for a branch without an if condition for each variant.',
+    ],
+    source: 'src/sums.rs#L325-L375',
+    guide: 'reference/enums-match',
+    related: ['ast', 'lowering', 'type-checker'],
+  },
+] satisfies Entry[];
