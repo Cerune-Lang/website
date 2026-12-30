@@ -63,7 +63,7 @@ For compiler walkthroughs, compare the excerpts with the actual command output. 
 
 ### Check the development examples
 
-The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune e2f1a984](https://github.com/Cerune-Lang/Cerune/tree/e2f1a984c18a24fbc005785b9ca29e79559a49d4) or a newer revision with `fmt --conditions` and `std:string::scalars`. From the website root, point this command at the executable.
+The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune b9a9f998](https://github.com/Cerune-Lang/Cerune/tree/b9a9f998906edbf0e1c947981e69000671307337) or a newer revision with `fmt --conditions` and `std:string::scalars`. From the website root, point this command at the executable.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune

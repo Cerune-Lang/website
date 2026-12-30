@@ -29,7 +29,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach e2f1a984c18a24fbc005785b9ca29e79559a49d4
+git switch --detach b9a9f998906edbf0e1c947981e69000671307337
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks` と `--conditions` の両方がある版を使います。
@@ -40,7 +40,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の e2f1a984](https://github.com/Cerune-Lang/Cerune/tree/e2f1a984c18a24fbc005785b9ca29e79559a49d4) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
+作例の確認に使ったのは [Cerune の b9a9f998](https://github.com/Cerune-Lang/Cerune/tree/b9a9f998906edbf0e1c947981e69000671307337) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
 
 ## 荷物の重さを2通りに集計する
 

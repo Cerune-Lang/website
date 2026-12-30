@@ -88,6 +88,29 @@ cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
 
 `weights.ceru` の `weights: Batch<Mass>` で `Batch` にカーソルを置き、**定義へ移動** で宣言を開いてから **すべての参照を検索** で `weights` と `empty` の使用箇所をたどってみましょう。`emit-sources` は `Batch` の使用箇所として `Batch<Mass>` 全体を記録し、LSP は `Batch` の名前だけを示します。
 
+## 登録中の配送区間を探す
+
+荷物を拠点 2 から 3 へ直送できるか調べます。[`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/b9a9f998906edbf0e1c947981e69000671307337/examples/dynamic_arrays/borrowed_fields.ceru) の固定長配列 `graph.edges` の 3 枠には、順に `1 → 2`、`2 → 3`、廃止した `2 → 1` が入っています。この例では登録件数を `graph.length` に記録します。値は `2` なので、`borrow graph.edges[0 .. graph.length]` で先頭 2 件だけを借ります。
+
+`scan` は `for` で各区間の出発点と到着点を照合します。`search` は同じ条件を調べる判定関数を `std:collections::search` の `position_if` に渡します。
+
+この作例には [v0.14.0 開発版](/examples/preview/#ソースから開発版を実行する)が必要です。`Cargo.toml` のあるフォルダーで、動的配列に使える領域の上限を 0 バイトにして同梱の作例を実行します。
+
+```sh
+cargo run --locked --bin cerune -- run examples/dynamic_arrays/borrowed_fields.ceru --array-heap-limit 0
+```
+
+```text
+Some{value: 1}
+Some{value: 1}
+None{}
+Some{value: 2}
+```
+
+最初の 2 行は、どちらの方法でも `2 → 3` が添字 1 に見つかったことを示します。次の 2 行は `2 → 1` を探した結果です。登録中の区間では `None{}`、空き枠まで含む `borrow graph.edges` では添字 2 が返ります。
+
+配列から選んだ配送網 `graphs[i]` の固定長配列を借りる場合、この開発版では先に `g: = graphs[i];` と変数に取り出し、`borrow g.edges[0 .. g.length]` を関数に渡します。
+
 ## 店名の中で月の印を探す
 
 店名「港のCafé🌙」から月の印だけを取り出してみましょう。`std:string::scalars` の `next` に文字列と UTF-8 のバイト位置を渡します。先頭は位置 0 です。
