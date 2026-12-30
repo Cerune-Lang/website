@@ -55,6 +55,8 @@ The three characters in "日本語" occupy nine bytes. Two spellings that look l
 
 The argument expression is evaluated once. The operation works with literals, function results, array elements, and concatenated strings.
 
+What happens at byte 12 in `港のCafé🌙`? In the [development example](/en/reference/development/#find-the-moon-in-a-shop-name), select a byte and see whether it starts a scalar or lies inside one.
+
 ## Escape sequences
 
 | Syntax | Meaning |

@@ -63,13 +63,15 @@ For compiler walkthroughs, compare the excerpts with the actual command output. 
 
 ### Check the development examples
 
-The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d) or a newer revision with `fmt --conditions`. From the website root, point this command at the executable.
+The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3c5f3869](https://github.com/Cerune-Lang/Cerune/tree/3c5f3869f6838f72fb4d4ad224f4113ff7f15ead) or a newer revision with `fmt --conditions` and `std:string::scalars`. From the website root, point this command at the executable.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
 ```
 
-The script checks the two listings, compares `fmt` with `project fmt`, formats each result again and checks its output for all 81 combinations. It also applies the settings from the project walkthrough and runs `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally. Building the site only requires Node.js and npm.
+The script checks the two listings, compares `fmt` with `project fmt`, formats each result again and checks its output for all 81 combinations. It also applies the settings from the project walkthrough and runs `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
+
+The same check runs `scalar_positions.ceru` from both pages. It compares the output with the text in the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17. The site build itself only needs Node.js and npm.
 
 ## Updating the build dependencies
 

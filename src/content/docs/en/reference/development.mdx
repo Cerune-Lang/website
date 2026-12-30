@@ -1,9 +1,10 @@
 ---
 title: v0.14.0 development reference
-description: Choose between aliases and single-field types, select parcels with filter, any and all, and set a style for parentheses around conditions.
+description: Choose between aliases and single-field types, filter parcels, read Unicode scalars by byte offset and choose parentheses around conditions.
 ---
 
 import ProfileExample from '../../../../components/ProfileExample.astro';
+import ScalarReader from '../../../../components/ScalarReader.astro';
 
 :::caution[Development build required]
 Follow [Run the development compiler from source](/en/examples/preview/#run-the-development-compiler-from-source) and check that the help for `cerune fmt` lists `--conditions`. Save each program under the filename shown in the directory containing `Cargo.toml`. With the published v0.13.0 compiler, try [catching a mix-up between IDs](/en/reference/types/#catch-a-mix-up-between-ids).
@@ -82,6 +83,62 @@ cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
 Find `Mass` in the `type_aliases` list in `weights.json`. The `definition` points to the name, `target` to `i64` and `uses` to the five references above. Each location identifies a `file` and counts UTF-8 bytes from `start` up to but excluding `end`. Review the JSON before sharing it because it contains the source text too.
 
 In [Tint* in the browser](https://tint.hokutaka.dev/), paste the example into the editor, open **Modules** and press **Emit**. Select the name or its target in `Mass → i64` to jump to it. Expand **5 uses** to visit the references. In editors running `cerune lsp`, the document symbol list also takes you to type and function declarations.
+
+## Find the moon in a shop name
+
+Let’s extract 🌙 from the shop name “港のCafé🌙”. Pass the string and a UTF-8 byte offset to `next` from `std:string::scalars`. The first byte is at offset 0.
+
+```cerune title="scalar_positions.ceru"
+import "std:string::scalars" as s;
+import "std:string" as str;
+
+const MOON: u32 = 127769; // 🌙 (U+1F319)
+
+fn count(total: i64, item: s::Scalar) -> i64 {
+    return total + 1;
+}
+
+label: = "港のCafe\u{301}🌙";
+mut offset: i64 = 0;
+while offset < byte_len(label) {
+    s::Read::Value { scalar: item } = s::next(label, offset) else {
+        break;
+    };
+    if item.value == MOON {
+        print((item.start, item.end));
+        print(str::slice(label, item.start, item.end));
+        break;
+    }
+    offset = item.end;
+}
+
+print(s::fold(label, 0, fn count));
+```
+
+```sh
+cargo run --locked --bin cerune -- run scalar_positions.ceru
+```
+
+```text
+(12, 16)
+Some{value: "🌙"}
+8
+```
+
+When `next` reads a Unicode scalar value, `item.value` holds its code point as a `u32`. For 🌙 this is `U+1F319`, or `127769` in decimal. Until the loop finds the moon, it moves to `item.end` for the next read.
+
+`str::slice` takes the bytes from `item.start` up to but excluding `item.end`. For `(12, 16)` those are the four bytes at offsets 12, 13, 14 and 15. The result wraps 🌙 in `Some`.
+
+Starting at 0, `fold` passes the running total and the next `Scalar` to `count`. The example spells `é` with `e` and the combining accent `\u{301}`, so `count` runs twice for that letter and eight times for the full name.
+
+| Byte offset | `s::Read` returned by `next` | Meaning in this name |
+| --- | --- | --- |
+| `12` | `Value` | First byte of 🌙. The result gives its code point and byte range |
+| `13` | `Inside` | Second byte of 🌙 |
+| `16` | `End` | End of the name, at `byte_len(label)` |
+| `-1`, `17` | `OutOfBounds` | Before the start or past the end |
+
+<ScalarReader en />
 
 ## Choose parentheses for conditions
 

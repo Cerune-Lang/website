@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { scalarOffsets, shopName } from '../src/components/scalar-offsets.mjs';
 
 const [, , binary, mode] = process.argv;
 if (!binary || binary === '--write' || (mode !== undefined && mode !== '--write') || process.argv.length > 4) {
@@ -29,11 +30,20 @@ function example(locale) {
   }
   const commands = [save, check, runReview].map(args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n');
   assert.ok(blocks.some(([, info, body]) => info === 'sh' && body === commands.join('')), page.pathname);
-  return { source: block('cerune title="review.ceru"'), toml: block(`toml title="${manifest}"`) };
+  const scalar = block('cerune title="scalar_positions.ceru"');
+  const index = blocks.findIndex(([, , body]) => body === scalar);
+  assert.equal(blocks[index + 1]?.[2], 'cargo run --locked --bin cerune -- run scalar_positions.ceru\n', page.pathname);
+  assert.equal(blocks[index + 2]?.[1], 'text', page.pathname);
+  return {
+    source: block('cerune title="review.ceru"'),
+    toml: block(`toml title="${manifest}"`),
+    scalar, scalarOutput: blocks[index + 2][2],
+  };
 }
 
-const { source, toml } = example('');
-assert.deepEqual(example('en/'), { source, toml }, 'The review.ceru or Cerune.toml examples differ');
+const examples = example('');
+assert.deepEqual(example('en/'), examples, 'The development examples differ between Japanese and English');
+const { source, toml, scalar, scalarOutput } = examples;
 assert.match(toml, /^\[syntax\]$/m);
 const base = toml.slice(0, toml.indexOf('[syntax]'));
 const words = ['optional', 'required', 'forbidden'];
@@ -44,6 +54,29 @@ const run = (...args) => execFileSync(cli, args, { cwd: work, encoding: 'utf8' }
 const entry = join(work, 'review-project/src/main.ceru');
 const options = settings => Object.entries(settings).flatMap(([key, value]) => [`--${key}`, flags[value] ?? value]);
 const syntax = settings => '[syntax]\n' + Object.entries(settings).map(([key, value]) => `${key} = "${value}"\n`).join('');
+
+function checkScalars() {
+  // Run the listing and probe its own label in one process.
+  const input = `${scalar}
+print(label);
+for (mut i: i64 = -1; i <= byte_len(label) + 1; i = i + 1) {
+    print(s::next(label, i));
+}
+`;
+  const text = execFileSync(cli, ['run', '--source-stdin'], { cwd: work, input, encoding: 'utf8' });
+  const prefix = scalarOutput + shopName + '\n';
+  assert.equal(text.slice(0, prefix.length), prefix, 'scalar_positions.ceru output or shop name differs');
+  const reads = text.slice(prefix.length).trimEnd().split('\n');
+  assert.equal(reads.length, 19, 'Expected offsets -1 through 17');
+  const actual = reads.map((line, i) => {
+    const result = line.replace(/\{\}$/, '').replace(
+      /^Value\{scalar: \{value: (\d+), start: (\d+), end: (\d+)\}\}$/,
+      (_, code, start, end) => `Value · U+${Number(code).toString(16).toUpperCase().padStart(4, '0')} · ${start}..${end}`,
+    );
+    return { offset: i - 1, result };
+  });
+  assert.deepEqual(scalarOffsets().flatMap(group => group.bytes), actual, 'ScalarReader differs from s::next');
+}
 
 function checkProfile(prefix, infer, blocks, conditions) {
   const settings = { let: prefix, infer, blocks, conditions };
@@ -80,6 +113,7 @@ function checkProject() {
 }
 
 try {
+  checkScalars();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
   checkProject();
   for (const prefix of words) for (const infer of words) {
@@ -95,4 +129,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified all 81 syntax profiles and both review project configurations');
+console.log('Verified all 81 syntax profiles, both review project configurations and scalar offsets -1 through 17');

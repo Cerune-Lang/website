@@ -16,6 +16,7 @@ For one shipment you might need only a total. For another, you might also keep a
 | Imperative and procedural | [Start with the crate and add each item in a loop](#weigh-a-shipment-two-ways) |
 | Functional and expression-oriented | [Pass a predicate to `filter`, `any` and `all`](/en/reference/development/#select-parcels-by-weight) |
 | Generic | [Name array and function types with `Batch<T>` and `Predicate<T>`](/en/reference/development/#name-existing-types) |
+| Walk through text | [Find the moon and count Unicode scalars with `fold`](/en/reference/development/#find-the-moon-in-a-shop-name) |
 | Search with a comparison function | [Look up line numbers by name](#look-up-line-numbers-by-name) |
 | Chaining operations on a value | [Move a point with `start.move_right(5)`](#put-the-first-argument-before-the-dot) |
 
@@ -28,6 +29,7 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
+git switch --detach 3c5f3869f6838f72fb4d4ad224f4113ff7f15ead
 ```
 
 From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists both `--blocks` and `--conditions`.
@@ -38,7 +40,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
+The examples were checked with [Cerune at 3c5f3869](https://github.com/Cerune-Lang/Cerune/tree/3c5f3869f6838f72fb4d4ad224f4113ff7f15ead). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
 
 ## Weigh a shipment two ways
 
@@ -90,7 +92,7 @@ cargo run --locked --bin cerune -- run parcels.ceru
 
 Which of the five parcels `[500, 550, 700, 480, 550]` weigh more than 500 g? Both methods call the same predicate `heavy` once per parcel. A loop gives you the count of three. To use the weights later, `filter` keeps `[550, 700, 550]` in input order. Here we build that array and read its length.
 
-Each timed batch checks the same five parcels 32 times. The program verifies a total count of 96 for each method. After three warmups per method, we timed ten pairs, alternating which method ran first. The table shows the median time per batch on one Windows x64 machine using a debug build of the development compiler.
+Each timed batch checks the same five parcels 32 times. The program verifies a total count of 96 for each method. After three warmups per method, we timed ten pairs, alternating which method ran first. The table shows the median time per batch on one Windows x64 machine using a debug build of [bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d).
 
 | Execution method | Count in a loop | Collect with `filter` and count |
 | --- | ---: | ---: |

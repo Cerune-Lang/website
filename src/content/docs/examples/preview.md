@@ -16,6 +16,7 @@ description: 荷物をループと関数で集計し、型に別名を付け、�
 | 命令型・手続き型 | [ループで箱の重さに品物を足す](#荷物の重さを2通りに集計する) |
 | 関数型・式指向 | [判定関数を渡して `filter`、`any`、`all` を使う](/reference/development/#条件に合う荷物を選ぶ) |
 | ジェネリック | [配列と関数の型に `Batch<T>`、`Predicate<T>` という別名を付ける](/reference/development/#型に名前を付ける) |
+| 文字列を順に読む | [月の位置を探し、`fold` で文字を数える](/reference/development/#店名の中で月の印を探す) |
 | 比較関数を使った検索 | [名前を指定して行番号を探す](#名前から行番号を探す) |
 | 値から操作を続けて書く | [点を `start.move_right(5)` で動かす](#ドットの前に最初の引数を書く) |
 
@@ -28,6 +29,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
+git switch --detach 3c5f3869f6838f72fb4d4ad224f4113ff7f15ead
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks` と `--conditions` の両方がある版を使います。
@@ -38,7 +40,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
+作例の確認に使ったのは [Cerune の 3c5f3869](https://github.com/Cerune-Lang/Cerune/tree/3c5f3869f6838f72fb4d4ad224f4113ff7f15ead) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
 
 ## 荷物の重さを2通りに集計する
 
@@ -90,7 +92,7 @@ cargo run --locked --bin cerune -- run parcels.ceru
 
 5 個の荷物 `[500, 550, 700, 480, 550]` のうち、500 g を超えるのは 3 個です。個数だけなら、ループで条件に合うたびに 1 を足します。重さも後で使うなら、`filter` で `[550, 700, 550]` を入力順に残せます。ここではその配列の長さを読みます。どちらも荷物 1 個につき判定関数 `heavy` を 1 回呼びます。
 
-1 回の計測で同じ 5 個を 32 回調べ、合計が 96 個になることを確かめます。各方法を 3 回ずつ試してから、実行順を交互に替えて 10 組を測りました。表は Windows x64 の 1 台で開発版のデバッグビルドを使ったときの中央値です。
+1 回の計測で同じ 5 個を 32 回調べ、合計が 96 個になることを確かめます。各方法を 3 回ずつ試してから、実行順を交互に替えて 10 組を測りました。表は Windows x64 の 1 台で [bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d) のデバッグビルドを使ったときの中央値です。
 
 | 実行方法 | ループで数える | `filter` で集めて数える |
 | --- | ---: | ---: |

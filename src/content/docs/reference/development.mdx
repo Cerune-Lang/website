@@ -1,9 +1,10 @@
 ---
 title: v0.14.0 開発版リファレンス
-description: 型の別名とフィールドが 1 個の型を使い分け、filter・any・all で荷物を選び、条件の括弧を設定します。
+description: 型の別名とフィールドが 1 個の型を使い分け、荷物を選び、店名から Unicode スカラー値を読み、条件の括弧を設定します。
 ---
 
 import ProfileExample from '../../../components/ProfileExample.astro';
+import ScalarReader from '../../../components/ScalarReader.astro';
 
 :::caution[開発版が必要です]
 [ソースから開発版を実行する](/examples/preview/#ソースから開発版を実行する)手順に沿って、`cerune fmt` の説明に `--conditions` があることを確かめます。プログラムは表示されたファイル名で `Cargo.toml` と同じ場所に保存します。公開版 v0.13.0 では[番号の取り違えを防ぐ例](/reference/types/#番号の取り違えを防ぐ)を試せます。
@@ -82,6 +83,62 @@ cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
 `weights.json` の `type_aliases` から `Mass` を選びます。`definition` が名前、`target` が `i64` の位置です。`uses` に先ほどの 5 か所が並びます。各位置の `file` でファイルを選び、`start` から `end` の直前までを UTF-8 のバイト数で読みます。`weights.json` にはソース本文も入るので、共有する際は内容を確認してください。
 
 [ブラウザ版 Tint*](https://tint.hokutaka.dev/) では、上の例をエディタに貼り、**Modules** で **Emit** を押すと `Mass → i64` と表示されます。名前や右辺を押すと、その箇所に移動します。**5 uses** を開けば、同じ名前をどこで使ったか確認できます。エディタから `cerune lsp` を使う場合も、文書内のシンボル一覧から型と関数の宣言を探せます。
+
+## 店名の中で月の印を探す
+
+店名「港のCafé🌙」から月の印だけを取り出してみましょう。`std:string::scalars` の `next` に文字列と UTF-8 のバイト位置を渡します。先頭は位置 0 です。
+
+```cerune title="scalar_positions.ceru"
+import "std:string::scalars" as s;
+import "std:string" as str;
+
+const MOON: u32 = 127769; // 🌙 (U+1F319)
+
+fn count(total: i64, item: s::Scalar) -> i64 {
+    return total + 1;
+}
+
+label: = "港のCafe\u{301}🌙";
+mut offset: i64 = 0;
+while offset < byte_len(label) {
+    s::Read::Value { scalar: item } = s::next(label, offset) else {
+        break;
+    };
+    if item.value == MOON {
+        print((item.start, item.end));
+        print(str::slice(label, item.start, item.end));
+        break;
+    }
+    offset = item.end;
+}
+
+print(s::fold(label, 0, fn count));
+```
+
+```sh
+cargo run --locked --bin cerune -- run scalar_positions.ceru
+```
+
+```text
+(12, 16)
+Some{value: "🌙"}
+8
+```
+
+`next` で 1 個の Unicode スカラー値を読むと、`item.value` にコードポイントが `u32` で入ります。🌙 は `U+1F319`、10 進数で `127769` です。月の印が見つかるまで、次の読み取り位置を `item.end` に進めます。
+
+`str::slice` は `item.start` から `item.end` の直前までを切り出します。`(12, 16)` なら位置 12、13、14、15 の 4 バイトで、取り出した 🌙 が `Some` に入ります。
+
+`fold` は 0 から始めて、ここまでの合計と次の `Scalar` を `count` に渡します。`é` を `e` と結合アクセント `\u{301}` で書いたので、この部分で 2 回、店名全体で 8 回 `count` を呼びます。
+
+| バイト位置 | `next` が返す `s::Read` | この店名での意味 |
+| --- | --- | --- |
+| `12` | `Value` | 🌙 の先頭。コードポイントとバイト範囲を読める |
+| `13` | `Inside` | 🌙 の 2 バイト目 |
+| `16` | `End` | 店名の末尾。`byte_len(label)` と同じ位置 |
+| `-1`、`17` | `OutOfBounds` | 先頭より前、または末尾を越えた位置 |
+
+<ScalarReader />
 
 ## 条件の括弧を選ぶ
 
