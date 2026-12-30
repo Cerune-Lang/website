@@ -102,3 +102,41 @@ divide(8, 0) → Err → division-by-zero
 `Err` の `rt::Stop` には理由、NodeId、SourceId と UTF-8 のバイト範囲が入ります。位置が指すのは `divide` の中の `n / d` です。`attempt` が扱えるのは対応する式の失敗です。それまでの出力やコミット済みの更新は残ります。
 
 [対象の式と診断の仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/runtime-diagnostics.ja.md) · [enum / match](/reference/enums-match/)
+
+## 数値変換の例を保存して再生する（開発版）
+
+[数値変換の例](https://github.com/Cerune-Lang/Cerune/blob/master/examples/runtime_float.ceru)は、公開版 v0.13.0 でも `cerune run examples/runtime_float.ceru` で実行できます。末尾では 3 つの値を `f32` に正確に変換できるか試します。
+
+```cerune
+show::<f32>(rt::attempt::<f32>(f32(0.5)));
+show::<f32>(rt::attempt::<f32>(f32(0.0 / 0.0)));
+show::<f32>(rt::attempt::<f32>(f32(16777217)));
+print("continued");
+```
+
+| 変換する値 | 結果と理由 |
+| --- | --- |
+| `0.5` | 2 分の 1 は `f32` で正確に表せるので `0.5` |
+| `0.0 / 0.0` | 浮動小数点数のゼロ同士を割ると NaN（非数）になる。Cerune は NaN を `f64` から `f32` に変えるときに `conversion-nan` を返す |
+| `16777217` | `f32` で `16777216` の次に大きい値は `16777218`。その間の整数を正確に表せないので `conversion-inexact` |
+
+`attempt` が変換の失敗を `Err` にし、`show` が理由を表示して呼び出し元に戻るので、最後の `print("continued")` まで進みます。
+
+**この例を丸ごと保存して再生するには v0.14.0 開発版を使います。** `--version` が `0.13.0` と表示される時期もあるので、[開発版のソースを取得](/examples/preview/#ソースから開発版を実行する)し、`Cargo.toml` があるフォルダーで実行します。`-o` には新しいファイル名を指定します。`--include-sources` でソース全文が保存ファイルに入ります。
+
+```sh
+cargo run --locked --bin cerune -- run examples/runtime_float.ceru
+cargo run --locked --bin cerune -- build ir examples/runtime_float.ceru --include-sources -o float.ir.json
+cargo run --locked --bin cerune -- build vm examples/runtime_float.ceru --include-sources -o float.vm.json
+cargo run --locked --bin cerune -- run-image ir float.ir.json
+cargo run --locked --bin cerune -- run-image vm float.vm.json
+```
+
+ソースから実行したときも、保存した IR と VM の命令を再生したときも、出力の最後の 4 行は同じです。
+
+```text
+0.5
+conversion-nan
+conversion-inexact
+continued
+```

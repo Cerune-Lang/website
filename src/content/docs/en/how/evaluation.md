@@ -63,4 +63,6 @@ false
 
 In Cerune's IR executor, see [how it selects operands](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L744-L754) and [when it skips the right operand of `&&` or `||`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L489-L509).
 
+Use the same technique as `mark` to see which shelves [three inventory searches on v0.13.0](/en/examples/recipes/#trace-the-order-of-checks-in-all-three-searches) visit. In the [parcel example for the v0.14.0 development build](/en/reference/development/#select-parcels-by-weight), predict how many times `any` and `all` will each call the predicate for five parcels. Add `print(grams);` to check your prediction.
+
 Next, follow the price calculation into its [intermediate representations](/en/how/ir/).

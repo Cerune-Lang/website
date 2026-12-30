@@ -49,4 +49,6 @@ Cerune の静的型検査では、`+` と `*` の左右が同じ数値型かど�
 
 Cerune v0.13.0 の実装では、[整数に書いた型を優先する処理](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1566-L1575)、[左右の型を照合する処理](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1866-L1889)、[算術演算の結果の型を決める処理](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1918-L1930)を順に読めます。
 
+[公開版 v0.13.0 の `ids.ceru`](/reference/types/#番号の取り違えを防ぐ) では、倉庫番号と荷物番号をそれぞれ 1 項目のレコードにして、関数に渡すときに取り違えを検出します。[v0.14.0 開発版の `weights.ceru`](/reference/development/#型に名前を付ける) の `Mass` は `i64` の別名です。`Mass` を受け取る関数に `550i64` をそのまま渡せるので、末尾に `print(over_limit(550i64));` を加えると `true` が表示されます。
+
 元のプログラムに戻し、次の[式の評価](/how/evaluation/)で、`2 + units * 3` が `14` になるまでを追います。

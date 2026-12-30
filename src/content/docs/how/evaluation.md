@@ -63,4 +63,6 @@ false
 
 Cerune の IR 実行器では、[左右の式を選ぶ順番](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L744-L754)と、[`&&` や `||` で右の式を飛ばす判断](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L489-L509)を読めます。
 
+[公開版 v0.13.0 の 3 通りの在庫検索](/examples/recipes/#3-通りの検索で棚を調べる順番を確かめる)でも、`mark` と同じ方法でどの棚まで調べたかが分かります。[v0.14.0 開発版の荷物の例](/reference/development/#条件に合う荷物を選ぶ)では、5 個の荷物に対して `any` と `all` がそれぞれ何回判定関数を呼ぶか予想し、`print(grams);` を加えて確かめましょう。
+
 次は [中間表現](/how/ir/)で、料金の式がどの命令に変わるかを確かめます。

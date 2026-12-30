@@ -49,4 +49,6 @@ The result has type `i64`. Run the program with an item count of `4` and it prin
 
 In Cerune v0.13.0, see how the compiler [gives an explicit integer suffix priority](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1566-L1575), [checks that both operands have the same type](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1866-L1889) and [determines the result type of arithmetic](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1918-L1930).
 
+In [`ids.ceru` on v0.13.0](/en/reference/types/#catch-a-mix-up-between-ids), single-field records let the compiler catch a mix-up between warehouse and parcel IDs at a function call. In [`weights.ceru` on the v0.14.0 development build](/en/reference/development/#name-existing-types), `Mass` is an alias for `i64`. Append `print(over_limit(550i64));` to see that a function expecting `Mass` accepts an `i64` directly. The last line of output is `true`.
+
 Restore the original program. Next, follow [expression evaluation](/en/how/evaluation/) to see how `2 + units * 3` produces `14`.
