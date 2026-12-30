@@ -75,3 +75,9 @@ SELECT id FROM parcels WHERE grams > 500 ORDER BY pos;
 `WHERE` が重さの条件、`ORDER BY pos` が受付順を指定します。どの行から調べるかは SQLite が決めます。結果は上の例の最後の 3 行と同じ 23、71、15 です。最後の行を `SELECT COUNT(*) FROM parcels WHERE grams > 500;` に替えると、個数の 3 だけが返ります。
 
 [Cerune から SQLite を使う](/reference/io/)ときは、[テーブル名を検索する例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sqlite/app/table_count.ceru)で `std:db` に渡す SQL と引数を確認できます。配列を使う場合は、[個数だけを求める方法と一致した値を残す方法](/paradigms/compare/)で必要な容量を比べられます。
+
+## 倉庫番号から入出庫を調べる
+
+同じ添字で 2 列を読む方法は、倉庫番号と入出庫の記録にも使えます。[公開版の配列の例](/reference/collections/#倉庫ごとに入出庫を数える)では、倉庫番号を昇順に並べ、12 番に一致する行を探します。その 2 行の増減は `2` と `-2` です。
+
+入出庫のたびに集計するなら、[開発版の辞書と集合](/reference/development/#倉庫番号で在庫を調べる)を試せます。番号を一覧にするには集合に 12 を 1 回だけ残します。件数と増減も読みたいときは、辞書で 12 をキーにして `(2, 0)` を取り出せます。

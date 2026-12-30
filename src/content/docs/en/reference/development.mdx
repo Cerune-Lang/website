@@ -1,13 +1,13 @@
 ---
 title: v0.14.0 development reference
-description: Choose between aliases and single-field types, filter parcels, read Unicode scalars by byte offset and choose parentheses around conditions.
+description: Try type aliases, parcel filters, maps and sets for stock records, Unicode scalar values and parentheses around conditions.
 ---
 
 import ProfileExample from '../../../../components/ProfileExample.astro';
 import ScalarReader from '../../../../components/ScalarReader.astro';
 
 :::caution[Development build required]
-Follow [Run the development compiler from source](/en/examples/preview/#run-the-development-compiler-from-source) and check that the help for `cerune fmt` lists `--conditions`. Save each program under the filename shown in the directory containing `Cargo.toml`. With the published v0.13.0 compiler, try [catching a mix-up between IDs](/en/reference/types/#catch-a-mix-up-between-ids).
+Follow [Run the development compiler from source](/en/examples/preview/#run-the-development-compiler-from-source) and check for `examples/inventory_map.ceru` in the checkout. Save each program under the filename shown in the directory containing `Cargo.toml`. With the published v0.13.0 compiler, try [catching a mix-up between IDs](/en/reference/types/#catch-a-mix-up-between-ids).
 :::
 
 ## Name existing types
@@ -90,7 +90,7 @@ In `weights.ceru`, place the cursor on `Batch` in `weights: Batch<Mass>`, choose
 
 ## Find an active delivery route
 
-Can we ship a parcel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
+Can we ship a parcel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
 
 The `for` loop in `scan` checks the origin and destination of each route. `search` passes the same test as a predicate to `position_if` in `std:collections::search`.
 
@@ -110,6 +110,103 @@ Some{value: 2}
 The first two lines show that both methods find `2 → 3` at index 1. The last two lines show the search for `2 → 1`. Searching only active routes gives `None{}`. Passing `borrow graph.edges` includes the unused slot and returns index 2.
 
 To borrow the fixed array from a delivery network selected by index, this development build needs a local variable. Write `g: = graphs[i];` and then pass `borrow g.edges[0 .. g.length]` to the function.
+
+## Look up stock by warehouse ID
+
+Warehouse 11 has no records. Warehouse 12 received two units and shipped two. Both show a net change of zero in the [v0.13.0 array example](/en/reference/collections/#count-stock-movements-by-warehouse). Try the same inventory with two collections in the [development build](/en/examples/preview/#run-the-development-compiler-from-source).
+
+| What to store | Warehouse 12 |
+| --- | --- |
+| A **set** keeps each warehouse ID once. | `set::contains` returns `true`. |
+| A **map** stores the record count and net change for each ID. | `dict::get` returns `Some` containing `(2, 0)`. |
+
+The example uses both collections so you can compare them. If you already have a map, [`Some` or `None`](/en/reference/results/) tells you whether the warehouse has any records.
+
+```cerune title="stock.ceru"
+import "std:collections" as col;
+import "std:collections::map" as dict;
+import "std:collections::set" as set;
+import "std:option" as opt;
+import "std:result" as res;
+
+type Total = (i64, i64);
+type Stock = dict::Map<u64, Total>;
+type Seen = set::Set<u64>;
+
+mut stock: Stock = dict::empty::<u64, Total>();
+mut seen: Seen = set::empty::<u64>();
+for (change: i64 in [2, -2]) {
+    (rows, net): = match dict::get(borrow stock, 12u64) {
+        opt::Option::<Total>::None {} => (0, 0),
+        opt::Option::<Total>::Some { value: pair } => pair,
+    };
+    total: Total = (rows + 1, net + change);
+    res::Result::<Stock, col::InsertError>::Ok { value: updated } =
+        dict::try_insert(borrow stock, 12u64, total, 1) else { break; };
+    res::Result::<Seen, col::InsertError>::Ok { value: keys } =
+        set::try_insert(borrow seen, 12u64, 1) else { break; };
+    stock = updated;
+    seen = keys;
+}
+print(seen);
+for (id: u64 in [11u64, 12u64]) {
+    print((id, set::contains(borrow seen, id), dict::get(borrow stock, id)));
+}
+print(dict::try_insert(borrow stock, 13u64, (1, 5), 1));
+before: = stock;
+stock = dict::remove(borrow stock, 12u64);
+print(dict::get(borrow stock, 12u64));
+print(dict::get(borrow before, 12u64));
+```
+
+```sh
+cargo run --locked --bin cerune -- run stock.ceru
+```
+
+```text
+[12]
+(11, false, None{})
+(12, true, Some{value: (2, 0)})
+Err{error: Full{}}
+None{}
+Some{value: (2, 0)}
+```
+
+1. Start with an empty map and set using `empty`. For the receipt, `get` returns `None`, so start at `(0, 0)` and store `(1, 2)`. For the shipment, read `(1, 2)` from `Some` and update it to `(2, 0)`.
+2. The last argument to `try_insert` limits the number of distinct IDs. Even with a limit of one, updating ID 12 succeeds. Use the map and set inside `Ok` for the next calculation. Each `else` exits the loop with the previous values intact.
+3. The set contains `[12]`. Each of the next two lines shows the ID, whether it belongs to the set and the totals from the map. Trying to add ID 13 returns `Full` because the map already has one key.
+4. Copy the map to `before`, then assign the result of removing ID 12 to `stock`. Looking up 12 now gives `None` in the updated map. The copy still holds `(2, 0)`.
+
+Change `[2, -2]` to `[2, -1]` to ship one unit. The totals for warehouse 12 change to `(2, 1)` while the set still contains `[12]`.
+
+### Insertion order and limits
+
+In this build, [`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_set.ceru) are [aliases](#name-existing-types) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
+
+**Check an imported array** once with `is_valid` before using it as a map or set. The function searches from the front for each key and returns `true` if every lookup finds its original position. A duplicate leads back to an earlier position. A `NaN` key compares unequal to itself. Both cases give `false`.
+
+Append this check to `stock.ceru`. The array prints as `[12, 12]`. The duplicate ID makes the set check return `false`. The map saved before removal passes the check and prints `true`.
+
+```cerune title="is_valid"
+raw: set::Set<u64> = array_copy([12u64, 12u64]);
+print(raw);
+print(set::is_valid(borrow raw));
+print(dict::is_valid(borrow before));
+```
+
+| Operation | Effect on maps and sets |
+| --- | --- |
+| Insert the same ID again | The map updates the value at its current position. The set keeps one copy of the ID in place. |
+| Remove an ID, then insert it again | `remove` preserves the order of the remaining entries. Inserting the ID again puts it last. |
+| Try adding a new ID at the limit | `Err` contains `Full`. You can still read the original map or set. |
+| Pass a limit below the current number of entries | `Err` contains `InvalidLimit`. Try a limit of zero after storing one ID. |
+| Insert a key that compares unequal to itself | For keys such as `NaN`, `Err` contains `InvalidKey`. |
+
+When adding a new key, the map calls `array_append` inside `try_insert`. In this build, `array_append` accepts a slice received through a `borrow` parameter. It returns a copy of the slice with one new entry at the end.
+
+Append `--array-heap-limit 0` to the command for `stock.ceru`. With [zero bytes available for dynamic arrays](/en/paradigms/compare/), execution stops with `allocation-limit-exceeded` at the first `array_append` for ID 12.
+
+In the [example with several warehouses](/en/examples/preview/#check-warehouse-insertion-order), check the order of IDs after updates and removals.
 
 ## Find the moon in a shop name
 
@@ -219,7 +316,7 @@ Change one or more settings for `review.ceru`. Compare the lines in `Cerune.toml
 
 ### Sum the rows that contain valid integers
 
-The `blocks` setting above also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/modules/total.ceru) with the development build.
+The `blocks` setting above also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/modules/total.ceru) with the development build.
 
 ```cerune title="sum_rows.ceru"
 import "std:num" as num;

@@ -75,3 +75,9 @@ SELECT id FROM parcels WHERE grams > 500 ORDER BY pos;
 The `WHERE` clause specifies the weight test, and `ORDER BY pos` requests arrival order. SQLite chooses how to search the rows. The results are 23, 71 and 15, matching the last three lines of the Cerune example. Replace the final line with `SELECT COUNT(*) FROM parcels WHERE grams > 500;` to get just the count, 3.
 
 When using [SQLite in Cerune](/en/reference/io/), see the [table name query](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sqlite/app/table_count.ceru) for the SQL and parameters passed to `std:db`. For arrays, [compare the space needed to count matches and to keep their values](/en/paradigms/compare/).
+
+## Look up stock movements by warehouse ID
+
+You can use one index to read two columns of stock records too. In the [array example for v0.13.0](/en/reference/collections/#count-stock-movements-by-warehouse), the IDs are sorted. Find the rows for warehouse 12 and read the two changes, `2` and `-2`.
+
+To update totals as goods arrive and leave, try [maps and sets in the development build](/en/reference/development/#look-up-stock-by-warehouse-id). A set lists ID 12 just once. A map lets you use 12 as a key to look up the row count and net change, `(2, 0)`.

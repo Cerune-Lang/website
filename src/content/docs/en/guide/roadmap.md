@@ -38,13 +38,13 @@ A parcel counter raises three questions. Which values can it accept? How does it
 | Priority | What we want to learn |
 | --- | --- |
 | [Type system](/en/types/overview/), [programming paradigms](/en/paradigms/overview/) and [Syntax Profiles](/en/syntax/overview/) | What happens if we mix up two identifiers? How much memory do we need to [count or collect parcels](/en/paradigms/compare/)? Does [changing the spelling](/en/syntax/playground/) preserve the answer? |
-| Maps and sets | Can we distinguish a warehouse with no records from one with equal quantities arriving and leaving? |
+| [Maps and sets (development build)](/en/reference/development/#look-up-stock-by-warehouse-id) | Warehouse 11 has no records. Warehouse 12 has two with a net change of zero. Compare the [array lookup](/en/reference/collections/#count-stock-movements-by-warehouse) and check which values remain at the entry limit. |
 | Operations required of a type | How should we specify key comparisons to catch a value that cannot be compared? |
 | Several ways to express one aggregation | What calls and copies result from passing a predicate, calling an operation on a value or storing each column in its own array? |
 | More syntax choices | Can we shorten common expressions while preserving evaluation order and pointing to the cause of an error? |
 | Trials in related projects | Compare results, execution time and memory use before and after updating a Repolarium search. |
 
-Maps, sets, type constraints and additional spellings are proposals. The [compiler roadmap](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.en.md#development-order-and-completion-criteria) sets out how examples and test results inform each release.
+The development build includes experimental standard APIs for maps and sets. Type constraints and additional spellings are proposals. The [compiler roadmap](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.en.md#development-order-and-completion-criteria) sets out how examples and test results inform each release.
 
 ## Earlier releases
 

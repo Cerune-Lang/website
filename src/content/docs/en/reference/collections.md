@@ -65,6 +65,26 @@ The [delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/exampl
 
 For a string lookup in records sorted by name, try [`equal_range_by` in the v0.14.0 development build](/en/examples/preview/#look-up-line-numbers-by-name).
 
+## Count stock movements by warehouse
+
+Warehouses 11 and 12 both show a net change of zero. Which one has stock records? Get the [v0.13.0 examples](/en/guide/getting-started/#repository-examples) and run the [inventory lookup](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/lookup_field.ceru).
+
+```sh
+cerune run examples/lookup_field.ceru
+```
+
+The warehouse IDs are sorted in ascending order, `[4, 10, 10, 10, 12, 12]`. The corresponding changes in stock are `[1, 4, -3, 8, 2, -2]`. When `ordered::equal_range(borrow ids, key)` returns `(first, limit)`, the row count is `limit - first`. Add the changes from index `first` up to but excluding `limit`.
+
+| Warehouse | Matching range | Changes in units | `rows` | `net` |
+| --- | --- | --- | ---: | ---: |
+| 10 | `(1, 4)` | `4, -3, 8` | 3 | 9 |
+| 11 | `(4, 4)` | No records | 0 | 0 |
+| 12 | `(4, 6)` | `2, -2` | 2 | 0 |
+
+Warehouse 12 received two units and shipped two. The table covers the three valid IDs in the output. The other lines report `invalid format` for `未定` (undecided) and `out of range` for an ID too large for `u64`.
+
+The [map and set in the development build](/en/reference/development/#look-up-stock-by-warehouse-id) let you save totals by warehouse ID and check which warehouses have records.
+
 ## Find a sequence of consecutive elements
 
 `find_range` returns the start of the match and the position just after the last matching element. A result of `(1, 3)` covers indices 1 and 2.
