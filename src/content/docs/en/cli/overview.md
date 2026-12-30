@@ -109,6 +109,10 @@ cerune run-image ir packet-kit/program.ir.json
 
 `inspect-release` checks the instructions, source, manifest and SHA-256 hashes. Confirm who supplied the files before running them with `run-image`. [Saving and distributing programs](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/owned-routes.en.md)
 
+:::note[Moving to the v0.14.0 development build]
+Rebuild saved IR or VM files that include `std:collections::ordered` from v0.13.0 or `std:collections::transform` from an earlier development build. The `run-image` command checks both the version and text of each bundled module. A change in the text produces `standard module version or text differs`. Use the [development compiler](/en/examples/preview/#run-the-development-compiler-from-source) with `build ir` or `build vm` as above, specifying your original source and a new output name.
+:::
+
 ## Format, build and distribute
 
 | Command | Result |

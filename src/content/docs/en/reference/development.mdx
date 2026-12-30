@@ -1,0 +1,297 @@
+---
+title: v0.14.0 development reference
+description: Choose between aliases and single-field types, filter parcels, read Unicode scalars by byte offset and choose parentheses around conditions.
+---
+
+import ProfileExample from '../../../../components/ProfileExample.astro';
+import ScalarReader from '../../../../components/ScalarReader.astro';
+
+:::caution[Development build required]
+Follow [Run the development compiler from source](/en/examples/preview/#run-the-development-compiler-from-source) and check that the help for `cerune fmt` lists `--conditions`. Save each program under the filename shown in the directory containing `Cargo.toml`. With the published v0.13.0 compiler, try [catching a mix-up between IDs](/en/reference/types/#catch-a-mix-up-between-ids).
+:::
+
+## Name existing types
+
+In a program that weighs parcels, use `Mass` for a weight in grams and `Batch<Mass>` for the weights you inspect together. A declaration of the form `type Name = Type;` gives an existing type an alias.
+
+| Declaration | Type at the point of use |
+| --- | --- |
+| `type Mass = i64;` | `Mass` means `i64` |
+| `type Batch<T> = [T];` | `Batch<Mass>` means the dynamic array `[i64]` |
+| `type Predicate<T> = fn(T) -> bool;` | `Predicate<Mass>` means the function type `fn(i64) -> bool` |
+
+Supply a [type argument](/en/reference/generics/) for `T`. Since `Mass` and `i64` are the same type, you can pass `550i64` directly to `over_limit` below. To catch a mix-up between grams and kilograms, declare two [named product types](/en/reference/product-types/), `type Grams { value: i64 }` and `type Kilograms { value: i64 }`.
+
+## Select parcels by weight
+
+Parcels over 500 g require an extra check. A function that tests a weight and returns a Boolean is called a **predicate**. Pass the same predicate, `heavy`, to three functions in `std:collections::transform`.
+
+```cerune title="weights.ceru"
+import "std:collections::transform" as items;
+
+type Mass = i64;
+type Batch<T> = [T];
+type Predicate<T> = fn(T) -> bool;
+
+fn over_limit(grams: Mass) -> bool {
+    return grams > 500;
+}
+
+weights: Batch<Mass> = array_copy([500i64, 550, 700, 480, 550]);
+heavy: Predicate<Mass> = fn over_limit;
+print(items::filter(borrow weights, heavy));
+print(items::any(borrow weights, heavy));
+print(items::all(borrow weights, heavy));
+
+empty: Batch<Mass> = array_empty::<Mass>();
+print(items::filter(borrow empty, heavy));
+print(items::any(borrow empty, heavy));
+print(items::all(borrow empty, heavy));
+```
+
+```sh
+cargo run --locked --bin cerune -- run weights.ceru
+```
+
+```text
+[550, 700, 550]
+true
+false
+[]
+false
+true
+```
+
+| Function | Result | Weights tested in grams | Empty array |
+| --- | --- | --- | --- |
+| `filter` | A new array of matches in input order | 500, 550, 700, 480, 550 | `[]` |
+| `any` | Does at least one match? | 500, 550 | `false` |
+| `all` | Does every item match? | 500 | `true` |
+
+The `filter` result keeps both 550 g parcels. The first `true` decides `any` and the first `false` decides `all`. An empty array makes zero calls to the predicate. It contains zero exceptions to the rule, so `all` returns `true`.
+
+Insert `print(grams);` just before `return` in `over_limit` to see the weights in the order shown in the table. [Short-circuit evaluation](/en/how/evaluation/) also skips tests once the answer is known. To collect indices in the original array, use [`positions_if`](/en/reference/collections/).
+
+## Find uses of a type name
+
+Look for `Mass` in `weights.ceru`. It appears once in the parameter of `over_limit`, three times in the types of `weights`, `heavy` and `empty`, and once in `array_empty::<Mass>()`.
+
+```sh
+cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
+```
+
+Find `Mass` in the `type_aliases` list in `weights.json`. The `definition` points to the name, `target` to `i64` and `uses` to the five references above. Each location identifies a `file` and counts UTF-8 bytes from `start` up to but excluding `end`. Review the JSON before sharing it because it contains the source text too.
+
+In [Tint* in the browser](https://tint.hokutaka.dev/), paste the example into the editor, open **Modules** and press **Emit**. Select the name or its target in `Mass → i64` to jump to it. Expand **5 uses** to visit the references.
+
+In your [LSP client](/en/guide/projects/#check-imports-in-an-editor), set the working directory to the folder containing `Cargo.toml` in the development checkout. Set its launch command to `cargo run --locked --bin cerune -- lsp` to find type and function declarations with the development build while keeping the release installed. In VS Code, you need an LSP client even if you already have the syntax highlighting extension.
+
+In `weights.ceru`, place the cursor on `Batch` in `weights: Batch<Mass>`, choose **Go to Definition**, then **Find All References** to visit the uses in `weights` and `empty`. For each use of `Batch`, `emit-sources` records the full type `Batch<Mass>` and the language server selects just the name `Batch`.
+
+## Find an active delivery route
+
+Can we ship a parcel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
+
+The `for` loop in `scan` checks the origin and destination of each route. `search` passes the same test as a predicate to `position_if` in `std:collections::search`.
+
+This example requires the [v0.14.0 development build](/en/examples/preview/#run-the-development-compiler-from-source). From the directory containing `Cargo.toml`, run the bundled example with a dynamic array budget of zero bytes.
+
+```sh
+cargo run --locked --bin cerune -- run examples/dynamic_arrays/borrowed_fields.ceru --array-heap-limit 0
+```
+
+```text
+Some{value: 1}
+Some{value: 1}
+None{}
+Some{value: 2}
+```
+
+The first two lines show that both methods find `2 → 3` at index 1. The last two lines show the search for `2 → 1`. Searching only active routes gives `None{}`. Passing `borrow graph.edges` includes the unused slot and returns index 2.
+
+To borrow the fixed array from a delivery network selected by index, this development build needs a local variable. Write `g: = graphs[i];` and then pass `borrow g.edges[0 .. g.length]` to the function.
+
+## Find the moon in a shop name
+
+Let’s extract 🌙 from the shop name “港のCafé🌙”. Pass the string and a UTF-8 byte offset to `next` from `std:string::scalars`. The first byte is at offset 0.
+
+```cerune title="scalar_positions.ceru"
+import "std:string::scalars" as s;
+import "std:string" as str;
+
+const MOON: u32 = 127769; // 🌙 (U+1F319)
+
+fn count(total: i64, item: s::Scalar) -> i64:
+    return total + 1;
+
+label: = "港のCafe\u{301}🌙";
+mut offset: i64 = 0;
+while offset < byte_len(label):
+    s::Read::Value { scalar: item } = s::next(label, offset) else:
+        break;
+    if item.value == MOON:
+        print((item.start, item.end));
+        print(str::slice(label, item.start, item.end));
+        break;
+    offset = item.end;
+
+print(s::fold(label, 0, fn count));
+```
+
+```sh
+cargo run --locked --bin cerune -- run scalar_positions.ceru
+```
+
+```text
+(12, 16)
+Some{value: "🌙"}
+8
+```
+
+When `next` reads a Unicode scalar value, `item.value` holds its code point as a `u32`. For 🌙 this is `U+1F319`, or `127769` in decimal. Until the loop finds the moon, it moves to `item.end` for the next read.
+
+`str::slice` takes the bytes from `item.start` up to but excluding `item.end`. For `(12, 16)` those are the four bytes at offsets 12, 13, 14 and 15. The result wraps 🌙 in `Some`.
+
+Starting at 0, `fold` passes the running total and the next `Scalar` to `count`. The example spells `é` with `e` and the combining accent `\u{301}`, so `count` runs twice for that letter and eight times for the full name.
+
+| Byte offset | `s::Read` returned by `next` | Meaning in this name |
+| --- | --- | --- |
+| `12` | `Value` | First byte of 🌙. The result gives its code point and byte range |
+| `13` | `Inside` | Second byte of 🌙 |
+| `16` | `End` | End of the name, at `byte_len(label)` |
+| `-1`, `17` | `OutOfBounds` | Before the start or past the end |
+
+<ScalarReader en />
+
+## Choose parentheses for conditions
+
+Use a loop to count parcels over 500 g and parcels weighing exactly 500 g. This program mixes conditions with and without parentheses around the entire condition.
+
+```cerune title="review.ceru"
+weights: = [500, 550, 700, 480, 550];
+mut i: i64 = 0;
+mut heavy: i64 = 0;
+mut exact: i64 = 0;
+while (i < array_len(weights)) {
+    if weights[i] > 500 {
+        heavy = heavy + 1;
+    } else if (weights[i] == 500) {
+        exact = exact + 1;
+    }
+    i = i + 1;
+}
+print((heavy, exact));
+print(if heavy > 0 { "review" } else { "ready" });
+```
+
+```sh
+cargo run --locked --bin cerune -- run review.ceru
+```
+
+```text
+(3, 1)
+review
+```
+
+Three parcels exceed the limit and one weighs exactly 500 g. The final `if` expression selects `"review"`. Preview the formatting with these commands. Compare the conditions in `while`, `if`, `else if` and the final `if` expression.
+
+```sh
+cargo run --locked --bin cerune -- fmt review.ceru --conditions preserve
+cargo run --locked --bin cerune -- fmt review.ceru --conditions parenthesized
+cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
+```
+
+| `fmt --conditions` | `[syntax]` in `Cerune.toml` | Formatted condition |
+| --- | --- | --- |
+| `preserve` (default) | `conditions = "either"` (default) | Accept both styles and keep the original spelling. |
+| `parenthesized` | `conditions = "parenthesized"` | Wrap the whole condition, as in `if (weights[i] > 500)`. |
+| `bare` | `conditions = "bare"` | Remove optional outer parentheses, as in `while i < array_len(weights)`. |
+
+The `bare` style keeps parentheses needed for a call like `array_len(weights)` or [the sum in `(2 + units) * 3`](/en/how/parsing/). Given `type Parcel { grams: i64 }`, the condition in `if (Parcel { grams: 550 }.grams > 500) { print("heavy"); }` constructs a value. The outer parentheses tell the parser where the value ends and the body begins.
+
+## Compare 81 spellings
+
+Change one or more settings for `review.ceru`. Compare the lines in `Cerune.toml` with the corresponding `fmt` command and its output. The example uses results recorded with the development compiler. All 81 settings count the same parcels.
+
+<ProfileExample en />
+
+### Sum the rows that contain valid integers
+
+The `blocks` setting above also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/modules/total.ceru) with the development build.
+
+```cerune title="sum_rows.ceru"
+import "std:num" as num;
+
+fn total() -> i64:
+    mut sum: i64 = 0;
+    for (text: string in ["12", "pending", "9223372036854775808", "-5"]):
+        num::ParseI64::Value { value: n } = num::parse_i64(text) else:
+            print("skipped");
+            continue;
+        sum = sum + n;
+    return sum;
+
+print(total());
+```
+
+```sh
+cargo run --locked --bin cerune -- run sum_rows.ceru
+```
+
+```text
+skipped
+skipped
+7
+```
+
+`"pending"` is not an integer and `"9223372036854775808"` exceeds the maximum `i64` value. Both take the `else:` branch, print `skipped` and move to the next row with `continue;`. Only `12` and `-5` reach `sum = sum + n;`.
+
+Preview the same program with braces.
+
+```sh
+cargo run --locked --bin cerune -- fmt sum_rows.ceru --blocks braces
+```
+
+The formatter changes `else:` to `else {` and adds a closing `};`. In the indented version, returning to the previous indentation after `continue;` ends the `else` body. In both spellings, `=` follows the pattern.
+
+## Project settings
+
+Try parenthesized conditions and indented bodies on a single file first.
+
+```sh
+cargo run --locked --bin cerune -- fmt review.ceru --blocks indent --conditions parenthesized
+```
+
+The loop now starts with `while (i < array_len(weights)):`. The branches of the `if` expression keep their braces. Parentheses around the loop variables and array in a `for` loop stay in place too.
+
+Now use this spelling throughout a [project](/en/guide/projects/). Create a new `review-project` folder next to `Cargo.toml` and save the following file.
+
+```toml title="review-project/Cerune.toml"
+schema = 1
+
+[project]
+name = "review"
+
+[sources]
+roots = ["src"]
+
+[targets.review]
+kind = "application"
+entry = "src/main.ceru"
+
+[syntax]
+blocks = "indent"
+conditions = "parenthesized"
+```
+
+In `review-project/src/main.ceru`, write `fn main() -> void {` on the first line, paste the entire original `review.ceru` below it and put `}` on the last line. Run these commands from the directory containing `Cargo.toml`. The `--write` flag saves the formatted file. Omit it to preview the changes.
+
+```sh
+cargo run --locked --bin cerune -- project fmt src/main.ceru --manifest review-project/Cerune.toml --allow-read review-project --write
+cargo run --locked --bin cerune -- project check --manifest review-project/Cerune.toml --allow-read review-project
+cargo run --locked --bin cerune -- project run review --manifest review-project/Cerune.toml --allow-read review-project
+```
+
+After `project check` passes, `project run review` prints `(3, 1)` and `review`. To try the four settings you chose above, replace everything from `[syntax]` to the end of the file with the displayed settings and run all three commands again.
+
+[Choose a programming style in the development examples](/en/examples/preview/#choose-a-programming-style) · [Explore types in the published release](/en/reference/types/)

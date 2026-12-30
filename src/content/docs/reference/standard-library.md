@@ -136,4 +136,4 @@ shelf=007
 | [`std:gui`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui.ceru) | 部品を表示し、`next_event` で次の操作を読む |
 | [`std:gui::drag`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui_drag.ceru) | ドラッグの開始、移動、ドロップ、取消を追う |
 
-開発中の `std:collections::transform` の `map` と `fold` は[開発版の例](/examples/preview/)で試せます。
+v0.14.0 開発版で `std:collections::transform` を使う例は、[重さを集計する `map` と `fold`](/examples/preview/#荷物の重さを2通りに集計する)と、[条件に合う荷物を選ぶ `filter`・`any`・`all`](/reference/development/#条件に合う荷物を選ぶ)で試せます。

@@ -106,6 +106,8 @@ print(scan::find(borrow data, borrow needle));
 
 接続先と操作の許可は実行者が指定します。各経路で使える機能は[本体のサンプル一覧](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/README.md)で確認してください。外部ライブラリの版とソースの記録には[プロジェクト](/guide/projects/)を使います。
 
+v0.14.0 開発版では `std:string::scalars` も使えます。[店名から月の印を探す例](/reference/development/#店名の中で月の印を探す)で、`next` を使って記号を読み、`fold` でスカラー値を数えます。
+
 ## サンプルと一次資料
 
 - [modules/main.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/main.ceru) — `import`と公開型・公開関数の使用

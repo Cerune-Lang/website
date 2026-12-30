@@ -14,7 +14,7 @@ Save a short program from either guide under the filename shown and run it with 
 
 | Try this | English | 日本語 |
 | --- | --- | --- |
-| Trace the calculation in `price.ceru` from source text to machine code. | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
+| Follow one price calculation from language rules to machine instructions and verify the result. | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
 | Read a shelf number in `label.ceru` and find the 51 bundled modules by task. | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
 
 The [v0.14.0 preview](https://cerune.hokutaka.dev/en/examples/preview/) explains how to build the development compiler to try indented blocks, `array_empty` and other upcoming features.
@@ -44,7 +44,7 @@ Stop the development server with Ctrl+C before running `npm run verify` in the s
 `npm run verify` runs `astro check`, builds `dist/` and runs two scripts.
 
 - [Page checks](scripts/check-pages.mjs) cover translation pairs, internal links and anchors, and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command outside the `how/` series.
-- In `how/`, the page checks compare `price.ceru` across chapters. They also compare `sh` and `powershell` commands and the `text` output blocks that follow them between languages. You can translate full-line shell comments and the prose between output excerpts.
+- In `how/`, each repeated filename must have the same source in every chapter. This includes `price.ceru` and `receipt.ceru`. They also compare `sh` and `powershell` commands and the `text` output blocks that follow them between languages. You can translate full-line shell comments and the prose between output excerpts.
 - [Gallery checks](scripts/check-gallery.mjs) run the bundled Bloom WebAssembly program for all 13 slider positions.
 
 ### Check examples with Cerune
@@ -59,7 +59,31 @@ cerune run label.ceru
 
 With `cerune 0.13.0`, the first program prints `14`. The second prints `shelf=007` and then `7`. Try the edits in each guide too. Changing the calculation to `(2 + units) * 3` gives `18`. Replacing `007` with `A07` prints `shelf=A07` and then `bad label`.
 
-For compiler walkthroughs, compare the excerpts with the actual command output. When an example stops with an error, check where Cerune points in the source and what the program printed before it stopped.
+### Check the language guide
+
+The guide covers language design and semantics, the front end, middle end, back end, execution models and runtimes, then observability and verification. Follow the four-item and five-item orders through the [interactive branch diagram](https://cerune.hokutaka.dev/en/how/flow/). The two totals are 14 and 12.
+
+To run the [lesson checks](scripts/check-lessons.mjs), pass the path to the **v0.13.0** executable. The website build needs only Node.js and npm.
+
+```sh
+node scripts/check-lessons.mjs /path/to/cerune
+```
+
+The check reads the Japanese and English listings and runs the named examples on HIR, MIR, SSA and the bytecode VM. It checks output and exit status, the locations and causes of stops, selected traces and the two examples of constant folding. The [receipt exercise](https://cerune.hokutaka.dev/en/how/verification/) compares an allocation that fits exactly with one that exceeds the limit by one byte.
+
+After editing a compiler excerpt, compare it with the corresponding `emit-` command. The native link example needs the target toolchain described in [Object files and linking](https://cerune.hokutaka.dev/en/how/linking/).
+
+### Check the development examples
+
+The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 2e00aa18](https://github.com/Cerune-Lang/Cerune/tree/2e00aa1836cba738333ec38d936367afd253a0c3) or a newer revision with `fmt --conditions` and `std:string::scalars`. From the website root, point this command at the executable.
+
+```sh
+node scripts/check-profiles.mjs /path/to/cerune
+```
+
+The script checks the two listings, compares `fmt` with `project fmt`, formats each result again and checks its output for all 81 combinations. It also applies the settings from the project walkthrough and runs `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
+
+The same check runs `scalar_positions.ceru` from both pages. It compares the output with the text in the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17. The site build itself only needs Node.js and npm.
 
 ## Updating the build dependencies
 
@@ -88,7 +112,7 @@ DNS and GitHub Pages settings are not changed by the workflow.
 
 ## Code highlighting
 
-Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/c1b13a758f887c7caf12c396327029c8afe33342/syntaxes/cerune.tmLanguage.json).
+Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/5c1d2c1a92184e31b47c0de9dac9a2ee20a5e7b1/syntaxes/cerune.tmLanguage.json).
 To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENSE) from the same commit into `vendor/cerune-vscode/`, and update the link above. Run `npm run build -- --force` to regenerate highlighting even on pages whose text has stayed the same. Then run `npm run verify` and check the code samples in both languages.
 
 ## License

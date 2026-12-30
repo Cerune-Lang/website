@@ -63,6 +63,8 @@ Consider the sorted array `[3, 3, 4, 8]`. Looking up 3 gives 0 from `lower_bound
 
 The [delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) uses `[9, 10, 10, 10, 12, 14]` to select the three deliveries at minute 10 and add up their weights.
 
+For a string lookup in records sorted by name, try [`equal_range_by` in the v0.14.0 development build](/en/examples/preview/#look-up-line-numbers-by-name).
+
 ## Find a sequence of consecutive elements
 
 `find_range` returns the start of the match and the position just after the last matching element. A result of `(1, 3)` covers indices 1 and 2.

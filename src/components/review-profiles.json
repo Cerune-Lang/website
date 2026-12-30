@@ -1,0 +1,24 @@
+{
+  "declarations": {
+    "optional optional": "weights: = [500, 550, 700, 480, 550];\nmut i: i64 = 0;\nmut heavy: i64 = 0;\nmut exact: i64 = 0;\n",
+    "optional required": "weights: infer = [500, 550, 700, 480, 550];\nmut i: i64 = 0;\nmut heavy: i64 = 0;\nmut exact: i64 = 0;\n",
+    "optional forbidden": "weights: = [500, 550, 700, 480, 550];\nmut i: i64 = 0;\nmut heavy: i64 = 0;\nmut exact: i64 = 0;\n",
+    "required optional": "let weights: = [500, 550, 700, 480, 550];\nlet mut i: i64 = 0;\nlet mut heavy: i64 = 0;\nlet mut exact: i64 = 0;\n",
+    "required required": "let weights: infer = [500, 550, 700, 480, 550];\nlet mut i: i64 = 0;\nlet mut heavy: i64 = 0;\nlet mut exact: i64 = 0;\n",
+    "required forbidden": "let weights: = [500, 550, 700, 480, 550];\nlet mut i: i64 = 0;\nlet mut heavy: i64 = 0;\nlet mut exact: i64 = 0;\n",
+    "forbidden optional": "weights: = [500, 550, 700, 480, 550];\nmut i: i64 = 0;\nmut heavy: i64 = 0;\nmut exact: i64 = 0;\n",
+    "forbidden required": "weights: infer = [500, 550, 700, 480, 550];\nmut i: i64 = 0;\nmut heavy: i64 = 0;\nmut exact: i64 = 0;\n",
+    "forbidden forbidden": "weights: = [500, 550, 700, 480, 550];\nmut i: i64 = 0;\nmut heavy: i64 = 0;\nmut exact: i64 = 0;\n"
+  },
+  "loop": {
+    "either either": "while (i < array_len(weights)) {\n    if weights[i] > 500 {\n        heavy = heavy + 1;\n    } else if (weights[i] == 500) {\n        exact = exact + 1;\n    }\n    i = i + 1;\n}\nprint((heavy, exact));\nprint(if heavy > 0 { \"review\" } else { \"ready\" });\n",
+    "either parenthesized": "while (i < array_len(weights)) {\n    if (weights[i] > 500) {\n        heavy = heavy + 1;\n    } else if (weights[i] == 500) {\n        exact = exact + 1;\n    }\n    i = i + 1;\n}\nprint((heavy, exact));\nprint(if (heavy > 0) { \"review\" } else { \"ready\" });\n",
+    "either bare": "while i < array_len(weights) {\n    if weights[i] > 500 {\n        heavy = heavy + 1;\n    } else if weights[i] == 500 {\n        exact = exact + 1;\n    }\n    i = i + 1;\n}\nprint((heavy, exact));\nprint(if heavy > 0 { \"review\" } else { \"ready\" });\n",
+    "braces either": "while (i < array_len(weights)) {\n    if weights[i] > 500 {\n        heavy = heavy + 1;\n    } else if (weights[i] == 500) {\n        exact = exact + 1;\n    }\n    i = i + 1;\n}\nprint((heavy, exact));\nprint(if heavy > 0 { \"review\" } else { \"ready\" });\n",
+    "braces parenthesized": "while (i < array_len(weights)) {\n    if (weights[i] > 500) {\n        heavy = heavy + 1;\n    } else if (weights[i] == 500) {\n        exact = exact + 1;\n    }\n    i = i + 1;\n}\nprint((heavy, exact));\nprint(if (heavy > 0) { \"review\" } else { \"ready\" });\n",
+    "braces bare": "while i < array_len(weights) {\n    if weights[i] > 500 {\n        heavy = heavy + 1;\n    } else if weights[i] == 500 {\n        exact = exact + 1;\n    }\n    i = i + 1;\n}\nprint((heavy, exact));\nprint(if heavy > 0 { \"review\" } else { \"ready\" });\n",
+    "indent either": "while (i < array_len(weights)):\n    if weights[i] > 500:\n        heavy = heavy + 1;\n    else if (weights[i] == 500):\n        exact = exact + 1;\n    i = i + 1;\nprint((heavy, exact));\nprint(if heavy > 0 { \"review\" } else { \"ready\" });\n",
+    "indent parenthesized": "while (i < array_len(weights)):\n    if (weights[i] > 500):\n        heavy = heavy + 1;\n    else if (weights[i] == 500):\n        exact = exact + 1;\n    i = i + 1;\nprint((heavy, exact));\nprint(if (heavy > 0) { \"review\" } else { \"ready\" });\n",
+    "indent bare": "while i < array_len(weights):\n    if weights[i] > 500:\n        heavy = heavy + 1;\n    else if weights[i] == 500:\n        exact = exact + 1;\n    i = i + 1;\nprint((heavy, exact));\nprint(if heavy > 0 { \"review\" } else { \"ready\" });\n"
+  }
+}

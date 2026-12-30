@@ -1,0 +1,104 @@
+---
+title: Control flow and SSA
+description: Trace a quantity discount through two branches and see which unit price reaches the calculation when the paths meet.
+---
+
+import DiscountFlow from '../../../../components/DiscountFlow.astro';
+
+## How it works
+
+Start with a base charge of 2 and a unit price of 3. For orders of five or more, charge 2 for every item. An order of four keeps the original price. An order of five gets the discount. Both paths end with the same calculation, adding the base charge to the quantity times the unit price.
+
+The order in which a program executes instructions is its **control flow**. A **basic block** is a sequence of instructions entered at the top and executed in order. Its final instruction can branch, jump to another block or return from the function. A **control flow graph** represents blocks as nodes and possible transfers between them as arrows.
+
+In [SSA form](/en/how/ir/), the initial price and the discounted price each have a name. What would happen if the final calculation used the name for the discounted price on every order? An order of four would skip the instruction that defines that value.
+
+One solution is to give the block where the paths **join** a parameter for the unit price. Each path passes the price in effect at that point. This is called a [block argument](https://mlir.llvm.org/docs/LangRef/#blocks). LLVM IR uses a [φ (phi) instruction](https://llvm.org/docs/LangRef.html#phi-instruction) at the join to select a value according to the block that just ran.
+
+## A quantity discount in Cerune
+
+Replace the `3` in the [original price formula](/en/how/ir/) with a mutable variable, `rate`. Save the following program as `discount.ceru` with LF line endings.
+
+```cerune title="discount.ceru"
+fn price(units: i64) -> i64 {
+    mut rate: i64 = 3;
+    if units >= 5 {
+        rate = 2;
+    }
+    return 2 + units * rate;
+}
+
+print(price(4));
+print(price(5));
+```
+
+Use Cerune v0.13.0 to run the MIR and then its SSA form.
+
+```sh
+cerune run-mir discount.ceru
+cerune run-mir discount.ceru --ssa
+```
+
+Each command prints the same two lines.
+
+```text
+14
+12
+```
+
+Four items cost `2 + 4 × 3 = 14`. Five items cost `2 + 5 × 2 = 12` because the discount also applies to the first four.
+
+## Branches and joins in MIR
+
+```sh
+cerune emit-mir discount.ceru --ssa
+```
+
+Find `price` under `original-mir`. The line containing `name="rate"` identifies `%2` as the location that holds the unit price. Names starting with `bb` identify basic blocks.
+
+| Block | Unit price and destination |
+| --- | --- |
+| `bb0` | Set `%2` to 3. At `i5 branch %5 bb1 bb2`, go to `bb1` for five or more items and `bb2` otherwise. |
+| `bb1` | Update the price to 2 with `i7 store %2 [] = %6` and go to `bb3`. |
+| `bb2` | Keep the price at 3 and go to `bb3`. |
+| `bb3` | Read the price with `i12 %9 = copy %2`, calculate the total and return it. |
+
+The source has an `if` with no `else` clause. The false path still gets its own block, `bb2`, with just one instruction, a `jump` to `bb3`.
+
+## Block arguments in SSA
+
+Choose an order to see which unit price reaches `bb3`. The solid line shows the path taken. Both orders use the same code.
+
+<DiscountFlow en />
+
+Find `price` in the `ssa` section of the same listing. In `bb0`, instruction `mir-i1` defines `v2`, the initial price of 3. Here is the excerpt from the end of `bb0` through the multiplication.
+
+```text
+      mir-i5 branch v5 then=bb1() else=bb2() ; hir=#2 source=0 bytes=57..96
+    bb1() original-block=bb1 ; hir=#2 source=0 bytes=57..96 derived=if-then
+      mir-i6 v6 = 2 ; hir=#7 source=0 bytes=88..89
+      mir-i7 v7 = copy v6 ; hir=#6 source=0 bytes=81..90
+      mir-i8 jump bb3(v7) ; hir=#2 source=0 bytes=57..96 derived=if-join
+    bb2() original-block=bb2 ; hir=#2 source=0 bytes=57..96 derived=if-else
+      mir-i9 jump bb3(v2) ; hir=#2 source=0 bytes=57..96 derived=if-join
+    bb3(v8) original-block=bb3 ; hir=#2 source=0 bytes=57..96 derived=if-join
+      mir-i10 v9 = 2 ; hir=#10 source=0 bytes=108..109
+      mir-i11 v10 = copy v0 ; hir=#12 source=0 bytes=112..117
+      mir-i12 v11 = copy v8 ; hir=#13 source=0 bytes=120..124
+      mir-i13 v12 = binary.Multiply v10, v11 ; hir=#11 source=0 bytes=112..124
+```
+
+Compare the arguments in the two `jump` instructions with the parameter in `bb3(v8)`.
+
+| Call | Path | Value passed to `bb3` | Value of `v8` |
+| --- | --- | --- | --- |
+| `price(4)` | `bb0 → bb2 → bb3` | `mir-i9` passes `v2` | 3 |
+| `price(5)` | `bb0 → bb1 → bb3` | `mir-i8` passes `v7` | 2 |
+
+Look for `original-local=%2` near the top of `price`. All three names, `v2`, `v7` and `v8`, correspond to the original `rate`. The single definition of `v8` is at the entrance to `bb3`. On each call, it receives a value from the path taken. Instruction `mir-i12` copies that price into `v11` and `mir-i13` multiplies the quantity `v10` by it. One test of `units >= 5` in `bb0` is enough.
+
+Change `>=` to `>` and run both commands again. An order of five now goes through `bb2` too, so the second line changes to `17`.
+
+With `--ssa`, `run-mir` executes SSA directly. The executor [chooses a destination from the condition](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L580-L602) and [passes the incoming values to that block’s parameters](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L132-L151). [SSA construction](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/construct.rs#L120-L132) determines which variables need block arguments.
+
+Next, [Optimization and preserving meaning](/en/how/optimization/) explores what happens to an error inside a branch when the compiler performs some calculations ahead of time.

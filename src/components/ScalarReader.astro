@@ -1,0 +1,93 @@
+---
+import { scalarOffsets } from './scalar-offsets.mjs';
+
+interface Props { en?: boolean }
+const { en = false } = Astro.props;
+const offsets = scalarOffsets(en ? 'End' : '末尾');
+---
+
+<cerune-scalar-reader class="not-content" hidden>
+  <fieldset>
+    <legend>{en ? 'Choose a starting byte offset' : '読み始めるバイト位置を選ぶ'}</legend>
+    <div class="line">
+      {offsets.map(({ glyph, bytes }) => (
+        <div class="scalar">
+          <span aria-hidden="true">{glyph}</span>
+          <div class="bytes">
+            {bytes.map(({ offset, result }) => (
+              <label>
+                <input type="radio" name="byte" value={offset} data-result={result} checked={offset === 12} />
+                <span>{offset}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </fieldset>
+  <output aria-live="polite" aria-atomic="true"></output>
+  <p>{en
+    ? 'Try 12, then 13. Both bytes belong to 🌙. Only 12 starts the scalar. The dotted circle helps show the accent above e.'
+    : '12 と 13 を順に選んでみましょう。どちらも 🌙 の一部で、先頭は 12 です。点線の丸は e の上に付くアクセントを見やすくするための目印です。'}</p>
+</cerune-scalar-reader>
+
+<script>
+  class ScalarReader extends HTMLElement {
+    connectedCallback() {
+      const output = this.querySelector('output')!;
+      const update = () => {
+        const selected = this.querySelector<HTMLInputElement>('input:checked')!;
+        output.value = `s::next(label, ${selected.value}) → ${selected.dataset.result}`;
+      };
+      this.onchange = update;
+      update();
+      this.hidden = false;
+    }
+  }
+  customElements.define('cerune-scalar-reader', ScalarReader);
+</script>
+
+<style>
+  cerune-scalar-reader:not([hidden]) {
+    display: grid;
+    gap: .75rem;
+    margin-block: 1.25rem;
+    font-size: var(--sl-text-sm);
+  }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
+  .line, .bytes { display: flex; gap: .2rem; }
+  .line { flex-wrap: wrap; gap: .5rem .25rem; }
+  .scalar {
+    padding: .2rem;
+    text-align: center;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg-nav);
+    border-radius: .45rem;
+  }
+  .scalar:has(:checked) { background: var(--sl-color-accent-low); }
+  .scalar > span { display: block; line-height: 1.8; }
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  label > span {
+    display: grid;
+    place-items: center;
+    min-width: 2rem;
+    min-height: 2.25rem;
+    font-variant-numeric: tabular-nums;
+    border-radius: .35rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+  }
+  label:hover span { border-color: var(--sl-color-text-accent); }
+  :checked + span { font-weight: bold; color: var(--sl-color-black); background: var(--sl-color-white); }
+  :focus-visible + span { outline: 2px solid var(--sl-color-text-accent); outline-offset: 1px; }
+  output {
+    border-left: .2rem solid var(--sl-color-text-accent);
+    padding: .65rem .9rem;
+    background: var(--sl-color-bg-nav);
+    font-family: var(--sl-font-mono);
+  }
+  p { margin: 0; }
+  @media (forced-colors: active) { :checked + span { border: 2px solid Highlight; } }
+</style>

@@ -1,17 +1,17 @@
 ---
 title: 最適化と意味の保存
-description: 定数の計算を減らせる場合と、割り算の停止位置を保つ場合を、最適化の前後で比べます。
+description: 単価の計算を減らせる場合と、エラーの起きる式を実行時まで残す場合を、最適化の前後で比べます。
 ---
 
-## 一般の仕組み
+## 一般的なしくみ
 
-料金計算で単価を「材料費 1 と加工費 2 の合計」と書いたとします。個数は毎回変わっても、`1 + 2` の答えはいつも `3` です。コンパイラがこうした式をあらかじめ計算して結果の値で置き換えることを**定数畳み込み**と呼びます。[LLVM の入門教材](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl04.html#trivial-constant-folding)にも同じ発想が登場します。
+単価 3 の内訳を「材料費 1 と加工費 2 の合計」と書いてみます。個数は注文ごとに変わっても、`1 + 2` の答えはいつも `3` です。コンパイラがこうした式をあらかじめ計算して結果の値で置き換えることを**定数畳み込み**と呼びます。[LLVM の入門教材](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl04.html#trivial-constant-folding)にも同じ発想が登場します。
 
-最適化を考えるときは、計算を減らした後も言語が約束する振る舞いが保たれるかを調べます。料金を表示するプログラムなら、表示する値、表示する順序、途中でエラーが起きたときの振る舞いが手がかりになります。
+最適化の条件は、書き換えた後も言語が約束する振る舞いを保つことです。例えば[前節の分岐](/how/flow/)で、割引する場合だけ手数料を計算するとします。その計算がエラーで止まる可能性があるなら、判定より先に移すと、通常料金の注文まで止まるおそれがあります。どの経路で何を表示し、どこで止まるかも、意味の保存を確かめる手がかりです。
 
-## Cerune で変わった 1 行を読む
+## Cerune の SSA と定数畳み込み
 
-前章の単価 `3` を `(1 + 2)` と書いて `fold.ceru` に保存します。以下は Cerune v0.13.0、LF 改行での例です。
+割引を加える前の [`price.ceru`](/how/ir/) に戻り、単価 `3` を `(1 + 2)` と書いて `fold.ceru` に保存します。以下は Cerune v0.13.0、LF 改行での例です。
 
 ```cerune title="fold.ceru"
 fn price(units: i64) -> i64 {
@@ -21,33 +21,37 @@ fn price(units: i64) -> i64 {
 print(price(4));
 ```
 
+コンパイラが命令を調べたり書き換えたりする処理の単位を**パス**といいます。最初のコマンドで SSA への変換結果を表示し、次のコマンドで定数畳み込みのパスを追加します。
+
 ```sh
 cerune emit-mir fold.ceru --ssa
 cerune emit-mir fold.ceru --ssa --pass ssa-const-fold-v1
 ```
 
-両方の出力で `ssa` の中の `mir-i4` を探してください。1 回目は次の命令です。
+両方の出力で `ssa` の中の `mir-i4` を探します。変換前は `v3` の材料費 1 と `v4` の加工費 2 を足しています。
 
 ```text
       mir-i4 v5 = binary.Add v3, v4 ; hir=#5 source=0 bytes=53..60
 ```
 
-2 回目では、`--pass` で指定した変換が定数を求めています。
+定数畳み込みを適用すると、同じ `v5` に単価 3 が直接入ります。
 
 ```text
       mir-i4 v5 = 3 ; hir=#5 source=0 bytes=53..60
 ```
 
-`v5` に入る値は同じです。`hir=#5` と `bytes=53..60` も残り、元の式を探せます。どちらの出力にも、先頭の `original-mir` に変換前の命令があります。
+元の式を指す `hir=#5` と `bytes=53..60` は共通です。両方の出力の先頭にある `original-mir` でも、書き換える前の命令を読めます。
 
-## 出力と停止位置を照合する
+このパスは[基本ブロックごとに定数を記録](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/fold.rs#L114-L183)し、二つの入力が分かる演算を調べます。次の `mir-i5` で単価に掛ける `units` は、関数が呼び出し側から受け取る値です。このブロックの中では個数が決まらないため、`binary.Multiply` は残ります。
+
+## 出力と停止位置の照合
 
 ```sh
 cerune run-mir fold.ceru --ssa
 cerune run-mir fold.ceru --ssa --pass ssa-const-fold-v1
 ```
 
-どちらも `14` を表示します。今度は `(1 + 2)` を `(1 / 0)` に変えます。
+どちらも `14` を表示します。今度は `fold.ceru` の `(1 + 2)` を `(1 / 0)` に変え、`fail.ceru` という名前で保存します。
 
 ```cerune title="fail.ceru"
 fn price(units: i64) -> i64 {
@@ -68,9 +72,15 @@ cerune run-mir fail.ceru --ssa --pass ssa-const-fold-v1 --diagnostic-format runt
 cerune: runtime-v1 code=division-by-zero node=5 bytes=53..60
 ```
 
-[この変換の実装](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/fold.rs#L114-L183)は、評価すると停止する算術演算を命令として残します。その行を実行したときに初めて停止するので、分岐でその行を通らない場合も正しく扱えます。
+`node=5` は式の番号、`bytes=53..60` は `(1 / 0)` の位置です。
 
-確かめるには、`fail.ceru` の関数本体を次の 4 行に置き換え、同じ 2 つのコマンドを実行します。
+`cerune emit-mir fail.ceru --ssa --pass ssa-const-fold-v1` を実行し、`ssa` の中で `binary.Divide` を探しましょう。割り算はこのパスの[対象となる演算](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/fold.rs#L208-L222)に含まれないので、割る数を 1 に変えた場合も命令が残ります。
+
+対象に含まれる足し算でも、計算を先送りする場合があります。`fail.ceru` の `(1 / 0)` を `(9223372036854775807 + 1)` にすると、`i64` の最大値を超えます。この場合、パスは[桁あふれを起こす命令を残し](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/fold.rs#L158-L166)、実行時にその式で止まります。先ほどの二つの `run-mir` コマンドで、どちらも `code=integer-overflow node=5 bytes=53..78` と確認できます。
+
+## 分岐とエラーの発生条件
+
+`fail.ceru` の関数本体を次の 4 行に置き換えます。同じ二つの `run-mir` コマンドを実行し、最後の行の呼び出しを `price(4)` から `price(0)` に変えてもう一度実行します。
 
 ```cerune
     if units == 0 {
@@ -79,8 +89,11 @@ cerune: runtime-v1 code=division-by-zero node=5 bytes=53..60
     return 2 + units * 3;
 ```
 
-`price(4)` なら両方とも `14` を表示します。`price(0)` に変えると、どちらも今度は分岐の中で停止します。
+| 呼び出し | 通る経路 | どちらの実行でも確認できる結果 |
+| --- | --- | --- |
+| `price(4)` | 条件が偽で、最後の `return` に進む | `14` を表示する |
+| `price(0)` | 条件が真で、`if` の中の割り算に進む | `code=division-by-zero node=5 bytes=65..70` で止まる |
 
-今回の比較で分かるのは命令と結果の変化です。速さを知るには、同じ入力と実行条件で処理時間を測ります。
+割り算を含む命令は両方の入力で同じです。停止するのは、その命令を通る `price(0)` のときです。今回の比較では、どの計算が減り、出力と停止位置が保たれるかを確認しました。速さを知るには、同じ入力と実行条件で処理時間を測ります。
 
-次は [コード生成](/how/code-generation/)で、元の `price.ceru` から 2 つの環境向けにアセンブリを出力して比べます。
+次の[コード生成](/how/code-generation/)では、元の `price.ceru` から二つの環境向けにアセンブリを出力して比べます。

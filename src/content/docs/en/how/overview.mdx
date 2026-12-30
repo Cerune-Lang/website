@@ -1,17 +1,50 @@
 ---
 title: How Programming Languages Work
-description: Follow a five-line program from source text to a printed price and trace the result back to the code.
+description: Follow a five-line pricing function from the rules of the language through compilation and execution, then check the results.
+sidebar:
+  label: Guide overview
 ---
 
 import PriceExpression from '../../../../components/PriceExpression.astro';
 
-**How can a pair of parentheses turn a price of 14 into 18 when all the numbers stay the same?**
+An order costs 2 plus 3 per item. For four items, the total is `2 + 4 × 3 = 14`. When you write `2 + units * 3` in a program, what groups `units * 3` together as the right side of the addition?
 
-The fixed charge is 2, the unit price is 3 and the order contains 4 items. Follow the calculation from the moment the compiler reads the expression to the moment the program prints the price.
+A **programming language** defines rules for writing expressions and evaluating them. A **language implementation** is software that reads programs and follows those rules to run them or translate them into another form. We’ll follow one expression to see how an implementation puts those rules into practice.
 
-## Run the program once
+## Six chapters, one calculation
 
-[Install Cerune v0.13.0](/en/guide/getting-started/) and save these five lines as `price.ceru`. The name `units` stands for the quantity and `i64` is an integer type. The call `price(4)` supplies the quantity. The function returns the price with `return` and `print` displays it.
+Each section introduces a general idea under “How it works”, then uses **Cerune v0.13.0** to try it out. Implementations can use different intermediate representations and perform checks at different stages.
+
+<dl class="lesson-outline">
+  <div>
+    <dt>1. Language design and semantics</dt>
+    <dd>Explore [what expressions and statements mean](/en/how/semantics/), the [types](/en/how/types/) allowed for a quantity and the [order of calls](/en/how/evaluation/).</dd>
+  </div>
+  <div>
+    <dt>2. Front end</dt>
+    <dd>See [lexical analysis](/en/how/lexing/) recognize `units` as one name, [parsing](/en/how/parsing/) group the operands and [semantic analysis](/en/how/meaning/) resolve names and check types.</dd>
+  </div>
+  <div>
+    <dt>3. Middle end</dt>
+    <dd>Find the multiplication in an [intermediate representation](/en/how/ir/). Follow a discounted price through [control flow and SSA](/en/how/flow/) and compare results after [optimization](/en/how/optimization/).</dd>
+  </div>
+  <div>
+    <dt>4. Back end</dt>
+    <dd>See [code generation](/en/how/code-generation/) turn arithmetic into CPU instructions and [linking](/en/how/linking/) produce an executable.</dd>
+  </div>
+  <div>
+    <dt>5. Execution models and runtimes</dt>
+    <dd>Compare [ways to run the function](/en/how/execution/) and see how the [runtime](/en/how/runtime/) accounts for memory used to store a receipt.</dd>
+  </div>
+  <div>
+    <dt>6. Observability and verification</dt>
+    <dd>Find a call site in an [execution trace](/en/how/observation/). [Check the results](/en/how/verification/), including where execution stopped and what the program printed first.</dd>
+  </div>
+</dl>
+
+## The running example
+
+[Install Cerune v0.13.0](/en/guide/getting-started/) and save these five lines as `price.ceru`. The call `price(4)` supplies the quantity `4`. Inside the function, `units` names that quantity and `i64` is its integer type. The function returns the price and `print` displays it.
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {
@@ -29,34 +62,21 @@ cerune run price.ceru
 14
 ```
 
-## What do the parentheses change?
+## Parentheses and grouping
 
-The diagram compares how the expression on line 2 groups its operands with the instructions that Cerune's virtual machine (VM) uses for the arithmetic. In both cases `units` is `4`. Try each expression and compare the operator at the top of the tree with the last arithmetic instruction.
+Switch between the two expressions. The operator at the root of the tree corresponds to the last arithmetic instruction the virtual machine (VM) executes. Why does placing parentheses around `2 + units` give `18`?
 
 <PriceExpression en />
 
-Numbers such as `0003` identify instructions within the function. Edit the expression on line 2 and use these commands to check the instructions and the result. Restore the original expression before continuing.
+Numbers such as `0003` identify instructions within the function. Edit line 2 and compare the VM instructions with the result.
 
 ```sh
 cerune emit-bytecode price.ceru
 cerune run-vm price.ceru
 ```
 
-## Choose a question
+`run` evaluates an intermediate representation that retains the shape of the expression. `run-vm` translates that representation into instructions for the VM to execute. Both should give the same price for the same expression and quantity.
 
-Each chapter starts with a general idea, then shows the Cerune v0.13.0 implementation and a way to check it yourself. Grammar and evaluation order can vary by language. The choice of intermediate forms and instruction names depends on the implementation.
+Restore the original expression and start with [Chapter 1, Language design and semantics](/en/how/semantics/). If you already know the terminology, the [compiler route diagram](/en/internals/overview/) links to individual instructions.
 
-| Question | Chapter |
-| --- | --- |
-| How do five letters become one name, `units`? | [Lexical analysis](/en/how/lexing/) |
-| Which parts of the expression do `+` and `*` connect? | [Parsing](/en/how/parsing/) |
-| Where was `units` declared? | [Semantic analysis](/en/how/meaning/) |
-| Which values can represent quantities and prices? | [Type systems](/en/how/types/) |
-| Which call runs first in an expression? | [Evaluation order and short-circuiting](/en/how/evaluation/) |
-| Which instruction came from the multiplication? | [Intermediate representations](/en/how/ir/) |
-| Will a shorter calculation stop at the same expression? | [Optimization and preserving meaning](/en/how/optimization/) |
-| Where does a function read the quantity on Windows and Linux? | [Code generation](/en/how/code-generation/) |
-| Do the IR, VM and native executable agree? | [Execution models](/en/how/execution/) |
-| Can we locate a failed call after a run? | [Observability and execution traces](/en/how/observation/) |
-
-Start with [lexical analysis](/en/how/lexing/) to read in order. For a closer look at Cerune's output, jump to the instruction examples in [Compiler Internals](/en/internals/overview/).
+For more programming styles, compare [a loop, recursion and a closure in a stock search](/en/examples/recipes/) or browse the [v0.14.0 development examples by paradigm](/en/examples/preview/#choose-a-programming-style).

@@ -1,17 +1,19 @@
 ---
 title: Lexical analysis
-description: Follow a price calculation in Cerune to see how a compiler recognizes keywords, names, integers and symbols in source text.
+description: Why does the price stay the same when you remove spaces? Follow how Cerune recognizes names and symbols and tracks their positions in the source.
 ---
 
-## How lexical analysis works
+## How it works
 
-`units` has five letters but represents one name in a program. During **lexical analysis**, a compiler reads the source from the beginning, recognizing names, numbers and symbols. Each unit it identifies and classifies is a **token**.
+The previous chapter looked at [evaluation order and short-circuiting](/en/how/evaluation/). Now we'll follow how a compiler reads an expression. The part of the compiler that reads source code and checks the language's grammar and type rules is called the **front end**.
 
-When reading `units*3`, the lexer reaches `*` and knows the name has ended. The `*` is an operator and `3` is an integer. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html) shows how to read the characters of a name and check whether it is a keyword.
+In `units*3`, where does the name end? During **lexical analysis**, a compiler reads the source one character at a time, grouping characters into names, numbers and symbols. Each group gets a classification. We call each of these units a **token**.
 
-## Read line 2 in Cerune
+All five letters in `units` can be part of a name. The multiplication sign `*` ends the name. The three tokens are `units`, `*` and `3`, in that order. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html) shows how a lexer reads a whole name before checking whether it's a keyword.
 
-The base price is 2 and each item costs 3. Save the program as `price.ceru` and run it with Cerune v0.13.0 to calculate the price for four items.
+## Lexical analysis in Cerune
+
+The base price is 2 and each item costs 3. Save this program as `price.ceru` and run it with Cerune v0.13.0 to calculate the price of four items.
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {
@@ -29,7 +31,7 @@ cerune run price.ceru
 14
 ```
 
-This table illustrates just the tokens on line 2. Count columns from 1, including the four leading spaces.
+This table illustrates the tokens on line 2. Count columns from 1, including the four leading spaces.
 
 | Starting column | Text | Kind |
 | ---: | --- | --- |
@@ -41,17 +43,21 @@ This table illustrates just the tokens on line 2. Count columns from 1, includin
 | 24 | `3` | Integer |
 | 25 | `;` | End of statement |
 
-Cerune’s [`Token`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L79-L83) records the kind and the location in the source. The [lexer](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L416-L449) reads each word in full. The keyword `return` gets the kind `Return`. The name `units` gets the kind `Identifier`.
+Cerune's [lexer](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L416-L449) reads each word in full. It classifies the keyword `return` as `Return` and the name `units` as `Identifier`.
 
-## Try changing spaces and symbols
+Each [`Token`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L79-L83) records its kind and location in the source. The lexer passes the tokens to the parser in the order it read them. The locations let the parser point to a particular character if it finds an error in the expression.
 
-Replace only line 2. Save the file and run the same command after each change. Keep the four leading spaces both times.
+## Whitespace and lexical errors
 
-| New line 2 | What to expect |
+Replace only line 2, keeping the four leading spaces. Save the file and run the same command after each change.
+
+| New line 2 | Result |
 | --- | --- |
-| `return 2+units*3;` | The same seven tokens occur in the same order. The output is `14`. |
+| `return 2+units*3;` | The same seven tokens appear in the same order. The output is `14`. |
 | `return 2 + units @ 3;` | The message says `unexpected character '@'`. The location `2:22` points to `@` on line 2, column 22. |
 
-In the first edit, [skipping whitespace](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L132-L150) leaves the same numbers and symbols. In the second, the lexer [reports the location of the unrecognized character](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L452-L465).
+The lexer [skips whitespace](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L132-L150), so removing the spaces around these operators leaves the expression intact. The start of `units` moves from column 16 to column 14. The space between `return` and `2` keeps the two tokens apart. Joining them would give the lexer a single name, `return2`.
 
-Restore the original line 2 and continue to [parsing](/en/how/parsing/) to see how `+` and `*` group the values in the expression.
+In the second example, `@` is the [character the lexer can't recognize](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/lexer.rs#L452-L465). Replace it with the multiplication sign `*` to restore the price formula.
+
+Next, see how [parsing](/en/how/parsing/) determines which part of the expression belongs on the right of `+`.

@@ -1,0 +1,104 @@
+---
+title: 制御フローと SSA
+description: 品物を 5 個以上買うと、単価が下がります。割引の有無に応じて、どの単価が料金の計算に使われるかを追います。
+---
+
+import DiscountFlow from '../../../components/DiscountFlow.astro';
+
+## 一般的なしくみ
+
+基本料金は 2、単価は 3 です。ここに「5 個以上なら全品の単価を 2 にする」という割引を加えます。4 個なら単価は 3 のまま、5 個なら 2 に変わります。最後はどちらも、基本料金に個数と単価の積を足します。
+
+プログラムの命令を実行する順序を**制御フロー**といいます。途中に分岐がなく、先頭から順に実行する命令のまとまりを**基本ブロック**と呼びます。最後の命令で次に進むブロックを選んだり、関数の呼び出し元に戻ったりします。基本ブロックを点、次に進める経路を矢印で表した図が**制御フローグラフ**です。
+
+[SSA](/how/ir/) では、最初の単価と割引後の単価にそれぞれ名前を付けます。最後の掛け算で、いつも割引後の単価を参照したらどうなるでしょうか。4 個の注文では、その値を定義する命令を飛ばしてしまうので、掛け算に使う値が決まりません。
+
+そこで二つの経路が**合流**する場所に、単価を受け取る引数を一つ用意します。各経路は、その時点で有効な単価を渡します。この仕組みを[ブロック引数](https://mlir.llvm.org/docs/LangRef/#blocks)といいます。LLVM IR では、合流先に置く [φ（ファイ）命令](https://llvm.org/docs/LangRef.html#phi-instruction)が、どのブロックから来たかに応じて値を選びます。
+
+## Cerune で数量割引を実装する
+
+[元の料金計算](/how/ir/)の `3` を、変更できる変数 `rate` に置き換えます。次の例を `discount.ceru` に LF 改行で保存してください。
+
+```cerune title="discount.ceru"
+fn price(units: i64) -> i64 {
+    mut rate: i64 = 3;
+    if units >= 5 {
+        rate = 2;
+    }
+    return 2 + units * rate;
+}
+
+print(price(4));
+print(price(5));
+```
+
+Cerune v0.13.0 で、MIR と、それを SSA に変換したものを順に実行します。
+
+```sh
+cerune run-mir discount.ceru
+cerune run-mir discount.ceru --ssa
+```
+
+どちらも次の 2 行を表示します。
+
+```text
+14
+12
+```
+
+4 個の料金は `2 + 4 × 3 = 14`、5 個の料金は `2 + 5 × 2 = 12` です。5 個買うと、先の 4 個にも割引が適用されます。
+
+## MIR の分岐と合流
+
+```sh
+cerune emit-mir discount.ceru --ssa
+```
+
+出力の `original-mir` で `price` を探します。`name="rate"` の行で、単価の保存先が `%2` と分かります。`bb` で始まる名前が基本ブロックです。
+
+| ブロック | 単価の変化と次に進むブロック |
+| --- | --- |
+| `bb0` | `%2` に 3 を入れる。`i5 branch %5 bb1 bb2` で、個数が 5 以上なら `bb1`、それ以外なら `bb2` へ進む |
+| `bb1` | `i7 store %2 [] = %6` で単価を 2 に更新して `bb3` へ進む |
+| `bb2` | 単価を 3 に保って `bb3` へ進む |
+| `bb3` | `i12 %9 = copy %2` で単価を読み、料金を計算して返す |
+
+ソースの `if` に `else` を書かなくても、条件が偽のときの行き先が `bb2` として現れます。`bb2` の命令は `bb3` へ進む `jump` 一つです。
+
+## SSA のブロック引数
+
+注文の個数を選ぶと、合流先の `bb3` が受け取る単価が変わります。実線が実際に通る経路です。どちらも同じプログラムを使います。
+
+<DiscountFlow />
+
+同じ出力の `ssa` で `price` を探します。`bb0` の `mir-i1` が定義する `v2` は最初の単価 3 です。次は `bb0` の末尾から掛け算までの抜粋です。
+
+```text
+      mir-i5 branch v5 then=bb1() else=bb2() ; hir=#2 source=0 bytes=57..96
+    bb1() original-block=bb1 ; hir=#2 source=0 bytes=57..96 derived=if-then
+      mir-i6 v6 = 2 ; hir=#7 source=0 bytes=88..89
+      mir-i7 v7 = copy v6 ; hir=#6 source=0 bytes=81..90
+      mir-i8 jump bb3(v7) ; hir=#2 source=0 bytes=57..96 derived=if-join
+    bb2() original-block=bb2 ; hir=#2 source=0 bytes=57..96 derived=if-else
+      mir-i9 jump bb3(v2) ; hir=#2 source=0 bytes=57..96 derived=if-join
+    bb3(v8) original-block=bb3 ; hir=#2 source=0 bytes=57..96 derived=if-join
+      mir-i10 v9 = 2 ; hir=#10 source=0 bytes=108..109
+      mir-i11 v10 = copy v0 ; hir=#12 source=0 bytes=112..117
+      mir-i12 v11 = copy v8 ; hir=#13 source=0 bytes=120..124
+      mir-i13 v12 = binary.Multiply v10, v11 ; hir=#11 source=0 bytes=112..124
+```
+
+二つの `jump` の括弧の中と、受け取り側の `bb3(v8)` を見比べます。
+
+| 呼び出し | 通る経路 | `bb3` に渡す値 | `v8` の値 |
+| --- | --- | --- | --- |
+| `price(4)` | `bb0 → bb2 → bb3` | `mir-i9` の `v2` | 3 |
+| `price(5)` | `bb0 → bb1 → bb3` | `mir-i8` の `v7` | 2 |
+
+`price` の先頭付近で `original-local=%2` を探すと、`v2`、`v7`、`v8` がどれも元の `rate` に対応すると分かります。`v8` の定義は `bb3` の入口の 1 か所です。呼び出しごとに、実際に通った経路から値を受け取ります。`mir-i12` がその単価を `v11` に写し、`mir-i13` が個数 `v10` と掛けます。`units >= 5` の判定は `bb0` の 1 回で済みます。
+
+試しに `>=` を `>` に変えて、もう一度両方の方法で実行してください。5 個のときも `bb2` を通り、2 行目が `17` に変わります。
+
+`run-mir` に `--ssa` を付けると、Cerune は SSA を直接実行します。実装では[条件から行き先を選び](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L580-L602)、[移動元が渡す値を移動先の引数に設定](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L132-L151)します。どの変数にブロック引数を用意するかは [SSA への変換](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/construct.rs#L120-L132)で決まります。
+
+次の[最適化と意味の保存](/how/optimization/)では、計算の一部を先に済ませるとき、分岐の中で起こるエラーをどう扱うかを調べます。

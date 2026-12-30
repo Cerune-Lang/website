@@ -102,3 +102,41 @@ divide(8, 0) → Err → division-by-zero
 The `rt::Stop` in `Err` carries the reason, NodeId, SourceId and UTF-8 byte range of `n / d` inside `divide`. `attempt` handles failures in supported expressions. Earlier output and committed writes remain visible.
 
 [Supported expressions and diagnostics](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/runtime-diagnostics.en.md) · [enum / match](/en/reference/enums-match/)
+
+## Save and replay numeric conversions (development build)
+
+You can run the [numeric conversion example](https://github.com/Cerune-Lang/Cerune/blob/master/examples/runtime_float.ceru) with `cerune run examples/runtime_float.ceru` on the published v0.13.0 compiler. Its last three conversions test whether `f32` can represent each value exactly.
+
+```cerune
+show::<f32>(rt::attempt::<f32>(f32(0.5)));
+show::<f32>(rt::attempt::<f32>(f32(0.0 / 0.0)));
+show::<f32>(rt::attempt::<f32>(f32(16777217)));
+print("continued");
+```
+
+| Input | Result and reason |
+| --- | --- |
+| `0.5` | One half has an exact `f32` representation, so the result is `0.5` |
+| `0.0 / 0.0` | Floating-point zero divided by zero gives NaN (not a number). Cerune reports `conversion-nan` when converting NaN from `f64` to `f32` |
+| `16777217` | The next `f32` above `16777216` is `16777218`. The integer in between has no exact representation, so the result is `conversion-inexact` |
+
+`attempt` returns each conversion failure as an `Err`. The `show` function prints the reason and returns to the caller, so execution reaches `print("continued")`.
+
+**Use the v0.14.0 development build to save and replay the complete example.** The development compiler may still report `0.13.0` for `--version`. [Get the development source](/en/examples/preview/#run-the-development-compiler-from-source) and run these commands from the directory containing `Cargo.toml`. Choose new filenames for `-o`. The `--include-sources` option stores the full source text in each file.
+
+```sh
+cargo run --locked --bin cerune -- run examples/runtime_float.ceru
+cargo run --locked --bin cerune -- build ir examples/runtime_float.ceru --include-sources -o float.ir.json
+cargo run --locked --bin cerune -- build vm examples/runtime_float.ceru --include-sources -o float.vm.json
+cargo run --locked --bin cerune -- run-image ir float.ir.json
+cargo run --locked --bin cerune -- run-image vm float.vm.json
+```
+
+Running the source, the saved IR and the saved VM bytecode gives the same last four lines.
+
+```text
+0.5
+conversion-nan
+conversion-inexact
+continued
+```

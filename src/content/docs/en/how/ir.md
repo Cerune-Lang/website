@@ -1,15 +1,17 @@
 ---
 title: Intermediate representations
-description: Compare a tree of expressions with a list of instructions and trace a multiplication back to its source.
+description: Follow a multiplication from the price formula to the instruction that uses its result and back to the source.
 ---
 
-## The general idea
+## How it works
 
-When reading `units * 3`, it helps to see the surrounding expression. When executing it, it helps to know which values to read and where to send the result.
+[Semantic analysis](/en/how/meaning/) tells us which parameter `units` refers to. To evaluate `2 + units * 3`, the addition needs the result of the multiplication. How does a compiler record that dependency?
 
-An **intermediate representation** (IR) is a form of a program that a compiler can analyze or transform. One compiler can use several forms for different tasks. For example, the [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl03.html) walks from a tree of expressions to LLVM IR instructions.
+An **intermediate representation** (IR) is a way of representing a program so a compiler can analyze or transform it. A tree shows that the multiplication is the right operand of the addition. A sequence of instructions with names for their results lets us trace a value from the instruction that produces it to one that uses it. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl03.html) shows how to generate instructions from an expression tree.
 
-## Find the same multiplication in three Cerune views
+A compiler’s **middle end** uses representations like these to follow the flow of values and find ways to rewrite computations while preserving the program’s behavior.
+
+## The price calculation in Cerune
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {
@@ -19,7 +21,7 @@ fn price(units: i64) -> i64 {
 print(price(4));
 ```
 
-These commands display intermediate representations produced by Cerune v0.13.0. You will see `14` when you execute the program with a command such as `run`. The excerpts below assume LF line endings.
+These commands display intermediate representations produced by Cerune v0.13.0. The byte offsets in the excerpts assume LF line endings. Imagine running `price(4)` and follow the product, `12`, through each listing.
 
 ```sh
 cerune emit-ir price.ceru
@@ -27,36 +29,47 @@ cerune emit-mir price.ceru
 cerune emit-mir price.ceru --ssa
 ```
 
-### 1. Locate the expression
+### Expressions in HIR
 
-`emit-ir` prints the high-level intermediate representation (HIR).
+`emit-ir` prints the high-level intermediate representation (HIR). Find the `return` in `price`.
 
 ```text
   #0 return #1 add.i64(#2 2i64, #3 mul.i64(#4 %units@0:i64, #5 3i64))
 ```
 
-The right argument to `add.i64` is `#3 mul.i64(…)`. This compilation assigns the multiplication the identifier `#3`. The suffix `i64` tells us the type of the operation.
+The left operand of `add.i64` is the base charge, `2`. The right operand is `#3 mul.i64(…)`. Here `#3` identifies the multiplication expression. In `%units@0:i64`, `units` is the parameter name, `@0` identifies its declaration and `i64` is its type. Cerune records [an identifier, type and source location for each expression](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir/mod.rs#L356-L363).
 
-### 2. Follow the result
+### Passing values between MIR instructions
 
-`emit-mir` groups instructions into blocks, showing their order within each block and how control passes between blocks. Find these two lines in `price`.
+In the mid-level intermediate representation (MIR) printed by `emit-mir`, the expression expands into several [instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/mod.rs#L101-L118). Look for `local %0: i64` near the start of `price`. The annotation `binding=@0 name="units"` tells us that `%0` holds the value of the parameter `units`.
 
 ```text
+    i0 %1 = 2 ; hir=#2 source=0 bytes=41..42
+    i1 %2 = copy %0 ; hir=#4 source=0 bytes=45..50
+    i2 %3 = 3 ; hir=#5 source=0 bytes=53..54
     i3 %4 = binary.Multiply %2, %3 ; hir=#3 source=0 bytes=45..54
     i4 %5 = binary.Add %1, %4 ; hir=#1 source=0 bytes=41..54
 ```
 
-Instruction `i3` puts the product in temporary `%4`. Instruction `i4` reads it for the addition. Follow `hir=#3` back to the expression above. The range `45..54` covers `units * 3` from UTF-8 byte offset 45 up to but excluding 54, counting from zero at the start of the file.
+The labels `i0` through `i4` identify instructions. The names `%0` through `%5` identify storage locations. When we call `price(4)`, the quantity `4` goes into `%0`. Instruction `i1` copies that value to `%2`.
 
-### 3. Identify the instruction that defined a value
+Instruction `i3` multiplies the quantity `4` in `%2` by the unit price `3` in `%3` and stores the product `12` in `%4`. Instruction `i4` adds the base charge `2` in `%1` to the product in `%4` and stores the total `14` in `%5`.
 
-With `--ssa`, the `ssa` section follows the original `original-mir`. In [static single assignment (SSA) form](https://llvm.org/docs/LangRef.html#well-formedness), a value name leads to one definition.
+Follow `hir=#3` back to the multiplication above. The range `bytes=45..54` covers `units * 3` from UTF-8 byte offset 45 up to but excluding 54, counting from zero at the start of the file.
+
+### Definitions and uses in SSA
+
+A **definition** gives a value a name. A **use** reads the value by that name. In [static single assignment (SSA) form](https://llvm.org/docs/LangRef.html#well-formedness), each value name has exactly one definition within its function.
+
+With `--ssa`, the `ssa` section follows `original-mir`, which contains the original MIR.
 
 ```text
       mir-i3 v4 = binary.Multiply v2, v3 ; hir=#3 source=0 bytes=45..54
       mir-i4 v5 = binary.Add v1, v4 ; hir=#1 source=0 bytes=41..54
 ```
 
-Follow the addition's `v4` back to the multiplication above it. Cerune converts eligible values to this form and keeps slots for variables that still need a storage location. Both arithmetic operations remain at this stage.
+Instruction `mir-i4` uses `v4`, defined by the multiplication in `mir-i3`. We can now identify the same multiplication in all three views by its expression number `#3`, its instruction number `i3` and the name of its result, `v4`.
 
-Read the definitions of [HIR statements](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir/mod.rs#L234), [MIR instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/mod.rs#L108) and [SSA values](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/mod.rs#L21). In [Optimization](/en/how/optimization/), try an example where the compiler can eliminate a calculation.
+Cerune represents [integers, booleans and floating-point numbers](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/mod.rs#L128-L133) as SSA values. For types such as arrays it keeps [slots that identify storage locations](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/ssa/mod.rs#L21-L32). Both the multiplication and the addition are still present.
+
+Next, [Control flow and SSA](/en/how/flow/) introduces a quantity discount. Which value reaches the multiplication when the unit price depends on a branch?

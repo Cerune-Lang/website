@@ -106,6 +106,8 @@ The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An emp
 
 The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
 
+The v0.14.0 development build adds `std:string::scalars`. [Find a symbol in a shop name](/en/reference/development/#find-the-moon-in-a-shop-name) with `next` and count the scalar values with `fold`.
+
 ## Examples and primary sources
 
 - [modules/main.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/main.ceru) — Imports and public types/functions
