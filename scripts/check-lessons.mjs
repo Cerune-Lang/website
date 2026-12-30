@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -9,24 +9,29 @@ if (!binary || binary.startsWith('-') || process.argv.length !== 3) {
   throw new Error('Usage: node scripts/check-lessons.mjs <cerune>');
 }
 const cli = resolve(binary);
+const workerSource = 'style_workers.ceru';
+const workerInput = 'style_workers.json';
 
 function examples(locale) {
-  const dir = new URL(`../src/content/docs/${locale}how/`, import.meta.url);
   const programs = new Map();
-  for (const page of readdirSync(dir).filter(name => /\.mdx?$/.test(name))) {
-    const text = readFileSync(new URL(page, dir), 'utf8').replaceAll('\r\n', '\n');
-    for (const [, info, source] of text.matchAll(/^```([^\n]*)\n([\s\S]*?)^```$/gm)) {
-      const name = /^cerune title="([^"]+\.ceru)"$/.exec(info)?.[1];
-      if (!name) continue;
-      if (programs.has(name)) assert.equal(source, programs.get(name), `${name} differs in ${locale}how/${page}`);
-      programs.set(name, source);
+  for (const section of ['how', 'types', 'paradigms', 'syntax']) {
+    const dir = new URL(`../src/content/docs/${locale}${section}/`, import.meta.url);
+    for (const page of readdirSync(dir).filter(name => /\.mdx?$/.test(name))) {
+      const text = readFileSync(new URL(page, dir), 'utf8').replaceAll('\r\n', '\n');
+      for (const [, info, source] of text.matchAll(/^```([^\n]*)\n([\s\S]*?)^```$/gm)) {
+        const name = info === `json title="${workerInput}"` ? workerInput
+          : /^cerune title="([^"]+\.ceru)"$/.exec(info)?.[1];
+        if (!name) continue;
+        if (programs.has(name)) assert.equal(source, programs.get(name), `${name} differs in ${locale}${section}/${page}`);
+        programs.set(name, source);
+      }
     }
   }
   return programs;
 }
 
 const programs = examples('');
-assert.deepEqual(examples('en/'), programs, 'Japanese and English lesson programs differ');
+assert.deepEqual(examples('en/'), programs, 'Japanese and English lesson files differ');
 
 // Only the cases below run. Markdown supplies source text, never commands or paths.
 const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
@@ -56,6 +61,47 @@ const cases = [
     name: 'receipt.ceru', stdout: '4\n', args: ['--array-heap-limit', '15', ...order], trace: receipt,
     stop: { code: 'allocation-limit-exceeded', node: 118, file: 1, start: 147, end: 180 },
   },
+  { name: 'types_overview.ceru', stdout: 'true\nfalse\n' },
+  {
+    name: 'types_overview.ceru', edit: ['is_heavy(500)', 'u8(reading)'], stdout: 'true\n',
+    stop: { code: 'integer-conversion-out-of-range', node: 13, file: 0, start: 133, end: 144 },
+  },
+  { name: 'types_compounds.ceru', stdout: '12\nheavy\n' },
+  { name: 'types_functions.ceru', stdout: 'true\nfalse\n' },
+  { name: 'types_ownership.ceru', stdout: '[550, 700]\n[500, 500, 700, 480, 550]\ntrue\nfalse\n' },
+  {
+    name: 'types_overview.ceru', edit: ['i64(reading)', 'reading'],
+    error: 'cerune: argument `grams` expects i64, found u16 at 6:19\n',
+  },
+  {
+    name: 'types_compounds.ceru', edit: ['parcel.id', 'parcel.warehouse'],
+    error: 'cerune: field `_0` expects ParcelId, found WarehouseId at 12:13\n',
+  },
+  {
+    name: 'types_functions.ceru', edit: ['fn is_heavy))', 'fn has_code))'],
+    error: 'cerune: conflicting arguments for T: i64 and string at 13:28\n',
+  },
+  {
+    name: 'types_ownership.ceru', edit: ['array_copy(grams)', 'grams'],
+    error: 'cerune: use array_copy to keep a borrowed slice at 2:12\n',
+  },
+  { name: 'style_count.ceru', stdout: '3\n' },
+  { name: 'style_functions.ceru', stdout: '3\n1\n' },
+  { name: 'style_parcel.ceru', stdout: '(42, 500, false)\n(42, 550, true)\n' },
+  { name: 'style_columns.ceru', stdout: '[1, 2, 4]\n3\n23\n71\n15\n' },
+  { name: workerSource, stdout: '3\n' },
+  { name: 'syntax_count.ceru', stdout: '3\n' },
+  { name: 'syntax_project.ceru', stdout: 'review\n' },
+  { name: 'syntax_order.ceru', stdout: '550\n500\n480\ndone\n' },
+  { name: 'syntax_order.ceru', stdout: '550\n500\n480\ndone\n', format: true },
+  {
+    name: 'syntax_stop.ceru', stdout: '550\n',
+    stop: { code: 'division-by-zero', node: 5, file: 0, start: 30, end: 41 },
+  },
+  {
+    name: 'syntax_stop.ceru', stdout: '550\n', format: true,
+    stop: { code: 'division-by-zero', node: 5, file: 0, start: 40, end: 51 },
+  },
 ];
 
 const work = mkdtempSync(join(tmpdir(), 'cerune-lessons-'));
@@ -72,14 +118,46 @@ function diagnostic({ code, node, file, start, end }) {
   return `cerune: runtime-v1 code=${code} node=${node}${origin} bytes=${start}..${end}\n`;
 }
 
-function check({ name, stdout, args = [], stop, trace, fold }) {
+function listing(name) {
   const source = programs.get(name);
-  assert.ok(source, `Missing lesson program: ${name}`);
-  const expected = { status: stop ? 1 : 0, stdout, stderr: stop ? diagnostic(stop) : '' };
+  assert.ok(source, `Missing lesson file: ${name}`);
+  return source;
+}
+
+function formatSource(name, source) {
+  const file = join(work, 'format.ceru');
+  try {
+    writeFileSync(file, source, { flag: 'wx' });
+    for (const mode of ['--write', '--check']) {
+      const args = ['fmt', file, '--let', 'show', '--infer', 'show', mode];
+      assert.deepEqual(run(args), { status: 0, stdout: '', stderr: '' }, `${name} fmt ${mode}`);
+    }
+    return readFileSync(file, 'utf8');
+  } finally {
+    rmSync(file, { force: true });
+  }
+}
+
+function check({ name, stdout = '', args = [], stop, trace, fold, edit, error = '', format }) {
+  let source = listing(name);
+  if (format) source = formatSource(name, source);
+  if (edit) {
+    assert.equal(source.split(edit[0]).length, 2, `Expected one ${edit[0]} in ${name}`);
+    source = source.replace(...edit);
+    const file = join(work, name);
+    try {
+      writeFileSync(file, source, { flag: 'wx' });
+      assert.equal(run(['check', name]).status, error ? 1 : 0, name + ' static check');
+    } finally {
+      rmSync(file, { force: true });
+    }
+  }
+  const stderr = stop ? diagnostic(stop) : error;
+  const expected = { status: stderr ? 1 : 0, stdout, stderr };
   const options = stop ? ['--diagnostic-format', 'runtime-v1'] : [];
   for (const [command, ...flags] of routes) {
     const route = [command, '--source-stdin', ...flags, ...options];
-    const label = [name, ...route, ...args].join(' ');
+    const label = [name, ...route, ...args].join(' ') + (format ? ' after fmt' : edit ? ' with the exercise edit' : '');
     const plain = run([...route, ...args], source);
     assert.deepEqual(plain, expected, label);
     if (!trace) continue;
@@ -99,11 +177,58 @@ function check({ name, stdout, args = [], stop, trace, fold }) {
   }
 }
 
+function checkProject() {
+  const page = new URL('../src/content/docs/syntax/projects.md', import.meta.url);
+  const manifest = readFileSync(page, 'utf8').replaceAll('\r\n', '\n').match(/^```toml\n([\s\S]+?)^```$/m)[1];
+  const access = ['--manifest', 'Cerune.toml', '--allow-read', '.'];
+  const file = 'src/syntax_project.ceru';
+  const original = listing('syntax_project.ceru');
+  const formatted = original.replace('grams: infer', 'let grams:').replace('limit:', 'let limit:');
+  const inspect = () => run(['project', 'check', ...access]);
+  const fmt = ['project', 'fmt', file, ...access];
+  mkdirSync(join(work, 'src'));
+  writeFileSync(join(work, 'Cerune.toml'), manifest);
+  try {
+    writeFileSync(join(work, file), original);
+    const direct = run(['run', file]);
+    assert.deepEqual(direct, { status: 0, stdout: 'review\n', stderr: '' });
+    const issue = inspect();
+    assert.equal(issue.status, 1);
+    assert.match(issue.stderr, /--let show.*syntax_project\.ceru:2:5/);
+    assert.deepEqual(run(fmt), { status: 0, stdout: formatted, stderr: '' });
+    assert.equal(readFileSync(join(work, file), 'utf8'), original);
+    writeFileSync(join(work, file), original.replace('grams: infer', 'let grams: infer'));
+    assert.match(inspect().stderr, /--infer hide.*syntax_project\.ceru:2:16/);
+    assert.equal(run([...fmt, '--write']).status, 0);
+    assert.equal(readFileSync(join(work, file), 'utf8'), formatted);
+    assert.equal(inspect().status, 0);
+    assert.deepEqual(run(['project', 'run', 'review', ...access]), direct);
+  } finally {
+    rmSync(join(work, file), { force: true });
+    rmSync(join(work, 'Cerune.toml'), { force: true });
+    rmdirSync(join(work, 'src'));
+  }
+}
+
+function checkWorkers() {
+  for (const file of [workerSource, workerInput]) {
+    writeFileSync(join(work, file), listing(file), { flag: 'wx' });
+  }
+  const expected = { status: 0, stdout: '[0,1,1,0,1]\n', stderr: '' };
+  for (const workers of ['1', '2']) {
+    const args = ['compute', workerSource, '--function', 'mark', '--input', workerInput, '--workers', workers];
+    assert.deepEqual(run(args), expected, args.join(' '));
+  }
+}
+
 try {
   assert.deepEqual(run(['--version']), { status: 0, stdout: 'cerune 0.13.0\n', stderr: '' });
   for (const lesson of cases) check(lesson);
-  console.log(`Checked ${cases.length} lesson cases on ${routes.length} routes with Cerune v0.13.0`);
+  checkWorkers();
+  checkProject();
+  console.log(`Checked ${cases.length} lesson cases on ${routes.length} routes with Cerune v0.13.0 including project formatting and CPU compute with 1 and 2 workers`);
 } finally {
   rmSync(log, { force: true });
+  for (const file of [workerSource, workerInput]) rmSync(join(work, file), { force: true });
   rmdirSync(work);
 }

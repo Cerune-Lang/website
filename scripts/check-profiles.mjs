@@ -60,8 +60,9 @@ const base = toml.slice(0, toml.indexOf('[syntax]'));
 const words = ['optional', 'required', 'forbidden'];
 const flags = { optional: 'preserve', required: 'show', forbidden: 'hide', either: 'preserve' };
 const profiles = { declarations: {}, loop: {} };
+const versions = new Set();
 const work = mkdtempSync(join(tmpdir(), 'cerune-review-'));
-const run = (...args) => execFileSync(cli, args, { cwd: work, encoding: 'utf8' });
+const run = (...args) => execFileSync(cli, args, { cwd: work, encoding: 'utf8', stdio: 'pipe' });
 const entry = join(work, 'review-project/src/main.ceru');
 const options = settings => Object.entries(settings).flatMap(([key, value]) => [`--${key}`, flags[value] ?? value]);
 const syntax = settings => '[syntax]\n' + Object.entries(settings).map(([key, value]) => `${key} = "${value}"\n`).join('');
@@ -112,11 +113,48 @@ function checkProfile(prefix, infer, blocks, conditions) {
   const declarations = profiles.declarations[`${prefix} ${infer}`] ??= text.slice(0, start);
   const loop = profiles.loop[`${blocks} ${conditions}`] ??= text.slice(start);
   assert.equal(declarations + loop, text, rules);
+  versions.add(text);
 
   // The standalone example uses top-level statements.
   writeFileSync(entry, text);
   run('fmt', entry, ...options(settings), '--check');
   assert.equal(run('run', entry), expected, rules);
+}
+
+function checkIndentation() {
+  const file = 'syntax_indent.ceru';
+  const listing = locale => {
+    const url = new URL(`../src/content/docs/${locale}syntax/overview.md`, import.meta.url);
+    const page = readFileSync(url, 'utf8').replaceAll('\r\n', '\n');
+    return page.match(/^```cerune title="syntax_indent\.ceru"\n([\s\S]+?)^```$/m)[1];
+  };
+  const original = listing('');
+  assert.equal(listing('en/'), original);
+  const variants = [
+    [original, '3\n'],
+    [original.replace('print(count);', '    print(count);'), '0\n1\n2\n2\n3\n'],
+    [original.replace('grams > 500', 'grams >= 500'), '4\n'],
+  ];
+  for (const [program, output] of variants) {
+    writeFileSync(join(work, file), program);
+    for (const [command, ...flags] of [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']]) {
+      assert.equal(run(command, file, ...flags), output, program);
+    }
+  }
+}
+
+function checkLetRule() {
+  // The initial example omits let. The two rules differ on the next edit.
+  const file = join(work, manifest);
+  const withLet = 'fn main() -> void {\n    let mut i: i64 = 0;\n    print(i);\n}\n';
+  writeFileSync(entry, withLet);
+  writeFileSync(file, base + syntax({ let: 'optional' }));
+  run(...check);
+  assert.equal(run(...fmt), withLet);
+  writeFileSync(file, base + syntax({ let: 'forbidden' }));
+  assert.throws(() => run(...check), error =>
+    error.status === 1 && /forbids 'let'.*main\.ceru:2:5/.test(error.stderr));
+  assert.equal(run(...fmt), withLet.replace('let mut', 'mut'));
 }
 
 function checkProject() {
@@ -137,7 +175,9 @@ function checkProject() {
 try {
   checkScalars();
   checkRows();
+  checkIndentation();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
+  checkLetRule();
   checkProject();
   for (const prefix of words) for (const infer of words) {
     for (const blocks of ['either', 'braces', 'indent']) {
@@ -146,10 +186,11 @@ try {
       }
     }
   }
+  assert.equal(versions.size, 24, 'Distinct formatted versions of review.ceru');
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified all 81 syntax profiles, both review project configurations, binding-else and scalar offsets -1 through 17');
+console.log('Verified 81 settings (24 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else and scalar offsets -1 through 17');

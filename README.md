@@ -15,6 +15,9 @@ Try the examples with Cerune v0.13.0 or look up a compiler term.
 | Try this | English | 日本語 |
 | --- | --- | --- |
 | Follow one price calculation from language rules to machine instructions and verify the result. | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
+| Check types and spot mixed-up parcel IDs. | [Type system](https://cerune.hokutaka.dev/en/types/overview/) | [型システム](https://cerune.hokutaka.dev/types/overview/) |
+| Compare ways to count parcels and see how much storage each needs. | [Programming paradigms](https://cerune.hokutaka.dev/en/paradigms/overview/) | [プログラミングパラダイム](https://cerune.hokutaka.dev/paradigms/overview/) |
+| Choose a spelling, apply it to a project and compare results. | [Syntax profiles](https://cerune.hokutaka.dev/en/syntax/overview/) | [構文プロファイル](https://cerune.hokutaka.dev/syntax/overview/) |
 | Find a compiler component, its inputs and outputs, and its implementation. | [Language Implementation Index](https://cerune.hokutaka.dev/en/internals/components/) | [言語処理系の構成要素索引](https://cerune.hokutaka.dev/internals/components/) |
 | Read a shelf number in `label.ceru` and find the 51 bundled modules by task. | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
 
@@ -44,8 +47,8 @@ Stop the development server with Ctrl+C before running `npm run verify` in the s
 
 `npm run verify` runs `astro check`, builds `dist/` and runs two scripts.
 
-- [Page checks](scripts/check-pages.mjs) cover translation pairs, internal links and anchors, and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command outside the `how/` series.
-- In `how/`, each repeated filename must have the same source in every chapter. This includes `price.ceru` and `receipt.ceru`. They also compare `sh` and `powershell` commands and the `text` output blocks that follow them between languages. You can translate full-line shell comments and the prose between output excerpts.
+- [Page checks](scripts/check-pages.mjs) cover translation pairs, internal links and anchors, and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command on pages without command blocks under test.
+- In `how/`, `types/`, `paradigms/` and `syntax/`, each repeated filename must have the same source in every chapter. This includes `price.ceru` and `receipt.ceru`. These checks also compare TOML, JSON, SQL, `sh` and `powershell` commands and the `text` output blocks that follow them between languages. You can translate full-line shell comments and the prose between output excerpts.
 - [Gallery checks](scripts/check-gallery.mjs) run the bundled Bloom WebAssembly program for all 13 slider positions.
 
 ### Check examples with Cerune
@@ -74,19 +77,22 @@ To run the [lesson checks](scripts/check-lessons.mjs), pass the path to the **v0
 node scripts/check-lessons.mjs /path/to/cerune
 ```
 
-The check reads the Japanese and English listings and runs the named examples on HIR, MIR, SSA and the bytecode VM. It checks output and exit status, the locations and causes of stops, selected traces and the two examples of constant folding. The [receipt exercise](https://cerune.hokutaka.dev/en/how/verification/) compares an allocation that fits exactly with one that exceeds the limit by one byte.
+The check reads the Japanese and English listings and runs the selected v0.13.0 examples on HIR, MIR, SSA and the bytecode VM. It tests type errors, project rules, formatting and CPU computation with one and two workers. It checks output and exit status, the locations and causes of stops, selected traces and the two examples of constant folding. The [receipt exercise](https://cerune.hokutaka.dev/en/how/verification/) compares an allocation that fits exactly with one that exceeds the limit by one byte.
 
 After editing a compiler excerpt, compare it with the corresponding `emit-` command. The native link example needs the target toolchain described in [Object files and linking](https://cerune.hokutaka.dev/en/how/linking/).
 
 ### Check the development examples
 
-The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 2e00aa18](https://github.com/Cerune-Lang/Cerune/tree/2e00aa1836cba738333ec38d936367afd253a0c3) or a newer revision with `fmt --conditions` and `std:string::scalars`. From the website root, point this command at the executable.
+The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 2e00aa18](https://github.com/Cerune-Lang/Cerune/tree/2e00aa1836cba738333ec38d936367afd253a0c3) or a newer revision with `fmt --conditions` and `std:string::scalars`. From the website root, pass the executable to both checks.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
+node scripts/check-parcels.mjs /path/to/cerune
 ```
 
-The script checks the two listings, compares `fmt` with `project fmt`, formats each result again and checks its output for all 81 combinations. It also applies the settings from the project walkthrough and runs `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
+[Profile checks](scripts/check-profiles.mjs) verify that the listings match and `fmt` agrees with `project fmt`. For all 81 combinations, the checks format each result again and run the program. This example yields 24 distinct versions of the source. They also apply the settings from the project walkthrough and run `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
+
+[Parcel checks](scripts/check-parcels.mjs) run the [memory comparison](https://cerune.hokutaka.dev/en/paradigms/compare/) at every array limit from 0 through 48 bytes on all four routes. They compare output and stop locations with the [diagram data](src/components/parcel-limits.json) and use a trace for each state to verify the number of predicate calls. Recheck the linked lines in `collections_transform.ceru` when updating the compiler revision.
 
 The same check runs `scalar_positions.ceru` from both pages. It compares the output with the text in the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17. The site build itself only needs Node.js and npm.
 
