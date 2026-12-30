@@ -118,6 +118,8 @@ Some{value: 2}
 
 配列から選んだ配送網 `graphs[i]` の固定長配列を借りる場合、この開発版では先に `g: = graphs[i];` と変数に取り出し、`borrow g.edges[0 .. g.length]` を関数に渡します。
 
+<span id="倉庫番号で在庫を調べる"></span>
+
 ## 辞書と集合
 
 [`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_map.ceru) と [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_set.ceru) は、どちらも動的配列の[別名](#型別名と型引数)です。辞書にはキーと値の組、集合には要素そのものが並びます。どちらも先頭から `==` で照合し、`for` で最初に登録した順に読めます。配列全体の `==` は順序も比べるため、`[10, 12] == [12, 10]` は `false` です。`try_insert` と `remove` は元の配列を借り、更新後の値を返します。
@@ -316,6 +318,8 @@ cargo run --locked --bin cerune -- fmt review.ceru --conditions preserve
 cargo run --locked --bin cerune -- fmt review.ceru --conditions parenthesized
 cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
 ```
+
+<span id="4-項目の組み合わせを試す"></span>
 
 ## 構文プロファイルの設定と整形結果
 

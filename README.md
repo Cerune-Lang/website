@@ -47,7 +47,7 @@ Stop the development server with Ctrl+C before running `npm run verify` in the s
 
 `npm run verify` runs `astro check`, builds `dist/` and runs two scripts.
 
-- [Page checks](scripts/check-pages.mjs) cover translation pairs, internal links and anchors, and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command on pages without command blocks under test.
+- [Page checks](scripts/check-pages.mjs) cover translation pairs, links and anchors within the site, links from this README to the site and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command on pages without command blocks under test.
 - In `how/`, `types/`, `paradigms/` and `syntax/`, each repeated filename must have the same source in every chapter. This includes `price.ceru` and `receipt.ceru`. These checks also compare TOML, JSON, SQL, `sh` and `powershell` commands and the `text` output blocks that follow them between languages. You can translate full-line shell comments and the prose between output excerpts.
 - [Gallery checks](scripts/check-gallery.mjs) run the bundled Bloom WebAssembly program for all 13 slider positions.
 
@@ -83,7 +83,7 @@ After editing a compiler excerpt, compare it with the corresponding `emit-` comm
 
 ### Check the development examples
 
-The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea) and check that the checkout includes `examples/inventory_map.ceru`. From the website root, pass the executable to both checks.
+The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea) and check that the checkout includes `examples/inventory_map.ceru`. From the website root, pass the executable to both checks.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
@@ -95,7 +95,7 @@ node scripts/check-parcels.mjs /path/to/cerune
 The profile script also checks examples from the development reference.
 
 - It runs `scalar_positions.ceru`, compares the output with the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17.
-- It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#look-up-stock-by-warehouse-id) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
+- It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#maps-and-sets) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
 
 [Parcel checks](scripts/check-parcels.mjs) run the [memory comparison](https://cerune.hokutaka.dev/en/paradigms/compare/) at every array limit from 0 through 48 bytes on all four routes. They compare output and stop locations with the [diagram data](src/components/parcel-limits.json) and use a trace for each state to verify the number of predicate calls. Recheck the linked lines in `collections_transform.ceru` when updating the compiler revision.
 

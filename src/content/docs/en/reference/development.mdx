@@ -118,6 +118,8 @@ The first two lines show that both methods find `2 → 3` at index 1. The last t
 
 To borrow the fixed array from a delivery network selected by index, this development build needs a local variable. Write `g: = graphs[i];` and then pass `borrow g.edges[0 .. g.length]` to the function.
 
+<span id="look-up-stock-by-warehouse-id"></span>
+
 ## Maps and sets
 
 [`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_set.ceru) are [aliases](#type-aliases-and-type-arguments) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
@@ -318,6 +320,7 @@ cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
 ```
 
 <span id="compare-81-spellings"></span>
+<span id="compare-81-settings"></span>
 
 ## Syntax profiles and formatted output
 
