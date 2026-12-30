@@ -1,11 +1,9 @@
 ---
 title: Execution models
-description: Run a price calculation using intermediate representations, a virtual machine and native code. Follow the values as the calculation proceeds.
+description: Compare how an interpreter, a bytecode VM and native code pass values between arithmetic operations.
 ---
 
 ## How it works
-
-Calling `price(4)` returns `14`. What tells the CPU in which order to multiply and add?
 
 An **interpreter** is a program that reads expressions or instructions and performs the operations they describe. For example, it can evaluate the two sides of an addition and then add the values.
 
@@ -15,7 +13,7 @@ A [virtual machine (VM)](/en/internals/components/#vm) defines instructions and 
 
 ## Execution in Cerune v0.13.0
 
-Save the following code as `price.ceru` and try the [released compiler](/en/guide/getting-started/).
+When `price(4)` runs, where does each execution model keep the product until the addition uses it? Save the following code as `price.ceru` and try the [released compiler](/en/guide/getting-started/).
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {

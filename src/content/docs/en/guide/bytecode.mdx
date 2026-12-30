@@ -1,29 +1,35 @@
 ---
-title: Step through the VM
-description: Follow eleven instructions from addition to output and inspect the stack and variables.
+title: Bytecode and the virtual machine
+description: How the Cerune virtual machine uses a stack for calculations, stores variables in slots and writes to standard output.
 ---
 
 import VmSteps from '../../../../components/VmSteps.astro';
 
-[The repository’s hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/hello.ceru) adds `count` (40) and `additional` (2), stores the sum in `total` and prints it. At which instruction does 42 reach the output?
+**Bytecode** is a sequence of instructions that the compiler produces from source code. Cerune's [virtual machine (VM)](/en/internals/vm/) executes one instruction at a time. [Matching expressions to instruction numbers](/en/internals/overview/) shows where a computed value goes and when it reaches the output.
 
-This walkthrough illustrates the v0.13.0 instruction sequence. Use the buttons or the arrow keys on the slider. The rightmost stack value comes off first. A dash marks an unassigned slot or no output yet.
+## The stack and variable slots
+
+- The **stack** holds intermediate values. The last value pushed is the first to come off. The instruction `add.i64` pops two integers and pushes their sum.
+- A **slot** is a numbered location that holds the value of a variable. The instruction `store` pops a value into the specified slot. The instruction `load` reads that value and pushes it onto the stack.
+- The instruction `print.i64` pops one integer and writes it to standard output followed by a newline.
+
+## Example instruction sequence
+
+[The v0.13.0 example hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/hello.ceru) adds `count` (40) and `additional` (2), stores the sum in `total` and prints it. Select an instruction with the buttons or slider. The rightmost stack value comes off first. A dash marks an unassigned slot or a step before the first output.
 
 <VmSteps en />
 
-## Calculate, store, print
+1. `0006 add.i64` pushes the sum, 42, onto the stack.
+2. `0007 store 2` moves 42 into slot 2, named `total`, leaving the stack empty.
+3. `0008 load 2` pushes 42 again and `0009 print.i64` prints it. The value of `total` is still 42.
 
-1. `0006 add.i64` puts 42 on the stack.
-2. `0007 store 2` pops 42 into slot 2, named `total`.
-3. `0008 load 2` pushes the value again. Only `0009 print.i64` writes 42 and a newline.
+### Instructions and program output
 
-## Check the result locally
+Run these commands from the [v0.13.0 source directory](/en/guide/getting-started/#repository-examples).
 
 ```sh
 cerune emit-bytecode examples/hello.ceru
 cerune run-vm examples/hello.ceru
 ```
 
-The first command prints the instructions. The second prints the program result. The diagram controls only change the displayed step.
-
-[Match HIR to instructions](/en/internals/overview/) · [VM / Bytecode](/en/internals/vm/)
+The `emit-bytecode` command lists all 11 instructions from `0000` to `0010`. The `run-vm` command compiles the same source to bytecode and executes it, printing `42`.

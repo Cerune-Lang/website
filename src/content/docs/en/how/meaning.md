@@ -5,9 +5,7 @@ description: Trace a function call to its declaration, then check the number and
 
 ## How it works
 
-[Parsing](/en/how/parsing/) identified `price(4)` as a function call. Which function does it call? Can we pass it one integer?
-
-During [semantic analysis](/en/internals/components/#semantic-analysis), the compiler checks the expressions and statements in the abstract syntax tree against declarations and the language's type rules. A function call illustrates two parts of this process.
+During [semantic analysis](/en/internals/components/#semantic-analysis), the compiler checks the expressions and statements in the abstract syntax tree produced by [parsing](/en/how/parsing/) against declarations and the language’s type rules. A function call illustrates two parts of this process.
 
 - [Name resolution](/en/internals/components/#name-resolution) connects a use of a name to its declaration. The [scope](https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3) of a declaration is the part of the program where you can use that name to refer to it.
 - [Type checking](/en/internals/components/#type-checker) compares the type a function expects with the type of the expression the caller supplies. The language's [type system](/en/how/types/) determines which combinations are valid.
@@ -17,6 +15,8 @@ A compiler can keep a table of the names in scope and their declared types. When
 In [the shopping cart example](/en/how/semantics/), removing `mut` from `cart.ceru` caused an error at the assignment. Semantic analysis checks whether the variable can be reassigned.
 
 ## Semantic analysis in Cerune
+
+Which function does `price(4)` call, and can we pass it one integer?
 
 Run `price.ceru` with Cerune v0.13.0. On line 1, `units` is a **parameter**, the name the function gives to the value it receives. On line 5, `4` is the **argument** supplied by the caller.
 

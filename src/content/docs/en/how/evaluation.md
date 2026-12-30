@@ -72,6 +72,6 @@ Change `false` on the last line to `true`. Now the program needs the value of th
 
 In Cerune’s IR executor, see [the order of operand evaluation](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L744-L754) and [the conditions for evaluating the right operand](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L489-L509).
 
-[Three inventory searches on v0.13.0](/en/examples/recipes/#trace-the-order-of-checks-in-all-three-searches) print the numbers of the shelves they visit. In the [parcel example for the v0.14.0 development build](/en/reference/development/#select-parcels-by-weight), predict how many times `any` and `all` will each call the predicate. Add `print(grams);` inside the function to check.
+[Three inventory searches on v0.13.0](/en/examples/recipes/#order-and-number-of-checks) print the numbers of the shelves they visit. In the [parcel example for the v0.14.0 development build](/en/reference/development/#filtering-and-short-circuiting-with-predicates), predict how many times `any` and `all` will each call the predicate. Add `print(grams);` inside the function to check.
 
 Next, follow the front end as it reads the program, starting with how [lexical analysis](/en/how/lexing/) recognizes the name `units`.

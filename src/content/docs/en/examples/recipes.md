@@ -1,9 +1,11 @@
 ---
-title: Three ways to search stock
-description: Find the first shelf that needs restocking using a loop, a recursive if expression or a search function with a closure.
+title: Linear search in arrays
+description: Search stock with a loop, recursion and a closure. Compare the order of checks and see where each search stops.
 ---
 
-Five shelves hold `[6, 3, 2, 5, 1]` items. Starting at shelf 0, find the first shelf with **fewer** items than the limit.
+A **linear search** checks the elements of an array one at a time. To find the first match, start at the beginning and stop as soon as an element meets the condition. Here the result has type `Option<i64>`. A match gives `Some` containing the index. Reaching the end without a match gives `None`.
+
+We will implement the same search using a loop, recursion and a library function that takes a closure. Five shelves hold `[6, 3, 2, 5, 1]` items. Starting at shelf 0, find the first shelf with **fewer** items than the limit.
 
 Use the [published Cerune v0.13.0 compiler](/en/guide/getting-started/). Save any one program under the filename shown above its code. In that directory, run the command just below the program. Each program tries limits of 3, 2 and 1 and prints the same three lines.
 
@@ -15,9 +17,9 @@ None{}
 
 With a limit of 3, skip shelf 1 because it holds exactly 3 items. Shelf 2 has only 2, so the search stops there. With a limit of 2, the first match is shelf 4. Every shelf holds at least one item, so the last search returns `None{}`.
 
-## Visit each shelf in a loop
+## Loops and early returns
 
-In this imperative style, you specify the order in which to visit the shelves and when to stop.
+In an imperative implementation, a `for` loop specifies the order of the checks and `return` marks where to stop. The loop borrows the array with `borrow` and gives you both the shelf number `i` and the item count `count`.
 
 ```cerune title="loop.ceru"
 import "std:option" as opt;
@@ -41,11 +43,11 @@ for (limit: in [3, 2, 1]) {
 cerune run loop.ceru
 ```
 
-The `for` loop gives you both the shelf number `i` and the item count `count`. A `return` ends the search at the first match. To log each shelf you visit, add `print(i);` just before the `if`. The first search will print `0`, `1` and `2`.
+On the first match, the `return` inside `if` gives the index. If the loop finishes, the function returns `None`. To log each shelf you visit, add `print(i);` just before the `if`. The first search will print `0`, `1` and `2`.
 
-## Use recursion and an if expression
+## Recursion and base cases in an if expression
 
-Each call checks one shelf. To move on, add one to the shelf number and call the same function again.
+A recursive function calls itself to continue the search. The [`if` expression](/en/reference/control-flow/) tests conditions in order and evaluates only the selected branch. In this example, two cases end the recursion. Either the search has checked every element or it has found a match.
 
 ```cerune title="recursive.ceru"
 import "std:option" as opt;
@@ -70,11 +72,11 @@ for (limit: in [3, 2, 1]) {
 cerune run recursive.ceru
 ```
 
-The parameter `i` names the next shelf to check. The [`if` expression](/en/reference/control-flow/) tests conditions in order and evaluates only the selected branch. Checking the length first lets the search return `None` before reading past the last shelf. Each step adds a [function call](/en/reference/functions/) to the stack. For long arrays, use a loop or the search function below.
+The parameter `i` names the next shelf to check. Testing `i == array_len(stock)` before reading `stock[i]` lets the function return `None` after the last shelf. To move on, the function calls itself with `i + 1`. Each step adds a [function call](/en/reference/functions/) to the stack. For long arrays, use a loop or the search function below.
 
-## Pass a closure to a search function
+## Closures and predicates
 
-A common technique in functional programming is to pass the test itself as a function. The standard library function `position_if` handles the iteration.
+A **predicate** is a function that returns a Boolean indicating whether a value meets a condition. A [closure](/en/reference/functions/) can store the limit for the predicate to use. The standard library function `position_if` applies the predicate to successive elements and returns `Some` containing the first index where the predicate gives `true`.
 
 ```cerune title="search.ceru"
 import "std:collections::search" as search;
@@ -95,11 +97,11 @@ for (limit: in [3, 2, 1]) {
 cerune run search.ceru
 ```
 
-The [closure](/en/reference/functions/) saves the limit in `[limit: i64]` when you create it. The function returned by `below(3)` returns `true` for `2`. The library calls it on successive items until the first `true`, then returns that index in `Some`.
+`below(3)` returns a function that captures the limit `3` in `[limit: i64]`. This function returns `false` for `6` and `3`, then `true` for `2`. The first search therefore returns `Some{value: 2}`.
 
-### Choose the first, last or every match
+### Choosing which matching indices to return
 
-With a limit of 3, shelves 2 and 4 qualify. Keep the test returned by `below(limit)` in `search.ceru` and change the search function to choose which indices you get.
+`position_if` starts at the beginning and `rposition_if` starts at the end. `positions_if` collects all matching indices in input order. With a limit of 3, shelves 2 and 4 qualify. Keep `below(limit)` in `search.ceru` and change the search function.
 
 | Shelves | Function to call | First line |
 | --- | --- | --- |
@@ -109,11 +111,11 @@ With a limit of 3, shelves 2 and 4 qualify. Keep the test returned by `below(lim
 
 For every match, also change the first line to `import "std:collections::select" as select;`. The [timetable search](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/matching_rows.ceru) uses the same approach to collect matching rows.
 
-To try an empty store in any of the three programs, initialize `stock` with `array_repeat::<i64>(0, 0)`. The first-match search returns `None{}` and a search for all matches returns `[]`.
+To test an empty array, initialize `stock` with `array_repeat::<i64>(0, 0)`. Searching for the first or last match returns `None{}` and a search for all matches returns `[]`.
 
-## Trace the order of checks in all three searches
+## Order and number of checks
 
-Does the number of shelves visited change when you lower the limit from 2 to 1? Start with the three original programs and add this function below the `import` in each file.
+Printing each value inside the predicate reveals which elements the search visits and how often. Does the number of shelves visited change when you lower the limit from 2 to 1? Start with the three original programs and add this function below the `import` in each file.
 
 ```cerune
 fn needs_stock(count: i64, limit: i64) -> bool {
@@ -131,9 +133,9 @@ Change the comparison below the new function as shown, then run each program aga
 
 All three programs print each item count they check, one per line. With a limit of 3, they stop after `6`, `3`, `2`. With limits of 2 and 1, both searches visit every shelf in order, printing `6`, `3`, `2`, `5`, `1`. The last shelf holds one item. That is below 2, so the search returns `Some{value: 4}`. It equals 1, so the final search returns `None{}`.
 
-## Preview declarations with and without let and infer
+## Declaration formatting and type inference
 
-Run both commands on `search.ceru`. Each prints a preview and leaves the original file intact.
+`let` marks the start of a declaration and `infer` indicates an inferred type. In `cerune fmt`, `show` adds the selected word and `hide` removes it. Both commands below preview the edits to `search.ceru` and leave the original file intact.
 
 ```sh
 cerune fmt search.ceru --let show --infer show

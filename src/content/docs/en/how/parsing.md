@@ -5,11 +5,11 @@ description: Read a tree diagram of a price calculation, see how parentheses cha
 
 ## How it works
 
-[Lexical analysis](/en/how/lexing/) gave us the tokens `2`, `+`, `units`, `*` and `3` in that order. Is the right side of `+` just `units` or the whole expression `units * 3`?
+During [parsing](/en/internals/components/#parser), the compiler uses the grammar of the language to group the tokens from [lexical analysis](/en/how/lexing/) into expressions and statements. One rule that determines which expressions an operator joins is **operator precedence**.
 
-During [parsing](/en/internals/components/#parser), the compiler uses the grammar of the language to group tokens into expressions and statements. One rule that determines which expressions an operator joins is **operator precedence**.
+An [abstract syntax tree (AST)](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html) records how expressions and statements fit inside one another. For example, two branches lead from an addition sign to the expressions on its left and right.
 
-A tree can show how one expression fits inside another. For example, two branches lead from an addition sign to the expressions on its left and right. A compiler can record these relationships between expressions and statements in an [abstract syntax tree (AST)](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html).
+Given the tokens `2`, `+`, `units`, `*` and `3` in that order, what belongs on the right branch of `+`? Is it just `units` or the entire expression `units * 3`?
 
 ## Parsing in Cerune
 

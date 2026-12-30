@@ -1,27 +1,27 @@
 ---
-title: v0.14.0 development examples
-description: Weigh parcels with loops and functions, name existing types and choose a style for conditions and blocks.
+title: Features and examples in the v0.14.0 development build
+description: Try array transformations, type aliases, block formatting, dot notation, integer formatting, maps, sets and binary search with the development compiler.
 ---
 
 :::caution[Development build required]
 The programs on this page use features **in development for v0.14.0**. With the published v0.13.0 compiler, try [three ways to search stock](/en/examples/recipes/).
 :::
 
-## Choose a programming style
+## Examples by feature
 
-For one shipment you might need only a total. For another, you might also keep a list of heavy parcels. Combine programming styles to get the results you need.
+Choose array operations based on the result you need. For example, use `fold` to compute a total or `filter` to keep matching elements for later use.
 
-| Style to try | Development example |
+| Style or feature | Development example |
 | --- | --- |
-| Imperative and procedural | [Start with the crate and add each item in a loop](#weigh-a-shipment-two-ways) |
-| Functional and expression-oriented | [Pass a predicate to `filter`, `any` and `all`](/en/reference/development/#select-parcels-by-weight) |
-| Generic | [Name array and function types with `Batch<T>` and `Predicate<T>`](/en/reference/development/#name-existing-types) |
-| Walk through text | [Find the moon and count Unicode scalars with `fold`](/en/reference/development/#find-the-moon-in-a-shop-name) |
-| Search with a comparison function | [Look up line numbers by name](#look-up-line-numbers-by-name) |
-| Maps and sets | [Count stock movements by warehouse](#check-warehouse-insertion-order) |
-| Chaining operations on a value | [Move a point with `start.move_right(5)`](#put-the-first-argument-before-the-dot) |
+| Imperative and procedural | [Start with the crate and add each item in a loop](#array-totals-with-loops-map-and-fold) |
+| Functional and expression-oriented | [Pass a predicate to `filter`, `any` and `all`](/en/reference/development/#filtering-and-short-circuiting-with-predicates) |
+| Generic | [Name array and function types with `Batch<T>` and `Predicate<T>`](/en/reference/development/#type-aliases-and-type-arguments) |
+| Unicode scalar iteration | [Find the moon and count Unicode scalars with `fold`](/en/reference/development/#utf-8-byte-offsets-and-unicode-scalar-values) |
+| Binary search with a comparison function | [Look up line numbers by name](#binary-search-with-a-comparison-function) |
+| Maps and sets | [Count stock movements by warehouse](#insertion-order-in-maps-and-sets) |
+| Function calls with dot notation | [Move a point with `start.move_right(5)`](#dot-notation-and-the-first-argument) |
 
-You can choose [parentheses around conditions](/en/reference/development/#choose-parentheses-for-conditions) and [braces or indentation](#switch-between-braces-and-indentation) with any of these approaches.
+You can choose [parentheses around conditions](/en/reference/development/#parentheses-around-conditions) and [braces or indentation](#block-syntax-and-formatting) with any of these approaches.
 
 ## Run the development compiler from source
 
@@ -43,7 +43,9 @@ The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this
 
 The examples were checked with [Cerune at 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea). This build also prints `0.13.0` for `--version`. To try maps and sets, check that the checkout includes `examples/inventory_map.ceru`.
 
-## Weigh a shipment two ways
+## Array totals with loops, map and fold
+
+A loop can update a running total as it processes each element. The `map` function applies a function to each element and stores the results in a new array in input order. The `fold` function starts with an initial value, then combines the running result and the next element until it has a single value.
 
 An empty crate weighs 100 g. Each item needs 50 g of wrapping paper. The items weigh 200 g and 500 g. A zero marks an empty slot that needs no paper.
 
@@ -85,13 +87,15 @@ cargo run --locked --bin cerune -- run parcels.ceru
 100
 ```
 
-1. The loop starts with the crate’s weight and updates `total` each time it wraps an item.
-2. `map` calls `wrap` in order and puts the wrapped weights in a new array, `[250, 0, 550]`. Starting with the crate’s weight, `fold` passes the running total and the next weight to `add`. Both methods give 900 g.
+1. The loop sets `total` to the crate’s weight and adds the weight of each item and its wrapping. The first line prints `900`.
+2. Passing `wrap` to `map` gives the wrapped weights `[250, 0, 550]`. Starting with the crate’s weight, `fold` uses `add` to produce the same total of `900`.
 3. `array_empty::<i64>()` creates a dynamic array of length zero. With no items to process, `fold` returns the initial value of 100.
 
-### Count parcels or keep their weights
+### Counting in a loop and collecting matches with filter
 
-Which of the five parcels `[500, 550, 700, 480, 550]` weigh more than 500 g? Both methods call the same predicate `heavy` once per parcel. A loop gives you the count of three. To use the weights later, `filter` keeps `[550, 700, 550]` in input order. Here we build that array and read its length.
+To get a count, increment a counter in a loop for each match. To use the weights later, `filter` collects the matching elements in input order. Here we read the length of the resulting array.
+
+Of the five parcels `[500, 550, 700, 480, 550]`, three exceed 500 g. Their weights are `[550, 700, 550]`. Both methods call the predicate `heavy` once per parcel. The timing program uses the type aliases `Mass` for a weight, `Batch<Mass>` for an array of weights and `Predicate<Mass>` for the type of the predicate.
 
 Each timed batch checks the same five parcels 32 times. The program verifies a total count of 96 for each method. After three warmups per method, we timed ten pairs, alternating which method ran first. The table shows the median time per batch on one Windows x64 machine using a debug build of [bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d).
 
@@ -182,11 +186,11 @@ cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86
 
 [Change the array limit](/en/paradigms/compare/) to see when the program stops while collecting weights and when it stops copying the finished list.
 
-## Switch between braces and indentation
+## Block syntax and formatting
 
-For a named `fn` or an `if`, `else if`, `else`, `while` or `for` statement, you can end the header with `:` and indent the following lines with spaces. Keep `;` after each assignment or call. In an `if` statement, align `else` with its `if`. For a pattern binding, put `else:` after the value you are testing, as in the [row total](/en/reference/development/#sum-the-rows-that-contain-valid-integers).
+For a named `fn` or an `if`, `else if`, `else`, `while` or `for` statement, you can end the header with `:` and indent the following lines with spaces. Keep `;` after each assignment or call. In an `if` statement, align `else` with its `if`. For a pattern binding, put `else:` after the value you are testing, as in the [row total](/en/reference/development/#indented-blocks-and-binding-else).
 
-In `parcels.ceru`, `wrap` is a closure that chooses a return value with an `if` expression. Keep braces for closures, `if` expressions, `match` and empty blocks `{}`.
+Closures, `if` expressions, `match` and empty blocks `{}` retain their braces. In `parcels.ceru`, `wrap` is a closure that chooses a return value with an `if` expression. Compare its body with the loop body in the previews below.
 
 ```sh
 cargo run --locked --bin cerune -- fmt parcels.ceru --blocks braces
@@ -203,7 +207,9 @@ blocks = "indent"
 
 Use `"braces"` to require braces. The default `"either"` accepts both forms in the same file.
 
-## Put the first argument before the dot
+## Dot notation and the first argument
+
+In dot notation, Cerune evaluates the expression before the dot once and passes its value as the first argument. It evaluates the remaining arguments from left to right.
 
 Move a point five units to the right. Both `move_right(start, 5)` and `start.move_right(5)` call the same function.
 
@@ -235,7 +241,9 @@ The first line prints `true` because the two calls give equal results. The [upda
 
 In `start.move_right(5).move_right(2)`, the first call supplies the first argument to the next call. This gives the same `x` coordinate of 17 as `move_right(move_right(start, 5), 2)`.
 
-## Pad integers with zeros
+## Zero padding and minimum digit counts
+
+Functions in `std:num::format` whose names end in `_padded` add leading zeros to reach the minimum digit count given by the second argument. The count can range from 0 through 20. Longer values keep all their digits. A minus sign precedes the padded digits and falls outside the count.
 
 Use four digits for a packet number, two for hexadecimal flags and three for a change in byte count.
 
@@ -259,11 +267,18 @@ Some{value: "-003"}
 None{}
 ```
 
-The second argument is the minimum digit count, from 0 through 20. A minus sign comes before the padded digits. Longer values keep all their digits. The last call requests 21 digits and returns [`None`](/en/reference/results/).
+The first three calls return the formatted strings in `Some`. The last call requests 21 digits and returns [`None`](/en/reference/results/).
 
-## Run the examples included with the source
+## Examples included with the source
 
-The programs in `examples/` use different inputs. The first weighs batches of boxes for a total of 1650 g. The second moves a point from `(10, 20)` to `(15, 22)`. The third prints `packet=0007 flags=0x0a delta=-003`. The fourth counts parcels over 500 g with a loop and with `filter`. Both counts are 3 and the weights are `[550, 700, 550]`.
+The programs in `examples/` use different inputs. The commands below run them in the order shown.
+
+| File | Feature | Expected result |
+| --- | --- | --- |
+| `parcel_totals.ceru` | Loop, `map` and `fold` | The batches weigh `[500, 550, 500]`. Adding the 100 g crate gives 1650 g with either method. |
+| `point_path.ceru` | Chained calls with dot notation | The point moves from `(10, 20)` to `(15, 22)` |
+| `packet_log.ceru` | Zero padding | `packet=0007 flags=0x0a delta=-003` |
+| `parcel_types.ceru` | Type aliases and `filter` | Both the loop and `filter` count 3 parcels over 500 g. Their weights are `[550, 700, 550]`. |
 
 ```sh
 cargo run --locked --bin cerune -- run examples/parcel_totals.ceru
@@ -272,9 +287,11 @@ cargo run --locked --bin cerune -- run examples/packet_log.ceru
 cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 ```
 
-### Check warehouse insertion order
+### Insertion order in maps and sets
 
-The [array example for v0.13.0](/en/reference/collections/#count-stock-movements-by-warehouse) searches warehouse IDs in ascending order. The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/inventory_map.ceru) uses [a map and a set in the development build](/en/reference/development/#look-up-stock-by-warehouse-id) to update totals as each record arrives.
+A map associates each key with a value. A set records each element once. In the [development build’s maps and sets](/en/reference/development/#maps-and-sets), updating a value under an existing key or adding an element again preserves the order of first insertion.
+
+The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -294,7 +311,9 @@ The records arrive in the order `10, 4, 12, 10, 12, 10`. The set `seen` lists ea
 
 The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
 
-### Look up line numbers by name
+### Binary search with a comparison function
+
+The `equal_range_by` function in `std:collections::ordered` performs binary search on an array sorted according to the supplied comparison function. It returns the first matching index and the index just past the last match. The comparison function returns a negative number if an element comes before the search key, zero for a match and a positive number if it comes after.
 
 In `examples/symbol_lookup.ceru`, each `Symbol` holds a name and a line number. The names are `add`, `add`, `append`, `size` and `size`, in that order. Use `ordered::equal_range_by(borrow symbols, "size", fn by_name)` to find every line with the name `size`.
 
@@ -309,6 +328,4 @@ cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
 (3, 3)
 ```
 
-The comparison function `by_name` returns a negative number if the name comes before the search string, zero for a match and a positive number if it comes after. With the array sorted in that order, `equal_range_by` from `std:collections::ordered` uses binary search to find the matching range.
-
-The range `(3, 5)` covers indices 3 and 4. Reading `symbols[first .. end]` gives source lines 3 and 10. The name `remove` has no matches, so both ends of `(3, 3)` give its insertion point, 3.
+`by_name` compares each element’s name with the search string. The range `(3, 5)` covers indices 3 and 4. Reading `symbols[first .. end]` gives source lines 3 and 10. The name `remove` has no matches, so both ends of `(3, 3)` give its insertion point, 3.

@@ -17,7 +17,7 @@ description: Examples maintained in the core Cerune repository and how to run th
 | [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/hello.ceru) | Variables and integer addition; prints `42` |
 | [matching_rows.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/matching_rows.ceru) | Find timetable rows containing `港`. Their zero-based indices are `[1, 3, 4]` |
 | [packet_fields.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fields.ceru) | [Handle a short header and a partial UTF-8 character](/en/reference/results/) |
-| [packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_counter.ceru) | [Save a program and check a copied packet’s sequence number](/en/cli/overview/#run-image) |
+| [packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_counter.ceru) | [Save a program and check a copied packet’s sequence number](/en/cli/overview/#saving-and-running-instructions) |
 | [thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/thresholds.ceru) | [Count readings above two thresholds using closures](/en/reference/functions/) |
 | [sample_window.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sample_window.ceru) | Search and sum a borrowed range with `--array-heap-limit 0` |
 | [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/functions.ceru) | Parameters, return values, and calls |

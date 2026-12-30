@@ -1,21 +1,19 @@
 ---
 title: SSA
-description: Ceruneのscalar SSAへの変換、ブロック引数、直接実行、Native生成と検証。
+description: MIR から静的単一代入形式（SSA）への変換、ブロック引数、実行と検証、最適化と Native コード生成を説明します。
 ---
 
 Cerune は [MIR](/internals/mir/) を[静的単一代入形式（SSA）](/internals/components/#ssa) に変換できます。整数などの値には、定義するたびに新しい番号を付けます。分岐の先で処理が合流するときは、実際に通った経路から値を渡し、合流先のブロックで引数として受け取ります。
 
 `emit-mir` に `--ssa` を付けると、元の MIR と変換後の SSA を見比べられます。さらに [最適化](/internals/components/#optimization) を試すには `--pass` でパスを指定します。
 
-## MIRからSSAへの変換
+## MIR から SSA への変換
 
 ```text
-Ceruneソース → HIR → 非SSA MIR
-                         ├─ run-mir（通常）
-                         └─ scalar SSAを構築・検証
-                                ├─ run-mir --ssa（直接実行）
-                                ├─ emit-mir --ssa（MIRとSSAを表示）
-                                └─ SSA→非SSA MIR→LIR→ASM / Object
+Source → HIR → MIR ┬─ run-mir <file>
+                   └─ SSA ┬─ run-mir <file> --ssa
+                          ├─ emit-mir <file> --ssa
+                          └─ MIR → x86-64 LIR → NativeProgram → ASM / Object
 ```
 
 元のCeruneソースでは`mut`による再代入を引き続き使えます。SSAでは、再代入ごとに別の`ValueId`を使います。
@@ -54,23 +52,21 @@ head(left: u8, right: u8, index: u8):
 
 この例では`left`と`right`を入れ替えても、古い値を失いません。SSAから通常のMIRへ戻すときも、補助ブロックと一時値を使って同じ動作を再現します。引数の受け渡しに、不要な所有コピーや確保を追加しません。
 
-## SSAの観測と直接実行
+## SSA の観測と直接実行
 
 [Cerune本体のssa_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/ssa_values.ceru)では、条件分岐での値の合流、`continue`を含むループ、2つの値の入れ替えを確認できます。
 
-Ceruneリポジトリのルートで実行します。
+Cerune リポジトリのルートで次のコマンドを実行します。`emit-mir` は元の MIR と SSA を順に出力します。`run-mir` でファイル名の後に `--ssa` を指定すると、SSA 専用の実行器が各ブロックと値を直接評価します。
 
 ```sh
-cerune emit-mir examples/ir_stages/ssa_values.ceru --ssa -o target/ssa_values.ssa.txt
+cerune emit-mir examples/ir_stages/ssa_values.ceru --ssa -o ssa_values.ssa.txt
 cerune run examples/ir_stages/ssa_values.ceru
 cerune run-mir examples/ir_stages/ssa_values.ceru
 cerune run-mir examples/ir_stages/ssa_values.ceru --ssa
 cerune run-vm examples/ir_stages/ssa_values.ceru
 ```
 
-`emit-mir --ssa`は元のMIRとSSAを並べて出力します。`run-mir --ssa`は**SSA専用の実行器で直接実行**し、元MIRやVMの実行器に処理を任せません。
-
-いずれの実行経路でも、この例の期待出力は次の4行です。
+4 経路とも次の 4 行を表示します。
 
 ```text
 14
@@ -79,25 +75,25 @@ cerune run-vm examples/ir_stages/ssa_values.ceru
 10
 ```
 
-`--ssa`は`emit-mir`、`run-mir`、`emit-lir`、`emit-asm`、`emit-obj`、`observe`で明示的に指定できます。`run`と`run-vm`の動作は変わりません。
+`--ssa` は `emit-mir`、`run-mir`、`emit-lir`、`emit-asm`、`emit-obj`、`observe` で使えます。`run` は HIR、`run-vm` はバイトコードを実行します。
 
-## SSAからMIRへ戻してNativeを生成
+## SSA から MIR への変換と Native コード生成
 
-Native生成では、SSAを検証して**非SSAのMIRへ再変換**し、そこからx86-64 LIR、ASM、Objectへ進みます。
-
-```sh
-cerune emit-asm examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu --annotate-origins -o target/ssa_values.s
-```
-
-SSAの辺の実引数は、必要に応じて補助ブロック内の一時値とcopyへ変換されます。通常の非SSA MIRから生成した結果と比較できますが、SSA経由の方が命令数やスタック使用量が増える場合もあります。
-
-## 同じコンパイル結果を保存
+Native コードを生成する場合、Cerune は SSA を検証してから通常の MIR に戻し、x86-64 LIR に変換します。その後、同じ命令列からアセンブリまたはオブジェクトファイルを生成します。
 
 ```sh
-cerune observe examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu -o target/ssa-observation
+cerune emit-asm examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu --annotate-origins -o ssa_values.s
 ```
 
-`observe --ssa`は、元MIR・SSA・再変換したMIR・変換の対応記録・通常経路とSSA経由のASMを**別々に保存**します。`--target`と`-o`が必須で、出力先は存在しない新しいディレクトリにしてください。親ディレクトリは事前に作成します。プログラムの実行やリンクは行いません。
+分岐先へまとめて渡す値は、必要に応じて補助ブロックで一時変数にコピーします。通常の MIR から直接生成した場合に比べて、命令数やスタック使用量が増えることがあります。
+
+## 一度のコンパイルで保存できる情報
+
+`observe` は同じコンパイルから元の MIR、SSA、再変換した MIR、変換の対応表、通常の経路と SSA 経由のアセンブリを保存します。`--target` と `-o` が必須です。出力には新しいディレクトリ名を指定します。
+
+```sh
+cerune observe examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu -o ssa-observation
+```
 
 ## 検証する項目と制限
 
@@ -111,9 +107,9 @@ SSAの検証器は、値の二重定義、使用前の定義、支配関係、�
 
 SSAからMIRへ戻した後のNative生成は[LIR・Nativeコード生成](/internals/lir-native/)を参照してください。
 
-## 定数式を置き換える
+## 定数畳み込み
 
-[色の合成の作例](/guide/compute/)で使ったファイルにもう一つの関数 `exposure` があります。次の出力で探してみましょう。
+定数畳み込みは、定数だけで結果が決まり、安全に評価できる式をその値に置き換える最適化です。[色の合成の作例](/guide/compute/)と同じファイルにある関数 `exposure` で変化を確かめます。
 
 ```sh
 cerune emit-mir examples/compute/cells.ceru --ssa
@@ -122,7 +118,9 @@ cerune emit-mir examples/compute/cells.ceru --ssa --pass ssa-const-fold-v1
 
 `mir-i4` の乗算 `2 * 3` が 6 に置き換わり、元の式の位置はそのまま残ります。桁あふれを起こす乗算は、その式を通ったときだけ停止するよう命令を残します。[規則と検証手順](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/ssa-constant-folding.ja.md)
 
-## 画素の計算を1行につき1回に減らす
+## ループ不変式の移動
+
+ループのどの反復でも同じ結果になる計算のうち、先に評価しても出力や停止条件が変わらないものをループの外に移します。
 
 [pixels.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/experiments/timing/pixels.ceru) では同じ行の赤と緑は一定で、青は画素の位置によって変わります。次の2つの出力で `scanline` の SSA を比べます。
 

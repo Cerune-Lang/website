@@ -1,11 +1,15 @@
 ---
 title: 標準モジュール一覧
-description: Cerune v0.13.0 で使える51個の標準モジュールを、目的から探せます。
+description: Cerune v0.13.0 に同梱された 51 個の標準モジュールの用途と読み込み方。
 ---
 
-表のモジュール名を `import` の引用符の中に書き、`as` で付けた名前から関数や定数を参照します。各リンクから v0.13.0 に同梱された Cerune のソースを読めます。
+**標準ライブラリ**は、文字列の処理や入出力などによく使う関数・型・定数をまとめたものです。`std:` で始まるモジュール名を指定して読み込みます。表の各リンクから、v0.13.0 に同梱された 51 個の標準モジュールのソースを読めます。
 
-## 棚のラベルから番号を読む
+## 標準モジュールの読み込みと別名
+
+`import` の後にモジュール名を引用符で囲んで書き、`as` で別名を付けます。公開されている関数・型・定数を参照するときは、別名と名前を `::` でつなぎます。
+
+次の例では、`std:string::edit` の関数を `edit::trim_ascii` と書きます。数値を読み取る関数は `std:num::range` から、結果を表す型は `std:num` から読み込みます。
 
 ```cerune title="label.ceru"
 import "std:string::edit" as edit;
@@ -38,12 +42,12 @@ shelf=007
 
 ## テキストとバイト列
 
-[文字列を操作する](/reference/strings/) · [ファイル名とバイト列を読む](/reference/bytes/)
+[文字列](/reference/strings/)の検索には UTF-8 のバイト位置を使います。[パスとバイト列](/reference/bytes/)では、ファイル名の取り出し方やバイナリデータの読み方を説明します。
 
 | モジュール | 使い方 |
 | --- | --- |
-| [`std:string`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/string.ceru) | 文字数を数え、バイト位置で検索や切出しを行う |
-| [`std:string::split`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/string_split.ceru) | 最初の区切りで2つに切る。`range` なら区切りの開始・終了位置を得る |
+| [`std:string`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/string.ceru) | Unicode スカラー値を数え、バイト位置で文字列を検索したり切り出したりする |
+| [`std:string::split`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/string_split.ceru) | 最初の区切りで 2 つに分割する。`range` なら区切りの開始・終了位置を得る |
 | [`std:string::edit`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/string_edit.ceru) | `trim_ascii` で両端の空白を取り、`replace_all` で置換する |
 | [`std:string::order`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/string_order.ceru) | UTF-8 のバイト順で2つの文字列を比べる |
 | [`std:ascii`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/ascii.ceru) | `LF`、`SPACE`、`ZERO` などの文字コードを使う |
@@ -53,7 +57,7 @@ shelf=007
 
 ## 数値と単位
 
-[計算と乱数を試す](/reference/math/)
+`std:num` とその関連モジュールは、文字列と数値を相互に変換します。[数値計算と疑似乱数](/reference/math/)では、数値の計算方法や同じ乱数列を再現する方法を説明します。
 
 | モジュール | 使い方 |
 | --- | --- |
@@ -65,12 +69,12 @@ shelf=007
 | [`std:num::format`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/num_format.ceru) | 整数を10進数や16進数の文字列にする |
 | [`std:math`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/math.ceru) | 最小値、最大値、合計、整数平方根を求める |
 | [`std:math::constants`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/math_constants.ceru) | `f32` と `f64` で円周率などの定数を使う |
-| [`std:random`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/random.ceru) | 種を渡して次の疑似乱数を計算する |
+| [`std:random`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/random.ceru) | シードを渡して次の疑似乱数を計算する |
 | [`std:time::units`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/time_units.ceru) | 秒、ミリ秒、ナノ秒などの単位を換算する |
 
-## 配列を読む、並べる
+## 配列の検索・並べ替え・待ち行列
 
-[重複を含む列を扱う](/reference/collections/)
+[コレクションの操作](/reference/collections/)では、検索や並べ替えの結果を添字で受け取り、元の配列から必要な値を取り出せます。
 
 | モジュール | 使い方 |
 | --- | --- |
@@ -79,16 +83,16 @@ shelf=007
 | [`std:collections::select`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_select.ceru) | 条件に合う要素の添字をすべて集める |
 | [`std:collections::ordered`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_ordered.ceru) | 昇順の列で同じ値が続く範囲を探す |
 | [`std:collections::sort`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_sort.ceru) | 等しい要素の順序を保って添字を並べる |
-| [`std:collections::fifo`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_fifo.ceru) | 待ち行列の次の書込み位置や読取り位置を計算する |
+| [`std:collections::fifo`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_fifo.ceru) | 待ち行列の次の書き込み位置や読み取り位置を計算する |
 
-### v0.14.0 開発版の例
+### 配列の変換・辞書・集合（v0.14.0 開発版）
 
-- `std:collections::transform` の [`map` と `fold` で重さを集計する](/examples/preview/#荷物の重さを2通りに集計する)。[`filter`・`any`・`all`](/reference/development/#条件に合う荷物を選ぶ)で条件に合う荷物を選ぶ。
-- [`std:collections::map` と `std:collections::set` で在庫を調べる](/reference/development/#倉庫番号で在庫を調べる)。辞書で倉庫ごとの入出庫の件数を読み、集合で記録のある倉庫を一覧にする。
+- `std:collections::transform` の [`map` と `fold`](/examples/preview/#ループと-mapfold-による配列の集計) で、各要素の変換や順序に沿った集計ができます。[`filter`・`any`・`all`](/reference/development/#判定関数による配列の絞り込みと短絡評価) では、条件に合う要素を選んだり、条件を満たすのが 1 つ以上か全要素かを調べたりできます。
+- [`std:collections::map` と `std:collections::set`](/reference/development/#辞書と集合) は辞書と集合を提供します。在庫の例では、辞書で倉庫ごとの入出庫の件数を読み、集合で記録のある倉庫を一覧にします。
 
 ## 結果・検査・計測
 
-[出力と経過時間を確かめる](/guide/testing/) · [失敗を値で受け取る](/reference/results/)
+[`Option` と `Result`](/reference/results/) は値の有無や処理の成否を表します。[テストと計測](/guide/testing/)では、期待した値との照合や経過時間の測り方を説明します。
 
 | モジュール | 使い方 |
 | --- | --- |
@@ -100,7 +104,7 @@ shelf=007
 
 ## 入力・ファイル・外部プログラム
 
-[使う接続を指定する](/reference/io/) · [C 関数の呼出し](/reference/ffi/)
+[入出力](/reference/io/)では、引数や標準入力の読み方と、ファイルや子プロセスを使うための設定を説明します。[C 関数の呼び出し](/reference/ffi/)には `std:ffi` を使います。
 
 | モジュール | 使い方 |
 | --- | --- |
@@ -117,7 +121,7 @@ shelf=007
 
 ## 通信とデータベース
 
-[接続とタスクの例](/guide/connections/)
+通信やデータベースの操作では、登録した名前で接続先を指定します。[外部接続と非同期タスク](/guide/connections/)では、TCP の送受信を始めてから結果を受け取るまでの手順を説明します。
 
 | モジュール | 使い方 |
 | --- | --- |
@@ -131,7 +135,7 @@ shelf=007
 
 ## 描画と操作
 
-[クリックで円を動かす](/guide/drawing/)
+[GUI の描画とイベント](/guide/drawing/)では、図形を描いて画面に表示し、次に受け取った操作に応じて描き直します。
 
 | モジュール | 使い方 |
 | --- | --- |

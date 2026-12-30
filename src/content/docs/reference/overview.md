@@ -1,78 +1,49 @@
 ---
 title: 言語リファレンス
-description: Ceruneの型、構文、対応機能の概要。
+description: Cerune の型と値、式と制御、宣言とモジュール、外部とのやり取りに関する規則を調べるための目次です。
 ---
 
-Cerune v0.13.0 の書き方を調べられます。関数を目的から探すには[標準モジュール一覧](/reference/standard-library/)、式がどう計算されるかを学ぶには[プログラミング言語の仕組み](/how/overview/)をご覧ください。
+このリファレンスでは、公開版 v0.13.0 の文法と実行時の規則を扱います。コンパイラは実行前に名前の参照先と式の型を決めます。入力によって決まる配列の添字や演算結果は、実行時にも範囲を確かめます。
 
-[在庫検索を3通りに書く](/examples/recipes/)では、同じ入力でループ、再帰、クロージャの実行結果を比べられます。
+## 言語の設計と規則
 
-型の別名、配列の `filter`・`any`・`all`、条件の括弧の指定は [v0.14.0 開発版リファレンス](/reference/development/)で試せます。
+| 項目 | 調べられること |
+| --- | --- |
+| [型システム](/types/overview/) | 式の型をどのように決め、引数や戻り値の型をどう確かめるか |
+| [プログラミングパラダイム](/paradigms/overview/) | ループや関数をどう組み合わせるか。処理の書き方によって評価回数やメモリ使用量がどう変わるか |
+| [構文プロファイル](/syntax/overview/) | 宣言の `let` や型推論の `infer` を書くかどうかをプロジェクトで指定する方法 |
 
-コード欄にファイル名がある場合はその名前で保存します。例えば[ラベル印刷の例](/reference/constants/)を `labels.ceru` に保存し、同じフォルダーで `cerune run labels.ceru` を実行すると、用紙ごとのラベル数を確認できます。
+型の別名、辞書と集合、字下げによるブロック、条件式の丸括弧の設定は [v0.14.0 開発版リファレンス](/reference/development/)で扱います。
 
-[言語処理系の構成要素索引](/internals/components/)では、[名前解決](/internals/components/#name-resolution)や[型検査](/internals/components/#type-checker)を例に、言語の規則をコードのどこで確かめているか調べられます。
+## 型と値
 
-## 型
+| 項目 | 主な規則 |
+| --- | --- |
+| [型の一覧](/reference/types/)・[数値変換](/reference/numeric-conversions/) | 値の範囲、リテラルの型、正確な変換、丸め、飽和 |
+| [文字列](/reference/strings/) | UTF-8 のバイトと Unicode スカラー値、連結、比較、エスケープ |
+| [配列](/reference/arrays/) | 固定長と動的な長さ、コピー、更新、スライスの借用 |
+| [タプル](/reference/tuples/)・[名前付き積型](/reference/product-types/) | 複数の値をまとめる方法、分解束縛、フィールドの既定値と更新式 |
+| [直和型と `match`](/reference/enums-match/) | 選択肢と付随する値、ガード、すべての場合を扱えているかの検査 |
 
-整数、浮動小数点、真偽値、文字列、配列、ユーザー定義型の種類と基本的な規則は[型](/reference/types/)にまとめています。
+## 宣言・式・制御
 
-## 演算子
+| 項目 | 主な規則 |
+| --- | --- |
+| [変数と束縛](/reference/variables/)・[定数と `const fn`](/reference/constants/) | 型注釈、再代入、名前を使える範囲、コンパイル時の計算 |
+| [演算子](/reference/operators/) | 算術、比較、論理、ビット演算、優先順位と評価順序 |
+| [制御構文](/reference/control-flow/) | 条件分岐、反復、`break`、`continue`、ブロックを抜けるときの `defer` |
+| [関数](/reference/functions/)・[ジェネリクス](/reference/generics/) | 引数と戻り値、再帰、関数を値として渡す方法、型や配列長の指定 |
+| [`Option`・`Result` と停止理由](/reference/results/) | `?` や `binding-else` による処理の継続や早期リターン、`attempt` で扱える失敗 |
 
-算術、比較、論理、ビット演算、式の評価順、優先順位、停止条件は[演算子](/reference/operators/)を参照してください。
+## モジュールと入出力
 
-## 数値変換
+[モジュール](/reference/modules/)の `import` で使う宣言を読み込み、`pub` で他のファイルに公開します。[標準モジュール一覧](/reference/standard-library/)から目的に合う関数を探せます。[入出力と外部接続](/reference/io/)と [C 関数の呼び出し](/reference/ffi/)では、プログラムが使う操作と実行時に許可する接続を確認できます。
 
-値を正確に保持する変換、浮動小数点の切り捨て・丸め・飽和、失敗条件は[数値変換](/reference/numeric-conversions/)を参照してください。
+## コメント
 
-## 文字列
+`//` から行末までが行コメントです。`/*` と `*/` で囲むコメントは入れ子にでき、`*/` は一番内側のコメントを閉じます。文字列の中では、同じ記号も文字として扱います。
 
-UTF-8、文字列の連結、バイト数、エスケープ、比較と不変性については[文字列](/reference/strings/)を参照してください。
-
-## 束縛と再代入
-
-宣言、`mut`による再代入、`infer`による型推論、ブロックスコープの規則は[変数と束縛](/reference/variables/)にまとめています。
-
-## 定数
-
-[定数と const fn](/reference/constants/) では、印刷するラベルの数から用紙の枚数を求め、その値を固定長配列の長さに使います。
-
-## 関数
-
-[関数](/reference/functions/)では引数と戻り値、実行開始点、関数を値として渡す方法を説明します。[ジェネリクスと型の制約](/reference/generics/)では、1つの関数で整数と浮動小数点数の範囲を調べます。
-
-## 配列
-
-固定長配列と動的配列の生成、コピー、更新、反復、制限事項は[配列](/reference/arrays/)にまとめています。
-
-## タプル
-
-[タプルと分解束縛](/reference/tuples/)では、関数から複数の値を返し、宣言や `match` で各要素に名前を付けます。
-
-## 名前付き積型
-
-`type`、フィールドの既定値、値の構築、`..base`を使った更新式は[名前付き積型](/reference/product-types/)を参照してください。
-
-## 直和型とmatch
-
-`enum`、値付きの選択肢、`match`文・式、ガードと網羅性は[直和型とmatch](/reference/enums-match/)を参照してください。
-
-## 制御構文
-
-[制御構文](/reference/control-flow/)では、`if` 文と `if` 式、繰り返し、`break`・`continue`、`match`、`defer` でブロックを抜けるときに関数を呼ぶ方法を説明します。
-
-## モジュール
-
-ファイルの`import`、公開指定の`pub`、名前空間、依存ファイルの規則は[モジュール](/reference/modules/)を参照してください。
-
-## 主な構文と規則
-
-- 数値の型を変えるときは変換先の型を指定します。
-- 整数の桁あふれや配列の範囲外参照などでは実行を停止します。
-
-### コメント
-
-`//` から行末までが行コメントです。`/*` が入れ子になっているときは、`*/` が一番内側のコメントを閉じます。次の例では「1人4枚」までがコメントです。`4` に続いて、文字列に書いた `/* text */` がそのまま表示されます。
+次の例では「1人4枚」までがコメントです。`4` に続いて、`/* text */` がそのまま表示されます。
 
 ```cerune
 /* カードを12枚配る。
@@ -81,18 +52,14 @@ print(12 / /* 人数 */ 3);
 print("/* text */"); // 記号も表示する
 ```
 
-## 値と外部とのやり取り
+## 実行と検証
 
-[配列](/reference/arrays/)では、保存用のコピーと関数内だけで読むスライスを扱います。[関数](/reference/functions/)では再帰と呼出し深さを説明します。[値と停止理由](/reference/results/)では、`Option` や `Result` を調べ、`?` で呼び出し元に戻る方法と `binding-else` で処理を続ける方法を比べます。
+ファイル名が付いた作例は表示された名前で保存します。例えば、定数の作例を `labels.ceru` に保存し、同じフォルダーで `cerune run labels.ceru` を実行すると、用紙ごとのラベル数を確認できます。[探索の作例](/examples/recipes/)では、同じ入力を使ってループ・再帰・クロージャを比較できます。
 
-入力、ファイル、子プロセス、SQLite、TCP、C 関数は[標準モジュール](/reference/modules/)と、起動時に渡す接続設定を確認してください。
+[プログラミング言語の仕組み](/how/overview/)では、式を解釈して実行するまでの流れを説明します。[言語処理系の構成要素索引](/internals/components/)から、名前解決や型検査を実装している箇所をたどれます。
 
 ## 一次資料
 
 - [言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md)
 - [CLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.ja.md)
 - [機能一覧とロードマップ](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.ja.md)
-
-## 実行例
-
-[Option / Result / attempt](/reference/results/) · [入出力 / TCP / SQLite](/reference/io/) · [C / FFI](/reference/ffi/)

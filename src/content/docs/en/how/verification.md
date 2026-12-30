@@ -1,14 +1,16 @@
 ---
 title: Verifying execution results
-description: Run a receipt program four ways. Compare output, exit status and the reason and source location of a failure.
+description: Check execution against expected results and use differential testing to compare output, exit status, failure reasons and source locations across execution models.
 ---
 
 ## How it works
 
-In [the example that added an item](/en/how/semantics/), moving an assignment left the final price unchanged. Before testing an implementation, decide which parts of the behavior must agree.
+Before testing a language implementation, decide what to compare. You can check the content and order of the output, the exit status and the cause and location of any error.
 
 - **Checking expected results** compares a run with a prediction from the specification or a calculation by hand.
 - [Differential testing](/en/internals/components/#verification) runs the same program with the same input on multiple implementations. If one produces a different result, investigate where the difference first appears.
+
+In [the example that added an item](/en/how/semantics/), moving an assignment changed the first price printed and left the final price unchanged. Comparing both prices in order catches this difference.
 
 All implementations could use the same incorrect formula and agree on the wrong price. Computing an expected price independently can catch a mistake they share.
 
@@ -31,7 +33,7 @@ print(receipt[1]);
 
 The four words after `--` stand for the items in the order. We expect a quantity of `4` and a price of `2 + 4 × 3 = 14`. The receipt is a dynamic array with two `i64` elements. Under [Cerune’s array accounting rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/owned-arrays.en.md#L136-L150), it requires `8 × 2 = 16` bytes.
 
-### Exactly enough space
+### Successful array allocation
 
 Run the program on HIR, MIR, MIR in SSA form and the bytecode VM, in that order. Keep the input and limit the same.
 
@@ -49,7 +51,7 @@ Each command exits with status `0` and writes two lines to standard output.
 14
 ```
 
-### One byte short
+### Array allocation failure
 
 Lower the limit to 15 bytes. Select `runtime-v1` for a consistent diagnostic format.
 

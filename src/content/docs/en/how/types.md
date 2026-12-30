@@ -1,11 +1,9 @@
 ---
 title: Type systems
-description: Use the quantity and unit price to see how annotations and inference determine types and which mistakes a compiler can catch before a program runs.
+description: Learn how types determine which operations apply to a value and how a compiler uses annotations and inference to catch mistakes before execution.
 ---
 
 ## How it works
-
-The value of `units * 3` depends on how many items you order. If `units` is an integer, you can check whether the language permits integer multiplication before you know the quantity.
 
 A **type** describes a class of values, such as integers or Booleans, and the operations available on them. A **type system** gives rules for assigning types to expressions. For instance, multiplying two integers might yield an integer, while comparing their sizes yields a Boolean.
 
@@ -15,7 +13,7 @@ A **type** describes a class of values, such as integers or Booleans, and the op
 
 ## Type checking and inference in Cerune
 
-Run `price.ceru` with Cerune v0.13.0.
+The value of `units * 3` depends on how many items you order. If `units` is an integer, you can check whether the language permits integer multiplication before you know the quantity. Run `price.ceru` with Cerune v0.13.0.
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {
@@ -52,7 +50,7 @@ Change `3u8` to `3i64`. Both operands now have the same numeric type, and the pr
 
 See how Cerune v0.13.0 [handles an explicit integer suffix](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1566-L1575), [compares operand types](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1866-L1889) and [determines the result type](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/semantic.rs#L1918-L1930).
 
-In [`ids.ceru` on v0.13.0](/en/reference/types/#catch-a-mix-up-between-ids), single-field records help the compiler catch a mix-up between warehouse and parcel IDs. In [`weights.ceru` on the v0.14.0 development build](/en/reference/development/#name-existing-types), `Mass` is an alias for `i64`. Append `print(over_limit(550i64));` to see that a function expecting `Mass` accepts an `i64` directly. The last line of output is `true`.
+In [`ids.ceru` on v0.13.0](/en/reference/types/#named-types-and-type-identity), single-field records help the compiler catch a mix-up between warehouse and parcel IDs. In [`weights.ceru` on the v0.14.0 development build](/en/reference/development/#type-aliases-and-type-arguments), `Mass` is an alias for `i64`. Append `print(over_limit(550i64));` to see that a function expecting `Mass` accepts an `i64` directly. The last line of output is `true`.
 
 In [the parcel weight exercise](/en/types/overview/), compare a type mismatch caught before execution with an out-of-range conversion that stops a running program.
 

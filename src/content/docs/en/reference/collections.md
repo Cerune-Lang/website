@@ -3,7 +3,9 @@ title: Search, sorting and queues
 description: Choose a Cerune v0.13.0 std:collections function to find values or indices, read table rows in sorted order or manage a queue.
 ---
 
-## Choose by the result you need
+The `std:collections` modules let you search arrays and choose a reading order while keeping the input in place. Choose a function based on whether you need a value, an index or a range.
+
+## Search ranges and return values
 
 In Cerune v0.13.0, use `borrow` to pass [an array or a slice](/en/reference/arrays/). Each index is an `i64`. **Index 0 is the first element of the range you pass.**
 
@@ -23,7 +25,9 @@ In Cerune v0.13.0, use `borrow` to pass [an array or a slice](/en/reference/arra
 
 When you [pass a test function](/en/examples/recipes/), `position_if` starts at the front and `rposition_if` starts at the back. Each stops at the first match it encounters. `positions_if` tests each element once and returns `[]` if none match. All three make zero calls on empty input. A division by zero in the test function stops execution at that expression.
 
-## Read a timetable in departure order
+## Stable sorting with indices
+
+A **stable sort** keeps elements that compare as equal in their original order. Pass `stable_indices_by` a comparison function that returns `true` when the left element comes before the right. The result is an array of indices in sorted order. Use those indices across columns to keep the fields of each row together.
 
 Save each example under the filename shown. Run the first with `cerune run departures.ceru`. Each row gives a destination in `stops[i]` and the minutes until departure in `minutes[i]`.
 
@@ -57,15 +61,13 @@ None{}
 (8, "Park")
 ```
 
-`Park` appears twice. `position` returns its first index, 0. Index 4 is past the last row. `stable_indices_by` leaves both arrays in place and returns the reading order `[1, 3, 2, 0]`. For equal times, `earlier` returns `false` in both directions. The two departures in 3 minutes keep their original order, `Pier` followed by `Hill`.
+`Park` appears twice. `position` returns its first index, 0. Index 4 is past the last row. The reading order is `[1, 3, 2, 0]`. For equal times, `earlier` returns `false` in both directions. The two departures in 3 minutes keep their original order, `Pier` followed by `Hill`.
+
+## Binary search and matching ranges
+
+With integers in ascending order, binary search roughly halves the remaining candidates at each comparison. The `lower_bound` function returns the first position whose value is at least the search key. The `equal_range` function returns `(first, limit)`, covering `limit - first` matches. If the key is absent, both positions give its insertion point.
 
 Consider the sorted array `[3, 3, 4, 8]`. Looking up 3 gives 0 from `lower_bound` and `(0, 2)` from `equal_range`. The insertion point for 5 is 3, so its range is `(3, 3)`. For a value above the maximum, the insertion point equals the array length. An empty array gives insertion point 0 and range `(0, 0)`.
-
-The [delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) uses `[9, 10, 10, 10, 12, 14]` to select the three deliveries at minute 10 and add up their weights.
-
-For a string lookup in records sorted by name, try [`equal_range_by` in the v0.14.0 development build](/en/examples/preview/#look-up-line-numbers-by-name).
-
-## Count stock movements by warehouse
 
 Warehouses 11 and 12 both show a net change of zero. Which one has stock records? Get the [v0.13.0 examples](/en/guide/getting-started/#repository-examples) and run the [inventory lookup](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/lookup_field.ceru).
 
@@ -73,7 +75,7 @@ Warehouses 11 and 12 both show a net change of zero. Which one has stock records
 cerune run examples/lookup_field.ceru
 ```
 
-The warehouse IDs are sorted in ascending order, `[4, 10, 10, 10, 12, 12]`. The corresponding changes in stock are `[1, 4, -3, 8, 2, -2]`. When `ordered::equal_range(borrow ids, key)` returns `(first, limit)`, the row count is `limit - first`. Add the changes from index `first` up to but excluding `limit`.
+The warehouse IDs are sorted in ascending order, `[4, 10, 10, 10, 12, 12]`. The corresponding changes in stock are `[1, 4, -3, 8, 2, -2]`. Use the pair returned by `ordered::equal_range(borrow ids, key)` to add the changes from index `first` up to but excluding `limit`.
 
 | Warehouse | Matching range | Changes in units | `rows` | `net` |
 | --- | --- | --- | ---: | ---: |
@@ -83,11 +85,15 @@ The warehouse IDs are sorted in ascending order, `[4, 10, 10, 10, 12, 12]`. The 
 
 Warehouse 12 received two units and shipped two. The table covers the three valid IDs in the output. The other lines report `invalid format` for `未定` (undecided) and `out of range` for an ID too large for `u64`.
 
-The [map and set in the development build](/en/reference/development/#look-up-stock-by-warehouse-id) let you save totals by warehouse ID and check which warehouses have records.
+The [map and set in the development build](/en/reference/development/#maps-and-sets) let you save totals by warehouse ID and check which warehouses have records.
 
-## Find a sequence of consecutive elements
+The [delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) uses `[9, 10, 10, 10, 12, 14]` to select the three deliveries at minute 10 and add up their weights.
 
-`find_range` returns the start of the match and the position just after the last matching element. A result of `(1, 3)` covers indices 1 and 2.
+For a string lookup in records sorted by name, try [`equal_range_by` in the v0.14.0 development build](/en/examples/preview/#binary-search-with-a-comparison-function).
+
+## Searching for a contiguous sequence
+
+The `find_range` function returns the first contiguous match in `Some`. The pair gives the start of the match and the position just after its last element. A result of `(1, 3)` covers indices 1 and 2.
 
 ```cerune title="pattern.ceru"
 import "std:collections::search" as search;
@@ -109,7 +115,9 @@ Some{value: (0, 0)}
 
 The second search borrows `[4, 2, 7]` starting at index 3 of the original array. The match begins at the start of that slice, so the result is `(0, 2)`. An empty search sequence matches at `(0, 0)` even in an empty input.
 
-## Take items out in arrival order
+## First-in, first-out queues
+
+A **first-in, first-out** (FIFO) queue removes items in the order they were added. The `plan_push` and `plan_pop` functions calculate which slot to use and what the next state will be. The caller supplies the array and reads or writes that slot.
 
 `fifo::start` returns an empty queue state with capacity equal to the length of the borrowed range. Keep using that same range. The example stores the number 17 in a single slot and then takes it out.
 

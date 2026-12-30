@@ -1,13 +1,13 @@
 ---
 title: Language rules and program meaning
-description: Change the quantity in an order and compare prices to see what syntax, static semantics and dynamic semantics specify.
+description: Learn what syntax, static semantics and dynamic semantics specify, then see how the order of assignments and print statements affects the output.
 ---
 
 ## How it works
 
-Three items cost 11 and four cost 14. When you add one item, where does the program keep the quantity and when does it update that value?
+**Syntax** specifies how to write a program. **Semantics** specifies what its expressions and statements mean. **Static semantics** covers properties that can be checked before execution, such as which declaration a name refers to and what type an expression has. **Dynamic semantics** describes how a program computes values, updates variables and produces output as it runs.
 
-A language designer decides how to write a program and how to interpret it. The rules that give a program meaning are its **semantics**.
+Consider adding one item to an order. What questions does each set of rules answer?
 
 | Rules | Questions about the order |
 | --- | --- |

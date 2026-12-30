@@ -1,17 +1,17 @@
 ---
-title: Object-oriented programming with parcel values and operations
-description: Keep a parcel ID while changing its packed weight. Group the type and functions in a module and try dot calls in the development build.
+title: Object-oriented programming with types and functions
+description: Model an object with a type and operations, trace value copies, choose what to export and see how dot calls resolve in the development build.
 sidebar:
   label: Object-oriented programming
 ---
 
-Add 50 g of packaging to the first of our [five parcels](/en/paradigms/overview/), which weighs 500 g. Its ID stays 42. Does it exceed the 500 g limit before packing? What about afterwards?
+**Object-oriented programming** starts with the objects in a problem, the information each one holds and the operations it offers. For each operation, decide which values can change and which should stay the same. Naming the operation lets callers use it without repeating the steps.
 
-In object-oriented programming you consider each object, the information it holds and the operations it offers. Here a parcel has an ID and a weight. We want two operations on one parcel, packing it and testing its weight.
+In Cerune v0.13.0, put the information in the fields of a [named product type](/en/reference/product-types/). Define operations as functions that take a value of that type. A module can export the type and its functions together.
 
-## Take a parcel and return a new one
+## Value updates and copies
 
-In Cerune v0.13.0, the [named product type](/en/reference/product-types/) `Parcel` holds the data. Each operation is a function that takes a `Parcel` as its first argument.
+Packing a parcel preserves its ID and adds the weight of the packaging. The `Parcel` type holds the ID and weight. The `pack` function returns a new value, and `is_heavy` tests whether the weight exceeds 500 g. Both take a `Parcel` as their first argument.
 
 ```cerune title="style_parcel.ceru"
 type Parcel {
@@ -42,24 +42,30 @@ cerune run style_parcel.ceru
 (42, 550, true)
 ```
 
-The [update expression](/en/reference/product-types/) in `pack` uses `..parcel` to copy the original value and then replaces just `grams`. Both `packed` and `original` have ID 42. Printing both values after packing lets you compare the original 500 g with the new 550 g.
+The update expression in `pack` uses `..parcel` to copy the original value and replaces only `grams`. Both `original` and `packed` describe parcel 42. Keeping both values lets you compare the weight before packing, 500 g, with the weight after packing, 550 g.
 
-Putting the rule in `is_heavy` lets label printing and pricing use the same test. If you replace the first parcel with `packed`, the number of parcels over the limit rises from three to four.
+If label printing and pricing both call `is_heavy`, you can change the cutoff in one place. Packing the first parcel in the [counting example](/en/paradigms/overview/) raises the number over the limit from three to four.
 
-## Choose the operations to expose from a module
+## Exporting types and functions from a module
 
-To reuse these operations, move the type and both function definitions to `packing.ceru`. Put `pub` before each definition. Start the original file with `import "packing.ceru" as packing;` and use the following names there.
+To use these definitions in other files, move the type and both functions to `packing.ceru`. Put `pub` at the start of each declaration and add `import "packing.ceru" as packing;` at the top of the original file. Use these names in the calling code.
 
-| Purpose | Original name | After importing |
+| Task | Name in the module | Name after import |
 | --- | --- | --- |
 | Create a parcel | `Parcel` | `packing::Parcel` |
 | Pack it | `pack` | `packing::pack` |
 | Test its weight | `is_heavy` | `packing::is_heavy` |
 
-You can keep helper functions local to the [module](/en/reference/modules/) by omitting `pub`. In v0.13.0, `pub type` exposes every field. Callers can construct parcels with weights of their own choosing. If you need to validate weights, decide where to check each source of input.
+Omit `pub` on helpers used only inside the [module](/en/reference/modules/). In v0.13.0, `pub type` exposes every field. Callers can construct parcels by supplying `grams` directly. If weights must fall within a range, one approach is to call the same validation function wherever you receive an external value.
 
-## Chain operations in the development build
+## Dot notation and function calls in the development build
 
-With [dot calls in the v0.14.0 development build](/en/examples/preview/#put-the-first-argument-before-the-dot), the original single-file example can use `original.pack(50).is_heavy()` for `is_heavy(pack(original, 50))`. In both forms, `pack` returns a parcel first, then `is_heavy` receives that parcel and returns `true`.
+With [dot notation in the v0.14.0 development build](/en/examples/preview/#dot-notation-and-the-first-argument), Cerune evaluates the expression before the dot once and passes the result as the first argument. It evaluates the remaining arguments from left to right. Here is how to read each expression in the original single-file example.
 
-The expression `packed.grams` reads a field. For `packed.is_heavy()`, Cerune [looks up the function name](/en/internals/components/#name-resolution) and calls `is_heavy(packed)`. If boxes need a different rule, give that function a name such as `box_is_heavy`. Selecting among methods of the same name by type is still under consideration.
+| Expression | Operation |
+| --- | --- |
+| `packed.grams` | Read the `grams` field. |
+| `packed.is_heavy()` | Call `is_heavy(packed)`. |
+| `original.pack(50).is_heavy()` | Evaluate `is_heavy(pack(original, 50))` to get `true`. |
+
+Cerune looks up the function name using the rules for an ordinary call. If boxes need a different test, give that function a name such as `box_is_heavy` to specify which one to call. Selecting among methods of the same name by the type of the first argument is still under consideration.

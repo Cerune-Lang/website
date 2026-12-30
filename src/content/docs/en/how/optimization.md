@@ -1,13 +1,15 @@
 ---
 title: Optimization and preserving meaning
-description: Compare a unit price the compiler can compute in advance with expressions that can fail at runtime.
+description: See how constant folding reduces the work a program does at runtime and compare each branch’s output and error conditions before and after optimization.
 ---
 
 ## How it works
 
-Suppose the unit price of 3 consists of 1 for materials and 2 for labor. The quantity varies with each order, but `1 + 2` always gives `3`. A compiler can evaluate this expression ahead of time and replace it with the result. This [optimization](/en/internals/components/#optimization) is called **constant folding**. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl04.html#trivial-constant-folding) shows another example.
+During [optimization](/en/internals/components/#optimization), a compiler rewrites a program to improve performance or reduce memory use while preserving the behavior the language specifies. If the value of an expression is known at compile time, the compiler can evaluate it and replace it with the result. This technique is called **constant folding**. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl04.html#trivial-constant-folding) shows how it works.
 
-An optimization must preserve the behavior the language promises. Imagine adding a fee calculation to the [discount branch](/en/how/flow/) that runs only for discounted orders. If that calculation can fail, moving it ahead of the test could make full-price orders fail too. To check that a transformation preserves meaning, compare what each path prints and where execution stops.
+Suppose the unit price includes 1 for materials and 2 for labor. The compiler can replace `1 + 2` with `3` regardless of the quantity ordered.
+
+Now imagine adding a fee calculation to the [discount branch](/en/how/flow/) that runs only for discounted orders. If that calculation can fail, moving it ahead of the test could make full-price orders fail too. To check that a transformation preserves meaning, compare what each path prints and where execution stops.
 
 ## SSA and constant folding in Cerune
 

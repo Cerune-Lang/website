@@ -1,21 +1,19 @@
 ---
 title: Code generation
-description: Follow a price calculation into x86-64 instructions, compare how two targets pass an argument and see how the generated code checks for overflow.
+description: See how a compiler generates x86-64 instructions, passes arguments on two targets and checks for integer overflow.
 ---
 
 ## How it works
 
-The base charge is 2 and each item costs 3. Four items cost 14 in total. How can a CPU evaluate the expression `2 + units * 3` from [Optimization](/en/how/optimization/)?
-
 The **back end** is the part of a compiler that translates an intermediate representation into code for a target CPU or virtual machine. This translation is called [code generation](/en/internals/components/#codegen).
 
-During [instruction selection](https://llvm.org/docs/CodeGenerator.html), the compiler chooses instructions for each calculation. For example, it can use a multiply instruction for `units * 3` and an add instruction to add `2` to the product. If the language requires execution to stop on integer overflow, the generated code must handle that case too.
+During [instruction selection](https://llvm.org/docs/CodeGenerator.html), the compiler chooses instructions for each calculation. For the expression `2 + units * 3` from [Optimization](/en/how/optimization/), it can use a multiply instruction for `units * 3` and an add instruction to add `2` to the product. If the language requires execution to stop on integer overflow, the generated code must handle that case too.
 
 A **register** is a storage location in the CPU. The caller and the function agree on where to pass arguments and return values. This agreement is part of the **calling convention**. Different operating systems can use different conventions on the same CPU.
 
 ## Code generation in Cerune v0.13.0
 
-Save the original price calculation as `price.ceru`.
+Save the following program as `price.ceru`. It calculates the cost of four items at 3 each plus a base charge of 2.
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {

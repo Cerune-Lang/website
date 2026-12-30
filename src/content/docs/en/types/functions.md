@@ -1,13 +1,33 @@
 ---
 title: Function types and generics
-description: Pass a weight test or a tracking code test to a function that checks two parcels. See how Cerune infers a type and where it reports conflicting arguments.
+description: How Cerune types function values, infers type arguments from data and functions, and checks constraints on type parameters.
 ---
 
-Do both parcels weigh over 500 g? Do both have a tracking code? Each question asks whether two values pass the same test. Give `both` the two values and a function that performs the test.
+A **function type** specifies the types and order of the parameters and the return type. **Generics** let you define functions and types that take type arguments. Together, they let callers choose both the type of data and the function to apply while reusing the same procedure.
 
-## Choose a test
+## Function values and calls
 
-Save this as `types_functions.ceru` and run it with Cerune v0.13.0.
+The type `fn(i64) -> bool` describes a function that accepts one `i64` and returns a `bool`. A parameter of this type accepts a named function or closure with a matching signature. A **closure** is an anonymous function that captures values from surrounding variables when you create it. For example, a closure that captures a weight limit needs only the weight as an argument when you call it.
+
+| Notation | Meaning |
+| --- | --- |
+| `fn test` | Get the named function `test` as a [function value](/en/reference/functions/). |
+| `test(x)` | Call a function by name. |
+| `invoke(f, x)` | Call the function held by a variable or parameter `f`. |
+
+The expression `fn test` requires a Cerune function with concrete types and by-value parameters. The entry point `main` is excluded. For a generic function, a function that borrows an argument or an external function, define a wrapper with concrete, by-value parameters and pass the wrapper.
+
+## Type parameters and type arguments
+
+A **type parameter** such as `T` stands for a type in a declaration. The type supplied for `T` at a call is a **type argument**. For instance, when `T` is `string`, a function of type `fn(T) -> bool` accepts one string. The ability to apply one definition to several types is called **parametric polymorphism**.
+
+- Every occurrence of `T` in a single call must agree on one type. The compiler can infer it from the data arguments and from the parameter and return types of functions passed as arguments.
+- To supply type arguments explicitly, list them in declaration order inside `::<...>`. The compiler [specializes the function](/en/internals/components/#generics) and checks its body for each combination of types in use.
+- [Type constraints](/en/reference/generics/) apply to inferred and explicit types alike. Use `T: Integer` for integers, `T: Float` for floating-point types or `T: Number` for either.
+
+## Predicates and type argument inference
+
+The function `both` checks whether two values pass the same test. The types of `first` and `second` must match the input type of the predicate `test`. All three positions use `T`. Save the code as `types_functions.ceru` and run it with Cerune v0.13.0.
 
 ```cerune title="types_functions.ceru"
 fn both<T>(first: T, second: T, test: fn(T) -> bool) -> bool {
@@ -35,25 +55,20 @@ true
 false
 ```
 
-Both 550 g and 700 g exceed 500 g. The second tracking code is the empty string `""`, so the second call returns `false`.
+| Values passed | Inferred `T` | Predicate type | Result |
+| --- | --- | --- | --- |
+| `550i64` and `700i64` | `i64` | `fn(i64) -> bool` | `true` because both parcels weigh more than 500 g |
+| `"A12"` and `""` | `string` | `fn(string) -> bool` | `false` because the second tracking code is empty |
 
-The expression `is_heavy(550)` calls the function immediately and returns `true`. Writing `fn is_heavy` [passes the function itself as a value](/en/reference/functions/). Inside `both`, `invoke(test, first)` calls that function. The [right side of `&&`](/en/how/evaluation/) checks the second value only if the first passes.
+You can also write the first call as `both::<i64>(550, 700, fn is_heavy)`. The expression `fn is_heavy` supplies a function value. The call `is_heavy(550)` yields the result `true`.
 
-## What does T stand for in each call?
+### Conflicting type arguments and constraint violations
 
-The `T` in `both<T>` is a type parameter. The function type `fn(T) -> bool` describes a function that accepts one value of type `T` and returns a Boolean. Within one call, `first` and `second` must both have the type that `test` accepts.
+Try these changes independently on the original code and check the diagnostics.
 
-| Values passed | Inferred `T` | Type of the test function |
-| --- | --- | --- |
-| `550i64` and `700i64` | `i64` | `fn(i64) -> bool` |
-| `"A12"` and `""` | `string` | `fn(string) -> bool` |
+- On line 13, replace `fn is_heavy` with `fn has_code`. Cerune reports `conflicting arguments for T` at `13:28`. The weights imply `i64` and the predicate expects `string`.
+- In the declaration, change `both<T>` to `both<T: Number>`. The call with tracking codes on line 14 now produces `T requires Number, found string`.
 
-[Generics](/en/reference/generics/) let you define one function that applies the same steps to values of several types. This is called parametric polymorphism. Cerune [creates a version for each type you use](/en/internals/components/#generics). You can specify the type in the first call with `both::<i64>(550, 700, fn is_heavy)` and get the same result.
+### Predicate evaluation order
 
-## Try the tracking code test on weights
-
-Replace `fn is_heavy` in the first `print` with `fn has_code`. The position `13:28` points to the start of `fn has_code`. The weights give `i64` for `T`, while the test function requires `string`. Cerune reports `conflicting arguments for T`.
-
-Restore `fn is_heavy` and change `550i64` to `500i64`. The first test returns `false`, so `both` has its answer before checking the 700 g parcel.
-
-Next, [keep a copy of the readings before reweighing a parcel](/en/types/ownership/).
+Change `550i64` to `500i64` in the original code. Now `invoke(test, first)` returns `false`. Because `&&` uses [short-circuit evaluation](/en/how/evaluation/), the second test runs only when the first returns `true`. Add `print(grams);` just before the `return` in `is_heavy` to see that the only weight printed is 500.

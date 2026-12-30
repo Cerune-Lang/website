@@ -1,30 +1,38 @@
 ---
-title: Count the parcels or keep their weights?
-description: Compare a loop and filter on five parcels. Change the array limit to see where the calculation stops.
+title: Memory use in aggregation and filtering
+description: Compare a counting loop and filter with the same predicate. See how copying a return value affects the space needed for dynamic arrays.
 sidebar:
-  label: Comparing memory use
+  label: Aggregation and memory
 ---
 
 import ParcelLimits from '../../../../components/ParcelLimits.astro';
 
-How many parcels need an extra check? The front desk only needs a count. At the inspection table we also want a list of weights over 500 g in arrival order.
+**Aggregation** computes a summary such as a count or a sum from several values. To keep a count, you can increment one counter for each match. **Filtering** selects the elements that satisfy a condition. If you need to use each value later, you also need to decide where to store the results.
+
+In Cerune, you can pass the same predicate to both operations. Here we compare a loop that returns a count with `filter` in the development build, which returns a new array of matches. To work out how much memory each needs, follow which values stay in use and for how long.
+
+## Return types and retained values
+
+Parcels over 500 g need an extra check. The front desk needs the count. The inspection table needs each qualifying weight in arrival order.
 
 | Weight | 500 g | 550 g | 700 g | 480 g | 550 g |
 | --- | --- | --- | --- | --- | --- |
 | Running count | 0 | 1 | 2 | 2 | 3 |
 | Append to list | — | 550 | 700 | — | 550 |
 
-Each approach calls the predicate `heavy` five times if it gets through all five parcels. The loop updates a count. The `filter` function keeps each qualifying weight in a new array. The last parcel weighs the same as the second one, so 550 appears twice.
+Both approaches call the predicate `heavy` five times when they finish all five parcels. The loop returns the integer `3`. The `filter` function returns the dynamic array `[550, 700, 550]`. The two parcels weighing 550 g each contribute a value, so the array has length 3.
 
-## What one more byte buys
+## Dynamic array limits and copies
 
-We reconstructed the array contents from the output and stop locations recorded by the development compiler for the [parcel example](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/parcel_types.ceru). The dynamic array limit is set before each run. Compare the runs at 47 and 48 bytes. A dash means the slot has yet to be allocated.
+The `--array-heap-limit` option sets a byte limit on storage in use at the same time for dynamic array elements. This includes reserved slots. The `count_heavy` function borrows a fixed array, so it prints `3` even with a limit of zero. Next, `filter` starts storing weights in a dynamic array.
+
+The diagram uses the output and stop locations from [the parcel example on the development build](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/parcel_types.ceru) to show which weights the program could store. Switch between 47 and 48 bytes. A dash means the slot has yet to be allocated.
 
 <ParcelLimits en />
 
-The `count_heavy` function borrows a fixed array, so it prints `3` even at a limit of zero. Then `filter` collects the weights in a dynamic array.
+Each `i64` takes 8 bytes here. [This version of `filter`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L24-L39) reserves one slot for the first match and grows the work array to three slots for the next one. During the copy, the three slots in the work array and three in the return value must coexist. That takes `(3 + 3) × 8 = 48` bytes.
 
-Each `i64` takes 8 bytes. The [implementation of `filter`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L24-L39) reserves one slot for the first match and grows the work array to three slots for the next one. The three slots in the work array and three in the return value must coexist during the copy. That takes `(3 + 3) × 8 = 48` bytes. The 48-byte diagram shows the arrays just after the copy. When the function returns, it frees the work array, leaving 24 bytes of elements in `selected`.
+The 48-byte diagram shows the arrays just after the copy. When the function returns, it frees the work array, leaving 24 bytes of elements in `selected`.
 
 | Limit | Parcels tested by `filter` | What happens |
 | --- | --- | --- |
@@ -33,11 +41,11 @@ Each `i64` takes 8 bytes. The [implementation of `filter`](https://github.com/Ce
 | 24–47 bytes | 5 | After collecting three weights, the copy at `return results` fails. |
 | 48 bytes | 5 | The program prints the list and confirms that its length is 3. |
 
-## Run both with the same predicate
+## Comparing implementations with the same input and predicate
 
-You can try [the loop on v0.13.0](/en/paradigms/overview/). This next example uses type aliases and `filter`. Follow the instructions to [run the development compiler from source](/en/examples/preview/#run-the-development-compiler-from-source) and save the file alongside `Cargo.toml`.
+The [loop for v0.13.0](/en/paradigms/overview/) tests the weight directly. The comparison below uses type aliases and `filter`. Follow the instructions to [run the development compiler from source](/en/examples/preview/#run-the-development-compiler-from-source) and save the file alongside `Cargo.toml`.
 
-The [type aliases](/en/reference/development/#name-existing-types) give `i64` the name `Mass`. A `Predicate<Mass>` takes one weight and returns a `bool`. Both calls use [`borrow`](/en/types/ownership/) to read the same input.
+The [type aliases](/en/reference/development/#type-aliases-and-type-arguments) give `i64` the name `Mass`. A `Predicate<Mass>` takes one weight and returns a `bool`. A `Batch<Mass>` represents an array of weights. Both calls use `borrow` to read the same input.
 
 ```cerune title="parcel_types.ceru"
 import "std:collections::transform" as transform;
@@ -77,12 +85,10 @@ cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 48
 3
 ```
 
-Lower the limit to 47 bytes.
+Now lower the limit to 47 bytes.
 
 ```sh
 cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 47 --diagnostic-format runtime-v1
 ```
 
-The first `3` stays on standard output. The diagnostic reports `code=allocation-limit-exceeded`. At 23 bytes, the reason is the same, but the location moves from [`return results`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L38) to [`array_reserve`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L33).
-
-[Compare measured times](/en/examples/preview/#count-parcels-or-keep-their-weights) · [Change declarations and conditions](/en/syntax/playground/) · [What the runtime does](/en/internals/components/#runtime)
+The first `3` stays on standard output. The diagnostic reports `code=allocation-limit-exceeded`. At 23 bytes, the reason is the same, but the location moves from `return results` to `array_reserve`. To compare execution times too, see the [measurements for the same parcels](/en/examples/preview/#counting-in-a-loop-and-collecting-matches-with-filter).

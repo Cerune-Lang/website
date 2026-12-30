@@ -3,9 +3,15 @@ title: Generics and type constraints
 description: Check integer and floating-point ranges with the same function and declare an enum with a type parameter.
 ---
 
-Generics let you define a function or type once. The compiler [instantiates it](/en/internals/components/#generics) for the types you supply. This example checks the volume setting from 0 to 100 and the gain from 0.0 to 1.0 with the same function.
+**Generics** let you define functions and types using type parameters such as `T`. Each occurrence of the same parameter stands for the same type in a given use. The compiler [instantiates the definition](/en/internals/components/#generics) with the types determined at the call or other point of use.
 
-## Check a numeric range
+## Type argument inference and constraints
+
+`T: Number` accepts the eight integer types, `f32` and `f64`. Use `Integer` for integers only or `Float` for floating-point types only. For example, a function that extracts the low bit with a bitwise operation can use `T: Integer`.
+
+The compiler applies the constraint to both inferred and explicit types. It checks the function body for each type used in a call. For fixed arrays the compiler can [infer both the element type and the length](/en/reference/functions/#functions-with-type-and-array-length-parameters).
+
+The `accepts` function below uses one numeric type for the value and both limits. It checks volume against a range of 0 to 100 and gain against a range of 0.0 to 1.0.
 
 ```cerune title="limits.ceru"
 type Limits<T: Number> {
@@ -33,11 +39,9 @@ The volume of `120` exceeds the upper limit, so the first line reads `false`. Th
 | `accepts(120u8, volume)` | The compiler infers `u8` for `T` from the arguments |
 | `accepts::<f64>(0.5, gain)` | The caller specifies `f64` for `T` |
 
-`T: Number` accepts the eight integer types, `f32` and `f64`. Use `Integer` for integers only or `Float` for floating-point types only. For example, a function that extracts the low bit with a bitwise operation can use `T: Integer`.
+## Enums with type parameters
 
-The compiler applies the constraint to both inferred and explicit types. It checks the function body for each type used in a call. For fixed arrays the compiler can [infer both the element type and the length](/en/reference/functions/#functions-with-type-and-array-length-parameters).
-
-## Give an enum the type of a measurement
+An `enum` can declare a type parameter for the value a variant carries. Here the `Sample` variant of `Reading<T>` holds a measurement of type `T`. Use `match` to check whether a reading is available.
 
 ```cerune title="sensor.ceru"
 enum Reading<T> {

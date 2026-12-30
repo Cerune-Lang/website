@@ -1,13 +1,15 @@
 ---
-title: ファイルの名前と中身を調べる
-description: パスの区切りを選んでファイル名と拡張子を取り出し、バイト列からリトルエンディアンの整数を読みます。
+title: パスとバイト列の処理
+description: パスの区切りと拡張子の規則、バイト列の検索位置、リトルエンディアンの読み方と範囲外の扱いを説明します。
 ---
 
-潮位の記録 `tide.bin` を例に、名前と先頭の7バイトを調べます。文字列と配列にデータを入れてあるので、[Cerune v0.13.0](/guide/getting-started/) と試したい例の `.ceru` ファイルだけで実行できます。
+`std:path` はパスを文字列として受け取り、指定した区切りに従ってファイル名や拡張子を取り出します。`std:bytes` は `u8` の配列を受け取り、指定したバイト列の位置を探したり、複数のバイトを一つの整数として読んだりします。
 
-## パスの区切りを選ぶ
+## パスの区切りと拡張子
 
 [`std:path`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/path.ceru) には入力元の書き方に合う区切りを指定します。`/` だけで区切る一覧には `Slash`、Windows のパスのように `\` も区切りとして扱う場合には `SlashOrBackslash` を使います。
+
+以下では潮位の記録 `tide.bin` を例にします。パスと先頭の 7 バイトはソース中に用意してあるので、[Cerune v0.13.0](/guide/getting-started/) と各例の `.ceru` ファイルだけで試せます。
 
 ```cerune title="inspect_name.ceru"
 import "std:path" as path;
@@ -39,7 +41,9 @@ None{}
 
 `extension` はファイル名の最後のドットより後を返します。`tide.bin` なら `bin`、`map.tar.gz` なら `gz` です。先頭にだけドットがある `.profile` や、ドットで終わる `tide.` の拡張子は `None{}` です。`logs/` は末尾が区切りなので、ファイル名も `None{}` になります。
 
-## 改行の後の2バイトを読む
+## バイト列の検索とリトルエンディアン
+
+[`bytes::find`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes.ceru) は渡した範囲の先頭を 0 とし、最初に一致した位置を `Option<i64>` で返します。`read_le` は指定した位置から 1〜8 バイトを読み、`Option<u64>` を返します。リトルエンディアンでは下位のバイトが先に来るので、2 バイトなら最初の値に次の値の 256 倍を足します。
 
 この例ではファイルの先頭に観測地点の名前、改行、1ブロックのバイト数を順に記録します。位置は 0 から数えます。
 
@@ -82,11 +86,13 @@ Some{value: 4}
 [0, 4]
 ```
 
-[`bytes::find`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes.ceru) は最初に一致した位置を `Option<i64>` で返します。「港」は1文字で3バイトなので `end` は `3` です。改行の2バイトを足すと読み始めは `5` になります。検索位置は渡した範囲の先頭から数えるので、`header[3 .. 7]` で改行を探すと `0` です。
+「港」は 1 文字で 3 バイトなので `end` は `3` です。改行の 2 バイトを足すと読み始めは `5` になります。`header[3 .. 7]` の範囲で改行を探すと、その先頭で一致するため結果は `0` です。
 
-`read_le` はリトルエンディアンで1〜8バイトを読み、`Option<u64>` を返します。2バイトなら最初の値に次の値の256倍を足します。`[0, 4]` は `0 + 4 × 256 = 1024`、順を逆にした `[4, 0]` は `4` です。最後の行では [`units::BYTES_PER_KIB`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes_units.ceru) の値（1 KiB は 1024 バイト）を `u16` に変換し、`encode_u16_le` で元の並び `[0, 4]` に戻します。
+`[0, 4]` は `0 + 4 × 256 = 1024`、順を逆にした `[4, 0]` は `4` です。最後の行では [`units::BYTES_PER_KIB`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes_units.ceru) の値（1 KiB は 1024 バイト）を `u16` に変換し、`encode_u16_le` で元の並び `[0, 4]` に戻します。
 
-## 長さが足りないとき
+## 読み取り範囲の検査と None
+
+`read_le` は開始位置が負の場合、幅が 1〜8 バイトの範囲を外れる場合、または指定した幅のデータがそろわない場合に `None` を返します。
 
 - `header[0 .. 6]` には改行の後に1バイトだけ残ります。`read_le` は2バイト読めないため `None{}` を返します。
 - `header[0 .. 3]` には「港」だけが入っています。改行が見つからず、[`?`](/reference/results/) がその場で `None{}` を呼び出し元に返します。
