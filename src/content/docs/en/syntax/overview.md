@@ -1,13 +1,58 @@
 ---
-title: Choose a syntax profile
-description: Count parcels over 500 g and see where let, infer, block indentation and parentheses around conditions apply.
+title: Syntax profiles
+description: A syntax profile specifies which forms of a declaration, block or condition a Cerune project accepts. Learn which choices affect spelling and which affect execution.
 ---
 
-You can start a counter with `mut count: = 0;` or `let mut count: infer = 0;`. Both declarations give you an integer that starts at `0` and can change as you count parcels. A syntax profile lets a project choose which of the spellings allowed by Cerune's grammar to use.
+A **syntax profile** specifies which ways of writing the same operation a project accepts. For example, starting every declaration with `let` makes new names easy to spot among assignments. A team that prefers shorter declarations can omit `let` and use the `:` after the name to recognize a declaration.
 
-## Count parcels over 500 g
+## Grammar and project rules
 
-Run this program with [the v0.13.0 release](/en/guide/getting-started/). The loop borrows the [array](/en/reference/arrays/) with `borrow weights`. On each pass through `for`, `grams` holds the next weight. Each time the `if` condition holds, the loop adds one to `count`.
+Cerune’s grammar determines which forms a program can use. The `[syntax]` section of `Cerune.toml` lets a project choose among those forms. Leave a setting out to allow either form at each occurrence.
+
+| Setting | Choice | Availability |
+| --- | --- | --- |
+| `let` | Include or omit `let` at the start of a declaration | Since v0.13.0 |
+| `infer` | Include or omit `infer` after `:` when Cerune infers the type | Since v0.13.0 |
+| `blocks` | Enclose the body in braces or end the header with `:` and indent the body | v0.14.0 development build |
+| `conditions` | Enclose the whole condition in parentheses or omit the optional outer parentheses | v0.14.0 development build |
+
+[Project checks](/en/syntax/projects/) compare the source with these rules. The [formatter](/en/syntax/formatting/) uses the same rules to edit the source. All the forms follow the same rules for [type inference](/en/types/overview/), variable scope and evaluation order.
+
+## Declarations and type inference
+
+In all four declarations below, Cerune infers that `count` has type `i64` from the initial value `0`. You can choose whether to include `let` and `infer` independently.
+
+| Start of declaration | Omit `infer` | Include `infer` |
+| --- | --- | --- |
+| Omit `let` | `mut count: = 0;` | `mut count: infer = 0;` |
+| Include `let` | `let mut count: = 0;` | `let mut count: infer = 0;` |
+
+`mut` lets you assign a new value to `count` later. The `:` in `count: = 0;` marks a declaration even when you omit `let`. The statement `count = 0;` assigns a value to an existing variable.
+
+- Only the `let` setting applies to a declaration that names its type, such as `let mut count: i64 = 0;`. Parameters and constants follow their own declaration rules.
+- When you name the elements of a tuple with `(x, y): = pair;`, `let` goes before `(` and `infer` goes after `):`.
+- Both settings apply to variables declared in a `for` initializer. In `for (i:, grams: in borrow weights)`, the index `i` and the element `grams` each have their own declaration.
+- In a `binding-else` declaration that extracts fields from an enum value, the `let` setting applies to the start of the declaration. In the pattern `E::A { x: n }`, `x: n` binds the value of field `x` to the name `n`. It keeps that form under every `infer` setting.
+
+## Blocks and conditions
+
+The v0.13.0 release already accepts both `if grams > 500` and `if (grams > 500)`. In the v0.14.0 development build, `if (grams > 500):` combines parentheses around a condition with a `:` introducing an indented body. The `conditions` setting applies to the condition and `blocks` to the body.
+
+| Construct | `conditions` | `blocks` |
+| --- | --- | --- |
+| `if` statement and `else if` | The whole condition | Each branch, including `else` |
+| `if` expression and its `else if` branches | The whole condition | Braces enclose the value in each branch |
+| `while` | The whole condition | Loop body |
+| `for` | The header requires parentheses | Loop body |
+| Named functions, including `const fn` | The parameter list requires parentheses | Function body |
+
+`blocks` applies to bodies that contain at least one statement. This includes the `else` clause that runs when a pattern fails to match in a `binding-else` declaration. Write an empty body as `{}`. Anonymous functions and `match` retain their braces.
+
+Use spaces for indentation. The first statement starts farther to the right than the header. Align subsequent statements at the same level. Cerune skips blank lines and lines containing only comments when it reads the indentation of the next statement. Assignments and function calls used as statements still end with `;`. The formatter uses four spaces per level.
+
+## Declarations and reassignment
+
+This program counts parcels over 500 g with the [v0.13.0 release](/en/guide/getting-started/). The loop borrows the array with `borrow weights`. Each time through the loop, `grams` holds the next weight.
 
 ```cerune title="syntax_count.ceru"
 weights: = [500, 550, 700, 480, 550];
@@ -28,26 +73,13 @@ cerune run syntax_count.ceru
 3
 ```
 
-The first parcel weighs exactly 500 g, so the loop skips it. Both 550 g parcels count. Together with the 700 g parcel, that makes three.
+The parcel weighing exactly 500 g falls outside the count. Both 550 g parcels qualify, as does the 700 g parcel, for a total of three.
 
-## Choose the words in a declaration
+Replace line 2 with any of the four declarations in the table. The result is always `3`. Now remove `mut`. Cerune points to `count` on line 5 and reports an assignment to an immutable variable.
 
-Replace line 2 with any declaration in this table and run the program again. In v0.13.0 you can choose `let` and `infer` independently.
+## Indentation and block membership
 
-| Start of declaration | Omit `infer` | Write `infer` |
-| --- | --- | --- |
-| Omit `let` | `mut count: = 0;` | `mut count: infer = 0;` |
-| Write `let` | `let mut count: = 0;` | `let mut count: infer = 0;` |
-
-`let` marks the start of the declaration. After `:`, `infer` asks the compiler to work out the type. Omitting it gives the same type here, `i64`, inferred from the initial value `0`. When you name the type in `let mut count: i64 = 0;`, only the `let` setting applies.
-
-All four declarations use `mut` so the loop can assign a new value to `count`. Try removing `mut` from line 2. The compiler points to `count` on line 5 and reports an assignment to an immutable variable. Put `mut` back before continuing.
-
-The declaration of `grams` in the `for` loop also accepts `let` and `infer`. In that case the array elements determine the type.
-
-## Choose how to write blocks and conditions
-
-The [v0.14.0 development build](/en/examples/preview/#run-the-development-compiler-from-source) adds `blocks` and `conditions`. Here is the same loop with `let`, `infer`, indentation and parentheses. Save the file next to `Cargo.toml`.
+[Set up the v0.14.0 development compiler](/en/examples/preview/#run-the-development-compiler-from-source) and save this file next to `Cargo.toml`. The declarations now include `let` and `infer`, parentheses enclose the condition, and indentation marks each body.
 
 ```cerune title="syntax_indent.ceru"
 let weights: infer = [500, 550, 700, 480, 550];
@@ -66,19 +98,8 @@ cargo run --locked --bin cerune -- run syntax_indent.ceru
 3
 ```
 
-- `blocks` chooses between braces and indentation for the bodies of statements such as `for` and `if`. Here each header ends in `:` and each level adds four spaces of indentation. `print(count);` lines up with `for`, so it runs once after the loop.
-- `conditions` controls parentheses around the whole condition in `if`, `else if` and `while`. Here they surround `grams > 500`. The parentheses in the `for` header and the call to `print(count)` stay in every profile.
+With `print(count);` aligned with `for`, the program prints once after the loop. Move the line four spaces to the right to align it with `if`. The program now prints after each parcel, giving `0`, `1`, `2`, `2` and `3` on successive lines.
 
-[Try the four settings](/en/syntax/playground/) to compare `Cerune.toml` with the formatted code. Change just `blocks` first, then just `conditions`.
+Move the line back and change `grams > 500` to `grams >= 500`. The first parcel now counts, so the result is `4`. Moving the statement changed how often it ran. Changing the comparison changed which parcels counted.
 
-## What changes the count?
-
-In the development example, move the final `print(count);` four spaces to the right so it lines up with `if`. It now runs inside the loop after each parcel, printing `0`, `1`, `2`, `2` and `3` on five lines. Move it back to the start of the line before the next experiment.
-
-In either program, replace `grams > 500` with `grams >= 500`. The first parcel now counts too, so the result is `4`.
-
-| What to explore | What to try with the parcels |
-| --- | --- |
-| [Types](/en/types/overview/) | Find out which values you can pass to a function that takes a weight. |
-| [Ways to count](/en/paradigms/overview/) | [Compare memory use](/en/paradigms/compare/) for a loop that keeps a count and a function that collects heavy parcels in a new array. |
-| Syntax profiles | [Check a project's spelling rules](/en/syntax/projects/) and [compare the order of evaluation before and after formatting](/en/syntax/formatting/). |
+The [syntax profile comparison](/en/syntax/playground/) lets you change one setting at a time and see which lines the formatter edits.

@@ -1,18 +1,19 @@
 ---
 title: v0.14.0 development reference
-description: Try type aliases, parcel filters, maps and sets for stock records, Unicode scalar values and parentheses around conditions.
+description: Type aliases, borrowed array fields, predicates, maps and sets, Unicode scalar iteration and syntax profiles in the v0.14.0 development build.
 ---
 
-import ProfileExample from '../../../../components/ProfileExample.astro';
 import ScalarReader from '../../../../components/ScalarReader.astro';
 
+This page describes additions under development since v0.13.0. Type aliases give existing types new names. Standard modules add operations on arrays and strings. Syntax profiles let a project choose among equivalent spellings.
+
 :::caution[Development build required]
-Follow [Run the development compiler from source](/en/examples/preview/#run-the-development-compiler-from-source) and check for `examples/inventory_map.ceru` in the checkout. Save each program under the filename shown in the directory containing `Cargo.toml`. With the published v0.13.0 compiler, try [catching a mix-up between IDs](/en/reference/types/#catch-a-mix-up-between-ids).
+Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and check for `examples/inventory_map.ceru` in the checkout. Save each example under the file name shown, next to `Cargo.toml`.
 :::
 
-## Name existing types
+## Type aliases and type arguments
 
-In a program that weighs parcels, use `Mass` for a weight in grams and `Batch<Mass>` for the weights you inspect together. A declaration of the form `type Name = Type;` gives an existing type an alias.
+A declaration of the form `type Name = Type;` gives an existing type another name. Values declared with the alias work with the same parameters and operations as the original type. For a generic alias, substitute the type argument into the right-hand side. Here `Mass` names the unit of weight in an array and in a predicate.
 
 | Declaration | Type at the point of use |
 | --- | --- |
@@ -22,9 +23,11 @@ In a program that weighs parcels, use `Mass` for a weight in grams and `Batch<Ma
 
 Supply a [type argument](/en/reference/generics/) for `T`. Since `Mass` and `i64` are the same type, you can pass `550i64` directly to `over_limit` below. To catch a mix-up between grams and kilograms, declare two [named product types](/en/reference/product-types/), `type Grams { value: i64 }` and `type Kilograms { value: i64 }`.
 
-## Select parcels by weight
+## Filtering and short-circuiting with predicates
 
-Parcels over 500 g require an extra check. A function that tests a weight and returns a Boolean is called a **predicate**. Pass the same predicate, `heavy`, to three functions in `std:collections::transform`.
+A **predicate** tests an element and returns a Boolean. In `std:collections::transform`, `filter`, `any` and `all` borrow an array and call a predicate of type `fn(T) -> bool` in input order. `filter` collects all matching items. `any` and `all` stop testing as soon as the answer is known.
+
+This example uses the same predicate, `heavy`, in three ways to check for parcels over 500 g.
 
 ```cerune title="weights.ceru"
 import "std:collections::transform" as items;
@@ -72,7 +75,9 @@ The `filter` result keeps both 550 g parcels. The first `true` decides `any` and
 
 Insert `print(grams);` just before `return` in `over_limit` to see the weights in the order shown in the table. [Short-circuit evaluation](/en/how/evaluation/) also skips tests once the answer is known. To collect indices in the original array, use [`positions_if`](/en/reference/collections/).
 
-## Find uses of a type name
+## Type alias definitions and references
+
+`emit-sources` records type alias declarations and references in JSON. In an editor, the Language Server Protocol (LSP) lets you navigate between the definition and its uses.
 
 Look for `Mass` in `weights.ceru`. It appears once in the parameter of `over_limit`, three times in the types of `weights`, `heavy` and `empty`, and once in `array_empty::<Mass>()`.
 
@@ -84,17 +89,19 @@ Find `Mass` in the `type_aliases` list in `weights.json`. The `definition` point
 
 In [Tint* in the browser](https://tint.hokutaka.dev/), paste the example into the editor, open **Modules** and press **Emit**. Select the name or its target in `Mass → i64` to jump to it. Expand **5 uses** to visit the references.
 
-In your [LSP client](/en/guide/projects/#check-imports-in-an-editor), set the working directory to the folder containing `Cargo.toml` in the development checkout. Set its launch command to `cargo run --locked --bin cerune -- lsp` to find type and function declarations with the development build while keeping the release installed. In VS Code, you need an LSP client even if you already have the syntax highlighting extension.
+In your [LSP client](/en/guide/projects/#checking-imports-with-the-language-server), set the working directory to the folder containing `Cargo.toml` in the development checkout. Set its launch command to `cargo run --locked --bin cerune -- lsp` to find type and function declarations with the development build while keeping the release installed. In VS Code, you need an LSP client even if you already have the syntax highlighting extension.
 
 In `weights.ceru`, place the cursor on `Batch` in `weights: Batch<Mass>`, choose **Go to Definition**, then **Find All References** to visit the uses in `weights` and `empty`. For each use of `Batch`, `emit-sources` records the full type `Batch<Mass>` and the language server selects just the name `Batch`.
 
-## Find an active delivery route
+## Borrowing fixed-size array fields and slices
 
-Can we ship a parcel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
+For a fixed-size array field of a named product type, pass `borrow variable.field` to borrow the whole array. Append `[start .. end]` to pass a [read-only slice](/en/types/ownership/) from `start` up to but excluding `end`.
+
+For example, can a parcel travel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
 
 The `for` loop in `scan` checks the origin and destination of each route. `search` passes the same test as a predicate to `position_if` in `std:collections::search`.
 
-This example requires the [v0.14.0 development build](/en/examples/preview/#run-the-development-compiler-from-source). From the directory containing `Cargo.toml`, run the bundled example with a dynamic array budget of zero bytes.
+Run the bundled example with the dynamic array heap limit set to zero bytes.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/dynamic_arrays/borrowed_fields.ceru --array-heap-limit 0
@@ -111,9 +118,13 @@ The first two lines show that both methods find `2 → 3` at index 1. The last t
 
 To borrow the fixed array from a delivery network selected by index, this development build needs a local variable. Write `g: = graphs[i];` and then pass `borrow g.edges[0 .. g.length]` to the function.
 
-## Look up stock by warehouse ID
+<span id="look-up-stock-by-warehouse-id"></span>
 
-Warehouse 11 has no records. Warehouse 12 received two units and shipped two. Both show a net change of zero in the [v0.13.0 array example](/en/reference/collections/#count-stock-movements-by-warehouse). Try the same inventory with two collections in the [development build](/en/examples/preview/#run-the-development-compiler-from-source).
+## Maps and sets
+
+[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_set.ceru) are [aliases](#type-aliases-and-type-arguments) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
+
+Warehouse 11 has no records. Warehouse 12 received two units and shipped two. Both show a net change of zero in the [v0.13.0 array example](/en/reference/collections/#binary-search-and-matching-ranges). A set or map can distinguish a missing record from a recorded zero.
 
 | What to store | Warehouse 12 |
 | --- | --- |
@@ -179,9 +190,7 @@ Some{value: (2, 0)}
 
 Change `[2, -2]` to `[2, -1]` to ship one unit. The totals for warehouse 12 change to `(2, 1)` while the set still contains `[12]`.
 
-### Insertion order and limits
-
-In this build, [`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_set.ceru) are [aliases](#name-existing-types) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
+### Insertion order and entry limits
 
 **Check an imported array** once with `is_valid` before using it as a map or set. The function searches from the front for each key and returns `true` if every lookup finds its original position. A duplicate leads back to an earlier position. A `NaN` key compares unequal to itself. Both cases give `false`.
 
@@ -206,11 +215,13 @@ When adding a new key, the map calls `array_append` inside `try_insert`. In this
 
 Append `--array-heap-limit 0` to the command for `stock.ceru`. With [zero bytes available for dynamic arrays](/en/paradigms/compare/), execution stops with `allocation-limit-exceeded` at the first `array_append` for ID 12.
 
-In the [example with several warehouses](/en/examples/preview/#check-warehouse-insertion-order), check the order of IDs after updates and removals.
+In the [example with several warehouses](/en/examples/preview/#insertion-order-in-maps-and-sets), check the order of IDs after updates and removals.
 
-## Find the moon in a shop name
+## UTF-8 byte offsets and Unicode scalar values
 
-Let’s extract 🌙 from the shop name “港のCafé🌙”. Pass the string and a UTF-8 byte offset to `next` from `std:string::scalars`. The first byte is at offset 0.
+`next` in `std:string::scalars` reads one Unicode scalar value at a UTF-8 byte offset. On success it returns the code point and byte range. Its other results distinguish the end of the string, an out-of-range offset and a position inside a scalar value.
+
+For example, start at offset 0 and find 🌙 in the name “港のCafé🌙”.
 
 ```cerune title="scalar_positions.ceru"
 import "std:string::scalars" as s;
@@ -260,7 +271,17 @@ Starting at 0, `fold` passes the running total and the next `Scalar` to `count`.
 
 <ScalarReader en />
 
-## Choose parentheses for conditions
+## Parentheses around conditions
+
+The released compiler already accepts optional parentheses around conditions in `if`, `else if`, `while` and `if` expressions. The development build adds `conditions` in the [syntax profile](/en/syntax/overview/) to specify which forms a project accepts, and `fmt --conditions` to format them.
+
+| `fmt --conditions` | `[syntax]` in `Cerune.toml` | Formatted condition |
+| --- | --- | --- |
+| `preserve` (default) | `conditions = "either"` (default) | Accept both styles and keep the original spelling. |
+| `parenthesized` | `conditions = "parenthesized"` | Wrap the whole condition, as in `if (weights[i] > 500)`. |
+| `bare` | `conditions = "bare"` | Remove optional outer parentheses, as in `while i < array_len(weights)`. |
+
+The `bare` style keeps parentheses needed for a call like `array_len(weights)` or [the sum in `(2 + units) * 3`](/en/how/parsing/). Given `type Parcel { grams: i64 }`, the condition in `if (Parcel { grams: 550 }.grams > 500) { print("heavy"); }` constructs a value. The outer parentheses tell the parser where the value ends and the body begins.
 
 Use a loop to count parcels over 500 g and parcels weighing exactly 500 g. This program mixes conditions with and without parentheses around the entire condition.
 
@@ -298,25 +319,18 @@ cargo run --locked --bin cerune -- fmt review.ceru --conditions parenthesized
 cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
 ```
 
-| `fmt --conditions` | `[syntax]` in `Cerune.toml` | Formatted condition |
-| --- | --- | --- |
-| `preserve` (default) | `conditions = "either"` (default) | Accept both styles and keep the original spelling. |
-| `parenthesized` | `conditions = "parenthesized"` | Wrap the whole condition, as in `if (weights[i] > 500)`. |
-| `bare` | `conditions = "bare"` | Remove optional outer parentheses, as in `while i < array_len(weights)`. |
-
-The `bare` style keeps parentheses needed for a call like `array_len(weights)` or [the sum in `(2 + units) * 3`](/en/how/parsing/). Given `type Parcel { grams: i64 }`, the condition in `if (Parcel { grams: 550 }.grams > 500) { print("heavy"); }` constructs a value. The outer parentheses tell the parser where the value ends and the body begins.
-
 <span id="compare-81-spellings"></span>
+<span id="compare-81-settings"></span>
 
-## Compare 81 settings
+## Syntax profiles and formatted output
 
-Change one or more settings for `review.ceru`. Compare the lines in `Cerune.toml` with the corresponding `fmt` command and its output. The example uses results recorded with the development compiler. For this example, the 81 combinations produce 24 versions of the code, all with the same parcel counts. [Try two rules that format this file alike](/en/syntax/playground/) and see which edits each accepts.
+Each of `let`, `infer`, `blocks` and `conditions` has three settings. For `review.ceru`, the 81 combinations produce 24 versions of the formatted program. All give the same totals.
 
-<ProfileExample en />
+The [syntax profile comparison](/en/syntax/playground/) shows the `Cerune.toml` entries, the `fmt` command and the formatted program as you change settings. Two profiles can produce identical text but accept different edits.
 
-### Sum the rows that contain valid integers
+### Indented blocks and binding-else
 
-The `blocks` setting above also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/modules/total.ceru) with the development build.
+The `blocks` setting also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/modules/total.ceru) with the development build.
 
 ```cerune title="sum_rows.ceru"
 import "std:num" as num;
@@ -353,9 +367,9 @@ cargo run --locked --bin cerune -- fmt sum_rows.ceru --blocks braces
 
 The formatter changes `else:` to `else {` and adds a closing `};`. In the indented version, returning to the previous indentation after `continue;` ends the `else` body. In both spellings, `=` follows the pattern.
 
-## Project settings
+## Project checks and formatting
 
-Try parenthesized conditions and indented bodies on a single file first.
+In a project, `[syntax]` applies to both checks and formatting. To preview parenthesized conditions and indented bodies for one file, run this command.
 
 ```sh
 cargo run --locked --bin cerune -- fmt review.ceru --blocks indent --conditions parenthesized
@@ -391,6 +405,6 @@ cargo run --locked --bin cerune -- project check --manifest review-project/Cerun
 cargo run --locked --bin cerune -- project run review --manifest review-project/Cerune.toml --allow-read review-project
 ```
 
-After `project check` passes, `project run review` prints `(3, 1)` and `review`. To try the four settings you chose above, replace everything from `[syntax]` to the end of the file with the displayed settings and run all three commands again.
+After `project check` passes, `project run review` prints `(3, 1)` and `review`. To try another combination, edit the entries in `[syntax]` and repeat the three commands.
 
-[Choose a programming style in the development examples](/en/examples/preview/#choose-a-programming-style) · [Explore types in the published release](/en/reference/types/)
+[Choose a programming style in the development examples](/en/examples/preview/#examples-by-feature) · [Explore types in the published release](/en/reference/types/)

@@ -3,9 +3,11 @@ title: Tuples and destructuring
 description: Return several values in a tuple and name its elements in a declaration or a match arm.
 ---
 
-A tuple groups values by position. A function that converts minutes into hours and minutes can return the hours first and the remaining minutes second.
+A **tuple** groups values by position. Two tuples have the same type when their element counts and the types at each position match. Cerune evaluates the elements from left to right. Read the first element with `pair._0` and the second with `pair._1`.
 
-## Name the returned values
+## Tuple return values and destructuring
+
+**Destructuring** gives names to the parts of a value. Cerune evaluates the right-hand side once and binds each name on the left to the value at the corresponding position. This function returns hours followed by the remaining minutes.
 
 ```cerune title="duration.ceru"
 fn duration(minutes: i64) -> (i64, i64) {
@@ -20,7 +22,7 @@ time: = duration(90);
 print(time._1);
 ```
 
-Calling `duration(125)` once gives `(2, 5)`. The declaration binds `hours` to `2` and `minutes` to `5`. Giving names to the parts of a value this way is called **destructuring**. The last line reads the second element of `(1, 30)` and prints `30`.
+Calling `duration(125)` once gives `(2, 5)`. The declaration binds `hours` to `2` and `minutes` to `5`. The last line reads the second element of `(1, 30)` and prints `30`.
 
 | Syntax | Meaning |
 | --- | --- |
@@ -28,9 +30,11 @@ Calling `duration(125)` once gives `(2, 5)`. The declaration binds `hours` to `2
 | `(name, (h, m)): = item;` | Unpack two more values from the second element. |
 | `(n,)` | A one-element tuple. `(n)` groups an expression. |
 
-Two tuples have the same type when they have the same number of elements and the type at each position matches. To read values by name, as in `time.hours`, use a [named product type](/en/reference/product-types/).
+To read values by name, as in `time.hours`, use a [named product type](/en/reference/product-types/).
 
-## Match a setting and its value
+## Destructuring in match patterns
+
+When an `enum` variant contains a tuple, the matching arm can unpack its elements. The following pattern names the two strings in the `value` field of `Some` as `key` and `value`.
 
 ```cerune title="setting.ceru"
 import "std:string::split" as split;

@@ -1,9 +1,13 @@
 ---
-title: 値と停止理由
+title: Option・Result と実行時の停止理由
 description: Option、Result、attempt で値の有無や式の失敗を扱います。
 ---
 
-## 何を返すか
+値が見つかる場合と見つからない場合を表すには `Option<T>`、失敗の理由も渡すには `Result<T, E>` を使います。`T` は成功したときの値の型、`E` はエラーの型です。式の評価中に起きたゼロ除算などを扱うには、`std:runtime` の `attempt` を使えます。
+
+## Option と Result の使い分け
+
+検索結果の位置が 0 なら、先頭で一致したことを表します。`Some` に 0 を入れることで、該当する位置がない `None` と区別できます。
 
 | 知りたいこと | 型 | 選択肢 |
 | --- | --- | --- |
@@ -12,7 +16,11 @@ description: Option、Result、attempt で値の有無や式の失敗を扱い�
 
 `std:option` と `std:result` は型引数を受け取る `enum` を提供します。[先頭要素を読む例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru)では、空の配列の `None` を呼出し側で `Err` に変換します。
 
-## 読めない項目を飛ばす
+## binding-else による値の取り出し
+
+`binding-else` は、指定した選択肢に一致したときに、その中の値に名前を付けます。一致しなければ `else` に進みます。
+
+`else` のどの経路も `return`、ループ内なら `break` や `continue` で抜けます。形式の誤りと数値の範囲外で異なる案内を出すときは [`match`](/reference/enums-match/) に各選択肢を書きます。
 
 数量が確定した商品だけを合計します。
 
@@ -29,11 +37,11 @@ for (text: in ["8", "pending", "3"]) {
 print(total);
 ```
 
-`binding-else` は、指定した選択肢に一致したときに、その中の値に名前を付けます。`"8"` と `"3"` では `n` を合計に加えます。`"pending"` は `InvalidFormat` になるので、`continue` で次に進みます。出力は `11` です。
+`"8"` と `"3"` では `n` を合計に加えます。`"pending"` は `InvalidFormat` になるので、`continue` で次に進みます。出力は `11` です。
 
-`else` のどの経路も `return`、ループ内なら `break` や `continue` で抜けます。形式の誤りと数値の範囲外で異なる案内を出すときは [`match`](/reference/enums-match/) に各選択肢を書きます。
+## 失敗を呼び出し元に返す宣言
 
-## 見つからなければ ? で呼び出し元に戻る
+関数内の宣言で、成功時の型を明記し、右辺の式の末尾に `?` を付けます。`Some` や `Ok` なら中の値を取り出して次の文に進みます。`None` や `Err` なら、その場で同じ `None` や `Err` を呼び出し元に返します。`Result` の場合は、式と関数の戻り値でエラーの型をそろえます。
 
 ```cerune title="suffix.ceru"
 import "std:string::split" as split;
@@ -49,7 +57,7 @@ print(suffix_size("id="));
 print(suffix_size("id"));
 ```
 
-区切り文字があると、`?` が `Some` から[タプル](/reference/tuples/)を取り出します。宣言には成功時の型 `(string, string)` を明記します。区切り文字がなければ、関数はすぐに `None` を返します。
+区切り文字があると、`split::once` の `Some` から [`(string, string)` のタプル](/reference/tuples/)を取り出します。`_` で最初の文字列を読み飛ばし、`text` に入った 2 番目の文字列のバイト数を求めます。
 
 | 入力 | 出力 | 理由 |
 | --- | --- | --- |
@@ -59,7 +67,11 @@ print(suffix_size("id"));
 
 [`defer` で登録した呼び出し](/reference/control-flow/)は `?` で途中から戻る場合も実行されます。
 
-## 名前を何バイト読めるか調べる
+呼出し元にエラーを返す [port.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/port.ceru) では `n: i64 = decimal(text)?;` と書きます。`Ok` なら値を `n` に入れ、`Err` ならすぐに同じエラーを返します。[`?` と `binding-else` の規則](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/error-handling.ja.md)
+
+## 処理ごとの失敗理由の判定
+
+複数の操作が `None` を返すときは、それぞれに `binding-else` を使うと、失敗した操作に応じた理由を表示できます。
 
 [packet_fields.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fields.ceru) はヘッダーの先頭4バイトをリトルエンディアンの整数として読み、その数だけ `港町` の先頭からバイトを取り出します。
 
@@ -74,11 +86,13 @@ cerune run-vm examples/packet_fields.ceru
 | 長さ 2 | `invalid name length` | 読取りが文字の途中で終わる |
 | ヘッダーが3バイト | `short header` | 長さを読むための4バイトがそろわない |
 
-`bytes::read_le` と `str::slice` はどちらも `Option` を返します。`binding-else` で `Some` の中の値に名前を付けます。この例では `None` のときに理由を表示して関数を抜けます。[total.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/total.ceru) はループの中で `continue` を使い、読めなかった項目を飛ばします。
+`bytes::read_le` と `str::slice` はどちらも `Option` を返します。この例では `None` のときに理由を表示して関数を抜けます。[total.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/total.ceru) はループの中で `continue` を使い、読めなかった項目を飛ばします。
 
-呼出し元にエラーを返す [port.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/port.ceru) では `n: i64 = decimal(text)?;` と書きます。`Ok` なら値を `n` に入れ、`Err` ならすぐに同じエラーを返します。呼び出し元に渡すエラーの型も同じにします。[`?` と `binding-else` の規則](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/error-handling.ja.md)
+## attempt による実行時の失敗の取得
 
-## ゼロ除算の後も処理を続ける
+`std:runtime` の `attempt::<T>` は、対応する式を評価して `Result<T, Stop>` を返します。計算できれば `Ok` に値が入り、実行中に対象の式で停止理由が生じれば `Err` にその理由と位置が入ります。
+
+通常の整数除算はゼロ除算で停止します。[この例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/runtime_capture.ceru)は `std:runtime` を `rt` として読み込み、`rt::attempt::<i64>(divide(8, 0))` の結果を `match` で調べます。
 
 ```sh
 cerune run examples/runtime_capture.ceru
@@ -90,8 +104,6 @@ division-by-zero
 continued
 ```
 
-通常の整数除算はゼロ除算で停止します。[この例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/runtime_capture.ceru)は `std:runtime` を `rt` として読み込み、`rt::attempt::<i64>(divide(8, 0))` の結果を `match` で調べます。
-
 ```text
 divide(8, 2) → Ok  → 4
 divide(8, 0) → Err → division-by-zero
@@ -99,11 +111,11 @@ divide(8, 0) → Err → division-by-zero
                   continued
 ```
 
-`Err` の `rt::Stop` には理由、NodeId、SourceId と UTF-8 のバイト範囲が入ります。位置が指すのは `divide` の中の `n / d` です。`attempt` が扱えるのは対応する式の失敗です。それまでの出力やコミット済みの更新は残ります。
+`Err` の `rt::Stop` には理由、NodeId、SourceId と UTF-8 のバイト範囲が入ります。位置が指すのは `divide` の中の `n / d` です。失敗する前に表示した内容や、すでに確定した更新は残ります。
 
 [対象の式と診断の仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/runtime-diagnostics.ja.md) · [enum / match](/reference/enums-match/)
 
-## 数値変換の例を保存して再生する（開発版）
+## 数値変換の失敗と保存した命令の再生（開発版）
 
 [数値変換の例](https://github.com/Cerune-Lang/Cerune/blob/master/examples/runtime_float.ceru)は、公開版 v0.13.0 でも `cerune run examples/runtime_float.ceru` で実行できます。末尾では 3 つの値を `f32` に正確に変換できるか試します。
 

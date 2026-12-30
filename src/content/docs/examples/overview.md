@@ -17,7 +17,7 @@ description: Cerune本体で管理するサンプルプログラムと実行方�
 | [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/hello.ceru) | 変数と整数の加算。出力は`42` |
 | [matching_rows.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/matching_rows.ceru) | 時刻表で「港」を含む行を検索。先頭から数えた添字は `[1, 3, 4]` |
 | [packet_fields.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fields.ceru) | [ヘッダーが短いときと UTF-8 の文字が途中で切れたときの処理](/reference/results/) |
-| [packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_counter.ceru) | [プログラムを保存し、コピー後の番号を検査](/cli/overview/#run-image) |
+| [packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_counter.ceru) | [プログラムを保存し、コピー後の番号を検査](/cli/overview/#命令の保存と再実行) |
 | [thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/thresholds.ceru) | [2つのクロージャで基準を超える測定値を数える](/reference/functions/) |
 | [sample_window.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sample_window.ceru) | `--array-heap-limit 0` で配列の一部を借りて検索・集計 |
 | [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/functions.ceru) | 引数、戻り値、関数呼び出し |

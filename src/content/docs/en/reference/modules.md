@@ -1,36 +1,13 @@
 ---
 title: Modules
-description: Cerune imports, visibility, namespaces, file resolution, and limitations.
+description: How Cerune loads files as modules, resolves aliases, controls access to types, functions and constants, and runs initialization code.
 ---
 
-Use `import` to [load a module](/en/internals/components/#modules) and use the types, functions and constants it exports. The alias after `as` lets you call functions with the same name from different modules.
+A **module** groups related types, functions and constants and controls which definitions other files can use. In Cerune, [`import` loads a module](/en/internals/components/#modules) from a file or the standard library. The name after `as` gives it a local alias.
 
 ## Imports and namespaces
 
-Write `import "relative/path.ceru" as alias;` before definitions and executable statements.
-
-Save the next two blocks as `main.ceru` and `values.ceru` in the same directory. Running `cerune run main.ceru` there prints `7`.
-
-```cerune
-// main.ceru
-import "values.ceru" as values;
-
-item: values::Reading = values::reading(7);
-print(item.amount);
-```
-
-Mark definitions that other files can use with `pub`:
-
-```cerune
-// values.ceru
-pub type Reading { amount: u64, }
-
-pub fn reading(amount: u64) -> Reading {
-    return Reading { amount: amount };
-}
-```
-
-`values::Reading` names a type and `values::reading` a function. An ordinary import alias is local to its file. With `pub import "values.ceru" as values;` a caller importing that file as `api` can refer to the same type as `api::values::Reading`.
+Write `import "relative/path.ceru" as alias;` before definitions and executable statements. A reference of the form `alias::name` selects the definition from that module. This lets you use functions with the same name from different modules.
 
 ## Visibility (pub)
 
@@ -44,32 +21,46 @@ Definitions are private to their file by default.
 | `pub const` | [Compile-time constant](/en/reference/constants/) |
 | `pub const fn` | A function you can call in a constant initializer |
 
-A public function can call private helpers in the same file. Importers cannot call those helpers directly.
-
-Public function parameters and return types, and public type fields, cannot expose a private type. Per-field visibility is not supported.
-
-Use `alias::Enum::Variant` for imported enum variants and `alias::COUNT` for exported array-length constants. See [Enums and Match](/en/reference/enums-match/) for variants and pattern matching.
+Public function parameters, return values and fields of public types must use types accessible to callers. Helper functions and the types they use internally can stay private.
 
 ## Paths and loading rules
 
-- A relative import resolves against the **directory containing the importing file**.
-- Use forward slashes (`/`) and a `.ceru` extension. Parent-directory references using `..` are supported.
-- Absolute paths, drive prefixes, and backslashes are rejected.
-- Cyclic imports, duplicate aliases, and alias/name collisions produce compilation errors.
+- A relative import resolves against the directory containing the importing file. For a symbolic link, Cerune uses the directory of the resolved file.
+- Use forward slashes (`/`), a `.ceru` extension and `..` for a parent directory. Absolute paths, drive prefixes and backslashes produce errors.
+- Cerune loads dependencies depth first in import order. It diagnoses cycles, duplicate aliases and name collisions at compile time.
 
-Cerune does not search the process working directory or environment paths to resolve missing imports.
+## Entry points and initialization
 
-## Imported files do not execute initialization
+Imported files allow imports and definitions of types, functions and constants at the top level. Put initialization in a function and call it from the entry file when needed. Execution begins with top-level statements in the entry file or a parameterless `fn main() -> void`. [Applications registered in a project](/en/guide/projects/) use the latter.
 
-**Importing a file does not run initialization code.** Imported files may contain imports and type, function, and constant definitions at the top level.
+## References to public types and functions
 
-Top-level variable bindings and executable statements such as `print` are not allowed in dependencies. Put initialization inside a function and call it explicitly from the entry file.
+Save these two files in the same directory. The module `values.ceru` exports the type `Reading` and the function `reading`.
 
-An imported `main` function does not execute automatically. The entry file uses either top-level executable statements or a parameterless `fn main() -> void`.
+```cerune
+// values.ceru
+pub type Reading { amount: u64, }
+
+pub fn reading(amount: u64) -> Reading {
+    return Reading { amount: amount };
+}
+```
+
+The entry file `main.ceru` uses `values::Reading` and `values::reading`. Running `cerune run main.ceru` prints `7`.
+
+```cerune
+// main.ceru
+import "values.ceru" as values;
+
+item: values::Reading = values::reading(7);
+print(item.amount);
+```
+
+To export an alias, write `pub import "values.ceru" as values;`. A caller that imports the file containing this declaration as `api` can refer to the same type as `api::values::Reading`. Use [`alias::Enum::Variant`](/en/reference/enums-match/) for imported enum variants and `alias::COUNT` for exported array-length constants.
 
 ## Bundled standard modules
 
-The compiler supplies modules starting with `std:`. Use `emit-sources` to inspect their source alongside your files.
+The compiler supplies modules starting with `std:`. Look up functions and types by purpose in the [standard module index](/en/reference/standard-library/). Use `cerune emit-sources <file>` to inspect their source alongside your files.
 
 ```cerune
 import "std:bytes" as scan;
@@ -80,33 +71,19 @@ print(scan::find(borrow data, borrow needle));
 
 The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An empty needle matches at index 0.
 
-| Modules | Use and launch settings |
+### Modules that access external resources
+
+The person running a program chooses the resources and allowed operations at launch.
+
+| Operation | Launch option |
 | --- | --- |
-| `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` / `std:gui::drag` | [Drawing, projection, command batches and events](/en/examples/gallery/) |
-| `std:option` / `std:result` / `std:runtime` | Optional values, results and stop reasons for expressions supported by `attempt` |
-| `std:string` / `std:bytes` | UTF-8 conversion, byte search, [integer reads and string slices](/en/reference/results/) |
-| `std:string::split` / `std:string::order` | [Split at the first separator](/en/reference/tuples/) or [compare UTF-8 bytes](/en/reference/strings/) |
-| `std:num` / `std:num::float` / `std:num::format` | [Parse and format integers](/en/reference/strings/) or read floating-point numbers |
-| `std:collections` / `std:math` | [Search and sum a borrowed range](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sample_window.ceru) |
-| `std:collections::search` / `std:collections::select` | Return the index of the [first match](/en/examples/recipes/) or [all matching rows](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/matching_rows.ceru) |
-| `std:collections::sort` / `std:collections::ordered` | [Sort indices](/en/reference/strings/) or [find the range of equal values in a sorted array](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) |
-| `std:collections::fifo` | [Use an array as a queue](/en/reference/arrays/) |
-| `std:random` | [Repeat a sequence from the same seed](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/arguments/seed.ceru) |
-| `std:path` | [Get the file name and extension from a string](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/path_record.ceru) |
-| `std:test` | [Check values and floating-point tolerances](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/checks.ceru) |
-| `std:time` | Measure elapsed time with `monotonic_ns` or [replay readings in tests](/en/guide/projects/) |
-| `std:env` / `std:io` | Arguments and `read_line` input. Use files or pipes on Windows |
-| `std:fs` / `std:fs::bytes` | Text and binary files · `--file-root` |
-| `std:process` / `std:process::run` | Registered child processes · `--process-config` |
-| `std:db` / `std:db::run` | SQLite · `--db-config` |
-| `std:net::tcp` / `std:net::tcp::server` | TCP connections and listeners · `--tcp-config` |
-| `std:net::tcp` / `std:net::https` | [TCP over TLS and HTTPS GET](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/secure-clients.en.md) require a source build with `--features tls` and a registered server in `--tcp-config` |
-| `std:task` / `std:process::task` / `std:net::tcp::task` | [Start, poll or cancel a transfer](/en/reference/io/). Use the same process or TCP registration. |
-| `std:ffi` | Registered C functions · `--ffi-config` |
+| [File access](/en/reference/io/) | `--file-root` |
+| Subprocess execution | `--process-config` |
+| SQLite access | `--db-config` |
+| TCP connections | `--tcp-config` |
+| [Calls to C functions](/en/reference/ffi/) | `--ffi-config` |
 
-The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
-
-The v0.14.0 development build adds `std:string::scalars`. [Find a symbol in a shop name](/en/reference/development/#find-the-moon-in-a-shop-name) with `next` and count the scalar values with `fold`.
+[TLS connections and HTTPS GET](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/secure-clients.en.md) require a source build with `--features tls` and a destination registered in `--tcp-config`. A [project](/en/guide/projects/) can record dependency versions and source hashes.
 
 ## Examples and primary sources
 
@@ -117,7 +94,3 @@ The v0.14.0 development build adds `std:string::scalars`. [Find a symbol in a sh
 - [Module examples](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/README.en.md)
 
 This page summarizes the specification. For precise name resolution, visibility, path checks, and dependency loading behavior, consult the [language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md) and [module design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/modules.en.md).
-
-## Worked examples
-
-[Option / Result / attempt](/en/reference/results/) · [I/O / TCP / SQLite](/en/reference/io/) · [C / FFI](/en/reference/ffi/)

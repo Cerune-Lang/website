@@ -1,11 +1,13 @@
 ---
 title: What the runtime does
-description: Pass item names as arguments and store the count and total in an array. Reduce the array budget by one byte and see what prints and where execution stops.
+description: Explore how a runtime handles program arguments, memory allocation and standard output. Check where execution stops when an array exceeds the memory limit.
 ---
 
 ## How it works
 
-Let’s use the price function to prepare a receipt. The program takes item names, records the count and price, then displays the result. The [runtime](/en/internals/components/#runtime) provides services such as memory allocation and I/O while the program runs.
+The [runtime](/en/internals/components/#runtime) provides services such as memory allocation and I/O while a program runs.
+
+Consider a program that prepares a receipt. How does the runtime support each step?
 
 | Program operation | Example of runtime support |
 | --- | --- |

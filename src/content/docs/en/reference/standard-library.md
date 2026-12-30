@@ -1,11 +1,15 @@
 ---
 title: Standard modules
-description: Find the right module for a task among the 51 standard modules bundled with Cerune v0.13.0.
+description: How to import and use the 51 standard modules bundled with Cerune v0.13.0.
 ---
 
-Put a module name from the tables in quotes after `import`. Use the alias after `as` to refer to its functions and constants. Each module link opens the Cerune source bundled with v0.13.0.
+The **standard library** provides functions, types and constants for common tasks such as text processing and I/O. Each module name begins with `std:`. The tables link to the source of all 51 standard modules bundled with Cerune v0.13.0.
 
-## Read a shelf number from a label
+## Importing standard modules and using aliases
+
+Put the module name in quotes after `import` and give it an alias with `as`. To refer to a public function, type or constant, join the module alias and the item name with `::`.
+
+Here, `edit::trim_ascii` calls a function from `std:string::edit`. The numeric parser comes from `std:num::range` and its result type comes from `std:num`.
 
 ```cerune title="label.ceru"
 import "std:string::edit" as edit;
@@ -38,7 +42,7 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 
 ## Text and bytes
 
-[Work with strings](/en/reference/strings/) · [Read a file name and binary data](/en/reference/bytes/)
+[String searches](/en/reference/strings/) use UTF-8 byte offsets. The [paths and bytes reference](/en/reference/bytes/) covers extracting file names and reading binary data.
 
 | Module | Use it to |
 | --- | --- |
@@ -53,7 +57,7 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 
 ## Numbers and units
 
-[Try the math and random examples](/en/reference/math/)
+`std:num` and related modules convert between text and numbers. See [math functions and pseudorandom numbers](/en/reference/math/) for calculations and reproducible sequences.
 
 | Module | Use it to |
 | --- | --- |
@@ -68,9 +72,9 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 | [`std:random`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/random.ceru) | Compute the next pseudorandom number from a seed |
 | [`std:time::units`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/time_units.ceru) | Convert between seconds, milliseconds, nanoseconds and other time units |
 
-## Working with arrays
+## Array search, sorting and queues
 
-[Work with repeated values](/en/reference/collections/)
+The [collection modules](/en/reference/collections/) provide search and sort functions that return indices. Use those indices to retrieve values from the original array.
 
 | Module | Use it to |
 | --- | --- |
@@ -81,14 +85,14 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 | [`std:collections::sort`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_sort.ceru) | Sort indices while preserving the order of ties |
 | [`std:collections::fifo`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_fifo.ceru) | Plan the next write or read in a bounded queue |
 
-### Examples for the v0.14.0 development build
+### Array transformations, maps and sets in the v0.14.0 development build
 
-- In `std:collections::transform`, [use `map` and `fold` to total weights](/en/examples/preview/#weigh-a-shipment-two-ways) or [select parcels with `filter`, `any` and `all`](/en/reference/development/#select-parcels-by-weight).
-- [Check stock with `std:collections::map` and `std:collections::set`](/en/reference/development/#look-up-stock-by-warehouse-id). A map holds the number of stock movements per warehouse. A set lists the warehouses with records.
+- In `std:collections::transform`, [`map` and `fold`](/en/examples/preview/#array-totals-with-loops-map-and-fold) transform each element or accumulate a result in order. [`filter`, `any` and `all`](/en/reference/development/#filtering-and-short-circuiting-with-predicates) select matching elements or test whether any or all elements match.
+- [`std:collections::map` and `std:collections::set`](/en/reference/development/#maps-and-sets) provide maps and sets. In the inventory example, a map holds the number of stock movements per warehouse. A set lists the warehouses with records.
 
 ## Results, checks and timing
 
-[Check values and elapsed time](/en/guide/testing/) · [Handle a failure](/en/reference/results/)
+[`Option` and `Result`](/en/reference/results/) represent the presence or absence of a value and the success or failure of an operation. [Testing and timing](/en/guide/testing/) covers checking expected values and measuring elapsed time.
 
 | Module | Use it to |
 | --- | --- |
@@ -100,7 +104,7 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 
 ## Input, files and external programs
 
-[Configure connections](/en/reference/io/) · [Call C functions](/en/reference/ffi/)
+[I/O](/en/reference/io/) covers arguments, standard input and launch settings for files and child processes. Use `std:ffi` to [call C functions](/en/reference/ffi/).
 
 | Module | Use it to |
 | --- | --- |
@@ -117,7 +121,7 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 
 ## Networking and databases
 
-[Connections and tasks](/en/guide/connections/)
+Network and database operations refer to connections by their registered names. The [guide to connections and asynchronous tasks](/en/guide/connections/) follows a TCP transfer from the initial request to the final result.
 
 | Module | Use it to |
 | --- | --- |
@@ -131,7 +135,7 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 
 ## Drawing and interaction
 
-[Move a circle with a click](/en/guide/drawing/)
+The [GUI drawing and events guide](/en/guide/drawing/) shows how to draw a frame, present it and update the display in response to the next event.
 
 | Module | Use it to |
 | --- | --- |

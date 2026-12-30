@@ -5,11 +5,13 @@ description: Use a trace to locate a call, a return and an expression that stopp
 
 ## How it works
 
-The program prints a price of `14`. What evidence would tell us which function computed it and which line called that function? **Observability** describes how much you can learn about a program’s internal activity from evidence such as output and records.
+**Observability** describes how much you can learn about a program’s internal activity from evidence such as output and records.
 
 A [trace](/en/internals/components/#trace) records events in the order they occur. For example, recording the function name and call site at each call lets you reconstruct the order of calls. To understand the arithmetic, look at the corresponding expression or instructions as well. [GDB tracepoints](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Tracepoints.html) are another way to collect data during a run and examine it later.
 
 ## Cerune traces and source locations
+
+The following program prints a price of `14`. Use the trace to find the function that computed it and the line that called that function.
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {

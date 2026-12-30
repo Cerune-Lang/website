@@ -1,13 +1,15 @@
 ---
-title: Inspect file names and bytes
-description: Choose path separators, extract a file name and extension, and read a little-endian integer from a byte array.
+title: Paths and byte arrays
+description: Choose path separators, extract file extensions, search byte arrays and read little-endian integers within the available range.
 ---
 
-Inspect the name and first seven bytes of a tide record called `tide.bin`. Both examples supply their own data as a string or an array. You only need [Cerune v0.13.0](/en/guide/getting-started/) and the `.ceru` file you want to run.
+The `std:path` module extracts file names and extensions from strings using the separators you specify. The `std:bytes` module searches arrays of `u8` values for a byte sequence and reads several bytes as one integer.
 
-## Choose path separators
+## Path separators and file extensions
 
 Choose a separator rule for [`std:path`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/path.ceru) based on how the paths were written. Use `Slash` for a list that separates names with `/` alone. Use `SlashOrBackslash` when `\` also separates names, as in Windows paths.
+
+The examples use a tide record called `tide.bin`. The path and the first seven bytes are in the source, so you only need [Cerune v0.13.0](/en/guide/getting-started/) and the `.ceru` file for each example.
 
 ```cerune title="inspect_name.ceru"
 import "std:path" as path;
@@ -39,7 +41,9 @@ In the source and output, `\\` represents one `\` in the string. With `Slash`, t
 
 The `extension` function returns the part after the last dot in the file name. You get `bin` for `tide.bin` and `gz` for `map.tar.gz`. The extension is `None{}` for `.profile`, whose only dot comes first, or `tide.`, whose dot comes last. The trailing separator in `logs/` makes the file name `None{}` too.
 
-## Read two bytes after a line break
+## Byte sequence search and little-endian integers
+
+[`bytes::find`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes.ceru) returns the first matching position as an `Option<i64>`, counting from zero at the start of the supplied range. The `read_le` function reads one to eight bytes at the given offset and returns an `Option<u64>`. Little-endian order puts the least significant byte first. For two bytes, add the first value to 256 times the second.
 
 In this example the file starts with a station name, a line break and the number of bytes per block. Byte positions start at zero.
 
@@ -82,11 +86,13 @@ Some{value: 4}
 [0, 4]
 ```
 
-[`bytes::find`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes.ceru) returns the first matching position as an `Option<i64>`. The single character 港 takes three bytes, so `end` is `3`. Add two bytes for the line break to start reading at `5`. Positions are relative to the range you pass in. Searching `header[3 .. 7]` for the line break gives `0`.
+The character 港 takes three bytes, so `end` is `3`. Add two bytes for the line break to start reading at `5`. Searching `header[3 .. 7]` for the line break gives `0` because the match starts at the beginning of that slice.
 
-The `read_le` function reads one to eight bytes in little-endian order and returns an `Option<u64>`. For two bytes, add the first value to 256 times the second. The pair `[0, 4]` gives `0 + 4 × 256 = 1024`. Reversing it to `[4, 0]` gives `4`. The last line converts [`units::BYTES_PER_KIB`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes_units.ceru) (1024 bytes per KiB) to `u16`. The `encode_u16_le` function turns it back into the original pair `[0, 4]`.
+`[0, 4]` gives `0 + 4 × 256 = 1024`. Reversing it to `[4, 0]` gives `4`. The last line converts [`units::BYTES_PER_KIB`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/bytes_units.ceru) (1024 bytes per KiB) to `u16`. The `encode_u16_le` function turns it back into the original pair `[0, 4]`.
 
-## Handle a short header
+## Range checks and None
+
+The `read_le` function returns `None` for a negative offset, a width outside the range of one to eight bytes, or a range that extends past the available data.
 
 - In `header[0 .. 6]`, only one byte follows the line break. The two-byte read returns `None{}`.
 - The range `header[0 .. 3]` contains only 港. The search finds no line break, so [`?`](/en/reference/results/) returns `None{}` to the caller immediately.

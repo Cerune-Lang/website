@@ -1,19 +1,27 @@
 ---
-title: Parallel color mixing
-description: Trace one color channel from Cerune to WGSL and compare CPU and GPU results.
+title: Parallel computation on CPUs and GPUs
+description: How Cerune pairs array elements by index, runs a function in parallel on the CPU, generates WGSL and checks GPU results.
 ---
 
 import Channels from '../../../../components/Channels.astro';
 
-The [channel function](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/compute/cells.ceru) computes the integer average of two numbers. Apply it to four pairs and you get the red, green, blue and alpha components of a new color.
+**Data parallelism** applies the same computation independently to many inputs. Cerune's `compute` command suits tasks such as transforming pixel values, where each result can be calculated without waiting for the others.
+
+## Functions and input arrays
+
+- Select a function with `--function`. The JSON file specified by `--input` contains one array per parameter, in declaration order.
+- Give all arrays the same length. For each index `i`, Cerune passes the values at that index to the function and puts the return value at index `i` in the output array. Results stay in input order regardless of which computation finishes first.
+- The CPU is the default backend. Use `--workers` to specify the number of worker threads. For the GPU, the compiler translates the same function into the WebGPU Shading Language (WGSL).
+
+## CPU example
+
+The [v0.13.0 function channel](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/compute/cells.ceru) adds two integers and divides the sum by two using integer division. Each of the [two input arrays](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/compute/channel.json) contains the red, green, blue and alpha components of a color, in that order.
 
 <Channels en />
 
-In the first row 240 + 80 gives 320. The largest `u8` is 255, so the function widens both inputs to `u16` before adding. The largest possible sum is 510. Dividing by two brings the result back into range.
+For red, 240 + 80 gives 320. The largest `u8` is 255, so the function widens both inputs to `u16` before adding. The largest possible sum is 510. Dividing by two brings the result back into the range of `u8`.
 
-## Run on the CPU
-
-From the [v0.13.0 source directory](/en/guide/getting-started/#repository-examples), pass [two arrays](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/compute/channel.json). The diagram above shows this run’s values.
+Run the function with two worker threads from the [v0.13.0 source directory](/en/guide/getting-started/#repository-examples).
 
 ```sh
 cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --workers 2
@@ -23,29 +31,27 @@ cerune compute examples/compute/cells.ceru --function channel --input examples/c
 [160,120,140,255]
 ```
 
-Each worker reads two values at the same index and writes only the result for that index. Even if the blue channel finishes first, red is still first in the output.
+## Arithmetic and range checks in WGSL
 
-## Find the addition in WGSL
+You can generate WGSL with `emit-wgsl` even on a machine without a GPU. Look for the addition and the check immediately above it in `channel.wgsl`.
 
 ```sh
 cerune emit-wgsl examples/compute/cells.ceru --function channel -o channel.wgsl
 ```
-
-You can read this file on a machine without a GPU. Find the addition and the guard just above it.
 
 ```text
 if (v3 > 65535u - v5) { results[lane] = vec2<u32>(2u, 0u); return; } // integer-overflow
 v6 = v3 + v5;
 ```
 
-WGSL uses 32-bit words here. The check keeps the Cerune `u16` limit of 65,535. The preceding comment gives the original MIR instruction, node and byte range.
+This computation uses 32-bit integers in WGSL. The first line checks whether the sum would exceed the Cerune `u16` maximum of 65,535 before adding. The preceding comment identifies the original MIR instruction, node and source byte range.
 
-## Compare with a GPU
+## Comparing CPU and GPU results
 
-This example requires a physical Vulkan device. Choose `dx12` or `metal` for another supported API. Use a fresh output directory each time.
+The `--backend compare` option runs both backends on the same input and compares results at each index. Check for `compute-gpu: true` in `cerune doctor` and choose an API supported by your device. This example uses a physical Vulkan device. Other choices include `dx12` and `metal`. Give `--observe` a fresh directory name each time.
 
 ```sh
 cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --backend compare --gpu-api vulkan --gpu-device hardware --observe color-run
 ```
 
-Open `color-run/compute.json`. An `exact` count of 4 under `comparison` means every channel matched. Compare device setup, transfer and compute time before choosing where to run. See [limits and measurements](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/compute.en.md) or [compare SSA before and after folding](/en/internals/ssa/).
+A value of 4 for `comparison.exact` in `color-run/compute.json` means every channel matched. Compare [device setup, transfer and compute times](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/compute.en.md) when choosing a backend.

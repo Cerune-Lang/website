@@ -1,13 +1,33 @@
 ---
-title: Compound types for a parcel ticket
-description: Use a named product type for the parcel, a sum type for its weighing status and a tuple for the two items to print on a ticket.
+title: Compound types
+description: How product and sum types represent information, when types match and how patterns and exhaustiveness checks work in match expressions.
 ---
 
-Parcel 12 arrives at warehouse 12. Its ticket needs a parcel ID and an instruction. If the parcel is still waiting to be weighed, the ticket should tell someone to weigh it.
+A **compound type** groups fields or describes the possible states of a value. Its definition tells you which fields are always present and which are available only in a particular state.
 
-## Turn a parcel record into a ticket
+## Product and sum types
 
-Save this as `types_compounds.ceru` and run it with Cerune v0.13.0.
+A value of a **product type** holds all its parts together. A value of a **sum type** holds one of the declared alternatives, called a variant, along with any data that variant carries.
+
+| Type | What determines its identity | How to read a value |
+| --- | --- | --- |
+| [Named product type](/en/reference/product-types/) | The `type` declaration and any type arguments | Access a field by name. |
+| [Tuple](/en/reference/tuples/) | A product type determined by its length and the type at each position | Read elements with `._0`, `._1` and so on, or name them in order by destructuring the tuple. |
+| [Sum type](/en/reference/enums-match/) | The `enum` declaration and any type arguments | Use `match` to identify the variant and a pattern to extract its fields. |
+
+[Giving each use of an integer its own type](/en/reference/types/#named-types-and-type-identity) helps the compiler catch mix-ups. For example, declare `Grams` and `Kilograms` as named product types, each with a single `i64` field. Passing `Kilograms` to a function expecting `Grams` produces an error at that argument.
+
+The v0.14.0 development build also supports [aliases](/en/reference/development/#type-aliases-and-type-arguments) for existing types. With `type Mass = i64;`, both `Mass` and `i64` name the same type. A function expecting `Mass` accepts an `i64` directly.
+
+## Patterns and exhaustiveness
+
+A `match` evaluates its input once and tries each branch in order. An `if` condition after a pattern is a **guard**. Cerune evaluates the guard when the variant matches and proceeds to the next branch if the guard is `false`.
+
+A match is **exhaustive** when it covers all possible inputs. Cerune requires an unguarded branch for each variant. When you use `match` as an expression, all branches must produce values of the same type.
+
+## Matching variants and returning a tuple
+
+Parcel 12 arrives at warehouse 12. The product type `Parcel` holds the parcel ID, warehouse ID and weighing status. The sum type `Weight` represents that status. Only the `Measured` variant carries a weight in `grams`. Save the code as `types_compounds.ceru` and run it with Cerune v0.13.0.
 
 ```cerune title="types_compounds.ceru"
 type WarehouseId { value: u64 }
@@ -43,24 +63,18 @@ cerune run types_compounds.ceru
 heavy
 ```
 
-| Information needed | Why the type fits |
-| --- | --- |
-| The parcel ID, warehouse ID and weighing status together | The [named product type](/en/reference/product-types/) `Parcel` holds all three. Read each field by name, as in `parcel.id`. |
-| Either pending or measured with a known weight | The `enum` declares the alternatives of the [sum type](/en/reference/enums-match/) `Weight`. Only `Measured` carries `grams`. |
-| Two items for the printer | Return a [tuple](/en/reference/tuples/) of type `(ParcelId, string)`. The caller names its elements `id` and `label` in that order. |
+The `ticket` function returns a tuple containing the parcel ID and the instruction to print. The declaration `(id, label): = ticket(parcel);` names its two elements. The pattern `grams: g` binds 550 to `g`, so `g > 500` selects `heavy`.
 
-## Which instruction applies at exactly 500 g?
+### Branch selection
 
-`match` tries the branches in order. The pattern `grams: g` gives the weight a name. A parcel with `g > 500` gets `"heavy"`. Change `grams: 550` to `grams: 500`. The next branch handles the remaining measured parcels and gives `"standard"`. The `_` means this branch can ignore the weight.
+Try each value for the `weight` field in the original code and check the printed instruction.
 
-Delete the line containing `"standard"`. Cerune reports `missing variants: Measured` at `match` on line 7 because parcels weighing 500 g or less still need an instruction. Restore the line, then replace `Weight::Measured { grams: 500 }` with `Weight::Pending {}`. The ticket now says `weigh`. The `Pending` variant alone captures the parcel’s status.
+| Value of `weight` | Instruction | Why the branch matches |
+| --- | --- | --- |
+| `Weight::Measured { grams: 500 }` | `standard` | The guard is false, so execution reaches the next `Measured` pattern. The `_` in `grams: _` skips the field. |
+| `Weight::Pending {}` | `weigh` | The first branch handles parcels waiting to be weighed. |
 
-## Can the compiler tell the two 12s apart?
+### Type checker diagnostics
 
-Change the return statement to `return (parcel.warehouse, label);` and run the program. Cerune points to `parcel.warehouse` at `12:13` and reports `expects ParcelId, found WarehouseId`. The diagnostic uses `_0` for the first element of the tuple. Restore `parcel.id` to supply the parcel ID the ticket needs.
-
-[Give each ID its own type](/en/reference/types/#catch-a-mix-up-between-ids) and Cerune can tell them apart by their declarations even when their fields match. The same idea works for units. Wrap an integer in `Grams` or `Kilograms` and Cerune can flag a call that passes kilograms where a function expects grams.
-
-A [type alias in the v0.14.0 development build](/en/reference/development/#name-existing-types) lets you write `type Mass = i64;`. Then `Mass` and `i64` name the same type. You can pass an `i64` directly while using the name `Mass` to show which values represent weights.
-
-[Choosing types](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/type-choices.en.md) has a second example that looks up the warehouse location by ID. Next, [check weights and tracking codes with the same function](/en/types/functions/).
+- Remove the line containing `"standard"` from the original code. Cerune reports `missing variants: Measured` at `match` on line 7. Restore the line to cover parcels weighing 500 g or less.
+- Change line 12 to `return (parcel.warehouse, label);`. Cerune reports `expects ParcelId, found WarehouseId` at `12:13`. The diagnostic uses `_0` for the first element of the tuple. Restore `parcel.id` there to match the declared return type.

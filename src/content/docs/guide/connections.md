@@ -1,13 +1,43 @@
 ---
-title: 接続とタスクの例
-description: Cerune v0.13.0 で 4 バイトの返事を待つ例から、受付番号、途中までの受信、取り消し、接続の引き渡しを学びます。
+title: 外部接続と非同期タスク
+description: TCP や子プロセスの処理を非同期に進める仕組み、結果の受け取りと取り消し、接続を閉じる担当の引き渡しを説明します。
 ---
 
-画面の「更新」を押すと、サーバーから 4 バイトの返事が届きます。待っている間も入力を受け付け、4 バイトそろったときに表示を更新しましょう。Cerune v0.13.0 で、接続設定を付けずに試せる例を 2 つ用意しました。
+**非同期タスク**は、処理を依頼した後、完了を待つ間にほかの操作を進められる仕組みです。Cerune v0.13.0 では、TCP の送受信や子プロセスの実行をタスクとして開始できます。例えば、サーバーから返事を待つ間も、画面の操作を受け付けられます。
 
-## 設定がないときの戻り値を確かめる
+## 接続名と受付番号
 
-次の例を `offline.ceru` に保存し、`cerune run offline.ceru` で実行します。`echo` はプログラムが使う接続先の名前です。
+実行者が[設定ファイルに接続先や実行ファイルを登録](/reference/io/)し、プログラムは登録名を使って処理を依頼します。TCP では、接続を開く操作と閉じる操作は同期呼び出しです。接続後の送受信には非同期タスクを使えます。
+
+| 名前や番号 | 用途 |
+| --- | --- |
+| 接続名 | `connect` や送受信の対象を指定する |
+| `std:task` の `Ticket.id` | 開始したタスクの結果を受け取るか、取り消しを依頼する |
+| `std:net::tcp::lease` の `Ticket.id` | 接続を閉じる担当を指定し、ほかの関数に引き渡す |
+
+タスクが受け付けられると、`Ticket.state` は `Pending`、`id` は正の数になります。`id` が 0 なら、受付時に起きた問題を `state` で調べます。
+
+## タスクの完了と取り消し
+
+`poll(id)` はその時点の状態を `task::Poll<T>` で返します。TCP なら `T` は `tcp::Outcome`、子プロセスなら `process::Outcome` です。画面の更新時に 1 回ずつ `poll` を呼べば、次の操作にすぐ移れます。[終了を待つプログラム](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/async-io.ja.md)では `wait(id)` で状態を調べてから `poll(id)` で結果を受け取ります。
+
+| `poll` の戻り値 | 意味と次の操作 |
+| --- | --- |
+| `Pending`、`Cancelling` | 処理中または取り消し中。後でもう一度調べる |
+| `Ready`、`Cancelled` | 完了または取り消しが確定した。結果を受け取り、処理済みの量や失敗の有無を調べる |
+| `Unknown`、`Unavailable` | 番号が無効、または結果の取得に失敗した。番号と処理の状態を確認する |
+
+`cancel(id)` の後も結果を受け取ります。取り消しが先に確定すると `Cancelled`、完了が先なら `Ready` になります。どちらも受け取れるのは 1 回で、同じ番号を再度調べると `Unknown` です。
+
+プログラムは TCP と子プロセスのタスクを各 1 件保持できます。結果を受け取るまで、同じ種類の次の依頼は `Busy`、使用中の接続の引き渡しや切断は `PermissionDenied` になります。
+
+## TCP の使用例
+
+次の二つのプログラムは接続設定を省いて実行できます。
+
+### 接続設定と受付結果
+
+次のコードを `offline.ceru` に保存し、`cerune run offline.ceru` で実行します。`echo` が接続名です。
 
 ```cerune title="offline.ceru"
 import "std:net::tcp::task" as jobs;
@@ -25,22 +55,11 @@ print((owner.id, owner.status));
 (0, Unregistered{})
 ```
 
-- `jobs::receive_exact` は受信を申し込みます。`std:task` の `Ticket` に入る `id` が 0 の場合は、申し込みが通らなかった理由を `state` で確認します。ここでは `state` が `Unconfigured` なので、接続設定を確認します。
-- `lease::claim` は、開いている接続を閉じるための番号を求めます。`echo` を登録していないので、`lease::Ticket` の `status` は `Unregistered`、`id` は 0 です。
+`jobs::receive_exact` は 4 バイトの受信を依頼します。接続設定を省いたので `state` は `Unconfigured` です。`lease::claim` は接続を閉じるための番号を求めます。`echo` が未登録なので `status` は `Unregistered` です。どちらも `id` は 0 です。
 
-## 受信を始めて結果を受け取る
+### 受信量と取り消しの判定
 
-[通信相手がいる例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/network/async_echo.ceru)では、実行者が [`--tcp-config` の設定ファイル](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/tcp-client.ja.md)に `echo` の IP アドレスとポート、制限時間、送信と受信それぞれの上限バイト数を登録します。
-
-1. `std:net::tcp` の `connect("echo")` で接続し、`status` が `Ok` か確認します。
-2. `std:net::tcp::task` の `receive_exact("echo", 4u64)` で 4 バイトの受信を申し込みます。届いた分から読みたいときは `receive`、送るときは `send` を使います。
-3. 受け付けると `state` は `Pending`、`id` は正の数になります。更新する行と一緒に番号を保存し、タイマーが動くたびに `jobs::poll(id)` を 1 回呼びます。
-
-`poll` の戻り値は `task::Poll<tcp::Outcome>` です。`Ready` は結果を受け取れた合図です。相手が 2 バイトで送信を終えると、`status` が `Ok` でも `transferred` は 2、`eof` は `true` になります。
-
-## 途中まで届いた場合と取り消しを試す
-
-`reply.ceru` は、`poll` が返す値をテスト用に作ります。`cerune run reply.ceru` で、2 バイトで終わる場合、4 バイト届く場合、取り消す場合の表示を確認できます。
+`reply.ceru` では `poll` が返す値をテスト用に作ります。`cerune run reply.ceru` で、2 バイトで送信が終わった場合、4 バイトがそろった場合、取り消した場合の表示を確認できます。
 
 ```cerune title="reply.ceru"
 import "std:task" as task;
@@ -86,30 +105,34 @@ stopping
 ("cancelled", 2)
 ```
 
-`cancel(id)` を呼んだ後も結果を受け取ります。取り消しが先なら、終了処理中は `Cancelling`、終了後は `Cancelled` です。完了が先なら `Ready` が残ります。再送を決める前に、途中まで送受信した量を `transferred` で確認します。
+相手が 2 バイトで送信を終えると、`Ready` で `status` が `Ok` でも、`transferred` は 2、`eof` は `true` です。取り消した場合も、再送を決める前に `transferred` で処理済みのバイト数を確認します。
 
-`Ready` と `Cancelled` の結果を受け取れるのは 1 回です。同じ番号で再度 `poll` を呼ぶと `Unknown` になります。[コマンド行から終了を待つ場合](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/async-io.ja.md)は `wait(id)` で状態を調べてから `poll(id)` で結果を受け取ります。受け取るまで次の TCP タスクは `Busy`、使用中の接続の引き渡しや切断は `PermissionDenied` になります。
+### 接続先を登録した場合の送受信
 
-## 接続を閉じる役目を引き渡す
+[通信相手がいる例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/network/async_echo.ceru)では、[`--tcp-config` の設定ファイル](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/tcp-client.ja.md)に `echo` の IP アドレスとポート、制限時間、送信と受信それぞれの上限バイト数を登録します。
 
-自分で接続を閉じる場合は、結果を受け取ってから `tcp::disconnect("echo")` を呼びます。別の関数に後始末を任せる場合は [`std:net::tcp::lease`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/tests/tcp_client/lease.rs) を使えます。
+1. `std:net::tcp` の `connect("echo")` で接続し、`status` が `Ok` か確認します。
+2. `std:net::tcp::task` の `receive` で相手の最初の 1 バイトを受け取り、`send` で 4 バイトを送ります。
+3. `receive_exact("echo", 4u64)` で 4 バイトの返事を求めます。各タスクで `wait` と `poll` を呼び、結果を受け取ってから次の操作に進みます。
 
-1. `lease::claim("echo")` を呼び、返ってきた `ticket.status` が `Ok` か確かめます。
+### 接続を閉じる担当の引き渡し
+
+自分で接続を閉じる場合は、結果を受け取ってから `tcp::disconnect("echo")` を呼びます。ほかの関数に任せる場合は `std:net::tcp::lease` を使います。
+
+1. `lease::claim("echo")` が返した `ticket.status` が `Ok` か確かめます。
 2. `lease::transfer("echo", ticket)` が成功したら、新しい `Ticket` を渡します。古い番号で閉じようとすると `PermissionDenied` が返ります。
 3. 引き継いだ関数は `lease::close("echo", ticket)` に新しい `Ticket` を渡します。送受信には引き続き `echo` を使います。
 
-## 子プロセスや HTTPS から結果を読む場合
+## 子プロセスと HTTPS
 
-### 子プロセスの結果を待つ
+### 子プロセスの実行結果
 
 Windows と Linux では、[`--process-config` の設定ファイル](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/subprocess-cli.ja.md)に登録名、実行ファイルと作業ディレクトリの絶対パス、入出力や時間の上限を記入します。`request.target` に登録名を指定し、[`std:process::task` の `start(request)`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/process_execution/async_registered.ceru) で起動を依頼します。`poll(id)` で結果を受け取ったら、`report.failure` と `report.exit` を確認します。`--process-config` を省くと、通常のタスクも次のセッションも受付番号は 0、状態は `Unconfigured` です。
 
-### 子が起動した合図を先に読む
+### 子プロセスの起動通知
 
 [`std:process::session`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/tests/process_cli/session.ceru) の `start(request, line_limit, startup_ms)` で先頭行の上限バイト数と待ち時間を指定します。`wait_line(id)` を呼ぶと、先頭行か失敗の通知が届くまで処理が止まります。`Ready` なら LF を含む先頭行のバイト列を 1 回受け取れます。たとえば `probe-id\r\n` の 10 バイトを受け取った時点で、子がまだ入力を待っていることがあります。`close_stdin(id)` で入力の終了を依頼し、同じ番号で `std:process::task` の `poll` から先頭行を含む最終結果を受け取ります。
 
-### HTTPS で本文を取得する
+### HTTPS の同期呼び出し
 
 [`--features tls` でビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/secure-clients.ja.md)し、`--tcp-config` の `https` に `checks` という名前で接続先、証明書の照合に使うサーバー名、パスと上限を登録します。[`std:net::https` の `get("checks", 4096u64)`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/network/https.ceru) は本文を最大 4,096 バイト受け取る同期呼び出しです。HTTP 404 でも通信は `Ok` になり得るので、`code` と `complete` も確認します。
-
-[入出力と外部接続](/reference/io/) · [標準モジュールの一覧](/reference/modules/)

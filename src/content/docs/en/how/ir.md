@@ -1,17 +1,17 @@
 ---
 title: Intermediate representations
-description: Follow a multiplication from the price formula to the instruction that uses its result and back to the source.
+description: Trace a value from the instruction that produces it to the instruction that uses it, then locate the original expression in the source.
 ---
 
 ## How it works
 
-[Semantic analysis](/en/how/meaning/) tells us which parameter `units` refers to. To evaluate `2 + units * 3`, the addition needs the result of the multiplication. How does a compiler record that dependency?
-
-An **intermediate representation** (IR) is a way of representing a program so a compiler can analyze or transform it. A tree shows that the multiplication is the right operand of the addition. A sequence of instructions with names for their results lets us trace a value from the instruction that produces it to one that uses it. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl03.html) shows how to generate instructions from an expression tree.
+An **intermediate representation** (IR) describes a program in a form that a compiler can analyze and transform. An expression tree shows which operands belong to each operator. When the compiler turns the tree into a sequence of instructions and names their results, we can trace a value from the instruction that produces it to the instructions that use it. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl03.html) shows how to generate instructions from an expression tree.
 
 A compiler’s **middle end** uses representations like these to follow the flow of values and find ways to rewrite computations while preserving the program’s behavior.
 
-## The price calculation in Cerune
+## Tracing expressions and instructions in Cerune’s IR
+
+Cerune annotates the expression tree with types and references to declarations from [semantic analysis](/en/how/meaning/). It then generates instructions from the tree. In `2 + units * 3`, the addition uses the result of the multiplication.
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {

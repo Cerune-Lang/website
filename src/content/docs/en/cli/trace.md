@@ -1,13 +1,21 @@
 ---
-title: Trace a failing expression
-description: Use a saved recording to find which of two calls to the same function stopped the program.
+title: Execution traces and runtime diagnostics
+description: Use recorded calls, branches and source locations to identify the expression that stopped a program and the call that led to it.
 ---
 
-Two calls use the same division expression. The first succeeds. The second gets zero boxes. Use a v0.13.0 execution trace to find the call that led to the failure.
+An **execution trace** records events such as function calls and branch decisions in the order they occur. A **runtime diagnostic** identifies the cause of a stop and its source location. When the same expression runs several times, the trace lets you identify the call that led to the stop.
 
-## Record the output and the reason for stopping
+## Events and source locations
 
-Save `batches.ceru` in a fresh working directory. Give `--trace` a file name that does not already exist.
+In Cerune v0.13.0, give `--trace` a new file name to [record events in JSON Lines format](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/observability.en.md). Each event takes one line. The final line gives the recording status.
+
+- Sequence numbers in `seq` start at 1. The event `call` marks a function call, `branch` records a branch decision, `return` marks a return from a function and `stop` marks a runtime failure.
+- The `file` field identifies a source file. The positions `start` and `end` count UTF-8 bytes from zero and cover the range from `start` up to but excluding `end`. Keep a copy of the source with its original line endings to interpret these positions.
+- The `debug-trace` command reads a saved trace and shows the selected event and active calls. You can inspect the same recording repeatedly.
+
+## Example recording
+
+The function `per_box` divides a total by a box count. Call it twice to see which call causes the stop. Save `batches.ceru` in a fresh working directory. Use `--diagnostic-format runtime-v1` to print the reason and source location.
 
 ```cerune title="batches.ceru"
 fn per_box(items: i64, boxes: i64) -> i64 {
@@ -29,22 +37,22 @@ The first result reaches standard output.
 4
 ```
 
-The diagnostic on standard error points to the division expression. Exit code 1 is the expected outcome of this example.
+The diagnostic on standard error identifies the expression that attempted to divide by zero. The exit code for this example is 1.
 
 ```text
 cerune: runtime-v1 code=division-by-zero node=1 bytes=55..68
 ```
 
-Offsets count UTF-8 bytes from zero. With LF line endings, bytes 55 up to but excluding 68 contain `items / boxes`. With CRLF the range is 56 to 69, again excluding the end. The next step identifies the call that led here.
+The byte range of `items / boxes` is `55..68` with LF line endings and `56..69` with CRLF.
 
-## Find the caller in the recording
+### Stop location and caller
 
 ```sh
 cerune debug-trace batches.jsonl
 cerune debug-trace batches.jsonl --event 3
 ```
 
-The first command returns the last recorded event as JSON. Its `event.code` is `division-by-zero`. The `calls` list still holds the call to `per_box` at event 3. The second command selects that event.
+By default, `debug-trace` selects the `stop` event if present, otherwise the last event, and returns JSON. In this example, `event.code` is `division-by-zero`. The `calls` list still holds the call to `per_box` at event 3. Use `--event 3` to select that call.
 
 | `seq` | `event.event` | What happened |
 | ---: | --- | --- |
@@ -53,13 +61,11 @@ The first command returns the last recorded event as JSON. Its `event.code` is `
 | 3 | `call` | Call `per_box(8, 0)` |
 | 4 | `stop` | Stop at `items / boxes` |
 
-With LF line endings, event 3 has `event.start` 102 and `event.end` 115. Reading those bytes identifies the second call as the one that supplied zero. The trace lists calls, returns and the stop. Standard output holds the printed value.
+With LF line endings, event 3 has `event.start` 102 and `event.end` 115. Those bytes identify the second call as the one that supplied zero. The field `recording: "complete"` means Cerune recorded all events up to the stop.
 
-`recording: "complete"` means the recording finished. The program itself stopped early. You can run `debug-trace` repeatedly because it reads the saved events without executing the program or repeating any writes the program made.
+### Comparing execution routes
 
-## Compare the same source across routes
-
-This example needs no input or external connections, so it is safe to run each route independently. Run these commands one at a time.
+Each command runs the same source and creates a new recording. Run them one at a time.
 
 ```sh
 cerune run-mir batches.ceru --diagnostic-format runtime-v1 --trace mir.jsonl
@@ -67,6 +73,4 @@ cerune run-mir batches.ceru --ssa --diagnostic-format runtime-v1 --trace ssa.jso
 cerune run-vm batches.ceru --diagnostic-format runtime-v1 --trace vm.jsonl
 ```
 
-Each prints `4` and stops at the same expression. Now change `per_box(8, 0)` to `per_box(8, 2)` and try `cerune run batches.ceru`. The program prints `4`, `4`, then `done`. Keep a copy of the original source to interpret offsets in `batches.jsonl`.
-
-[Recorded operations and limits](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/observability.en.md) · [Handle a failure while evaluating an expression](/en/reference/results/) · [Inspect compilation](/en/internals/overview/)
+Each prints `4` and stops at the same expression. Change `per_box(8, 0)` to `per_box(8, 2)` and run `cerune run batches.ceru`. The output is now `4`, `4`, then `done`.

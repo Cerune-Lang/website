@@ -1,13 +1,23 @@
 ---
-title: Move a circle with a click
-description: Draw a blue circle in Cerune v0.13.0, move it with a click and replay the same inputs to check its coordinates.
+title: GUI drawing and events
+description: How a Cerune program draws a frame, updates the display in response to input and checks the result by replaying actions.
 ---
 
-Click the pale blue rectangle to move a blue circle. The number below it shows the `x` coordinate of the circle’s center. Press **Reset** to move the circle back to the center and return the number to `80`.
+A **graphical user interface (GUI)** displays controls such as buttons and canvases and accepts user input. The Cerune program specifies what to show and `cerune-gui` draws it. The program receives **events** describing actions such as clicks and keystrokes.
+
+## Drawing and the event loop
+
+An **event loop** repeatedly describes a frame, receives input and updates the values used to draw the next frame.
+
+1. Use `begin` from [`std:gui`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui.ceru) to start a frame and lay out its controls. Inside a canvas, shapes from [`std:draw`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/draw.ceru) appear in drawing order. The top left is `(0, 0)`. Moving right increases `x` and moving down increases `y`.
+2. Finish the frame with `gui::present()` and receive one event with `gui::next_event()`. The program [sends drawing commands over standard output and reads events from standard input](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/gui.en.md).
+3. Read `event.kind` to identify the action and `event.id` to identify the control. Update values such as the coordinates and use them in the next frame.
+
+## Canvas example
+
+Click the pale blue rectangle to move a blue circle. The call `gui::number(x)` displays the `x` coordinate of its center below the canvas. Press **Reset** to move the circle back to the center and return the number to `80`.
 
 Use `cerune` and `cerune-gui` from the [v0.13.0 release](/en/guide/getting-started/). Save this code as `dot.ceru` in a working directory.
-
-## Draw a circle and wait for input
 
 ```cerune title="dot.ceru"
 import "std:gui" as gui;
@@ -46,13 +56,14 @@ while true {
 }
 ```
 
-1. In [`std:gui`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui.ceru), `column` stacks the controls vertically. The first `end()` closes the canvas and the second closes the column.
-2. Use `rect` from [`std:draw`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/draw.ceru) to fill a background 160 units wide and 80 high. Then use `circle` to draw a circle of radius 8 on top. The top left is `(0, 0)`. Moving right increases `x` and moving down increases `y`.
-3. `present()` sends one frame and `next_event()` waits for one action. `event.kind` identifies the action and `event.id` identifies the control. Clicking the canvas (`1`) sets the center of the next circle to `event.x` and `event.y`. Pressing the button (`2`) restores the initial coordinates.
+The `column` control stacks the controls vertically. The first `end()` closes the canvas and the second closes the column. The call to `rect` fills a background 160 units wide and 80 high. The call to `circle` draws a circle of radius 8 on top.
 
-[The GUI reads drawing commands from standard output](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/gui.en.md). To check a value on screen, display it with `gui::number(x)` as in this example.
+| Event | Values for the next frame |
+| --- | --- |
+| `POINTER` on the canvas (`1`) | Use `event.x` and `event.y` as the center of the circle. |
+| `ACTIVATE` on the button (`2`) | Restore the initial center at `(80, 40)`. |
 
-## Open a window
+### Running in a window
 
 Run these commands in the directory where you saved the file. Check for `cerune 0.13.0` and `OK dot.ceru`.
 
@@ -87,7 +98,9 @@ cerune-gui --font "$font" --display appkit --size 320x300 -- run dot.ceru
 
 To use the keyboard, press Tab until **Reset** has focus, then press Enter to move the circle back to the center. Closing the window ends the loop.
 
-## Replay actions without opening a window
+### Input replay and display checks
+
+The `--replay` option runs the actions in a file in order, so you can check the same inputs and results without opening a window.
 
 Save `clicks.txt` as UTF-8 without a BOM in the same directory. The command `click 1 120 20` clicks position `(120, 20)` inside the canvas. The command `click 2` presses **Reset**. Each `expect` checks the number on the screen at that step.
 
@@ -113,7 +126,7 @@ On **Linux and macOS**, set `font` as shown above.
 cerune-gui --font "$font" --size 320x300 --observe --replay clicks.txt -- run dot.ceru
 ```
 
-With `--observe`, the terminal shows three frames. The `P` event selects a position on the canvas and the `A` event activates the button.
+With `--observe`, the host reports three frames on standard error. The `P` event selects a position on the canvas and the `A` event activates the button.
 
 ```text
 frame 1 commands 13
@@ -123,4 +136,4 @@ frame 2 event A target 2
 frame 3 commands 13
 ```
 
-Drawing uses the CPU by default. To compare pixels with a compatible GPU, add `--renderer compare --gpu-api dx12` before `--` on Windows. Replace `dx12` with `vulkan` on Linux or `metal` on macOS. [Rendering requirements and comparison steps](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/gpu-rendering.en.md) · [Draw lines by dragging](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/gui/ink.ceru) · [Gallery](/en/examples/gallery/)
+Drawing uses the CPU by default. To [compare CPU and GPU output pixel by pixel](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/gpu-rendering.en.md) with a compatible GPU, add `--renderer compare --gpu-api dx12` before `--` on Windows. Replace `dx12` with `vulkan` on Linux or `metal` on macOS.

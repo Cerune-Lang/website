@@ -10,16 +10,16 @@ Use the [getting started guide](https://cerune.hokutaka.dev/en/guide/getting-sta
 
 ## Explore the guides
 
-Try the examples with Cerune v0.13.0 or look up a compiler term.
+The guides cover Cerune v0.13.0 and identify features that require the development compiler.
 
-| Try this | English | 日本語 |
+| Topic | English | 日本語 |
 | --- | --- | --- |
-| Follow one price calculation from language rules to machine instructions and verify the result. | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
-| Check types and spot mixed-up parcel IDs. | [Type system](https://cerune.hokutaka.dev/en/types/overview/) | [型システム](https://cerune.hokutaka.dev/types/overview/) |
-| Compare ways to count parcels and see how much storage each needs. | [Programming paradigms](https://cerune.hokutaka.dev/en/paradigms/overview/) | [プログラミングパラダイム](https://cerune.hokutaka.dev/paradigms/overview/) |
-| Choose a spelling, apply it to a project and compare results. | [Syntax profiles](https://cerune.hokutaka.dev/en/syntax/overview/) | [構文プロファイル](https://cerune.hokutaka.dev/syntax/overview/) |
-| Find a compiler component, its inputs and outputs, and its implementation. | [Language Implementation Index](https://cerune.hokutaka.dev/en/internals/components/) | [言語処理系の構成要素索引](https://cerune.hokutaka.dev/internals/components/) |
-| Read a shelf number in `label.ceru` and find the 51 bundled modules by task. | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
+| Language rules, compilation, execution and verification | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
+| Types, inference and type checking | [Type system](https://cerune.hokutaka.dev/en/types/overview/) | [型システム](https://cerune.hokutaka.dev/types/overview/) |
+| Programming styles and their effects on execution and memory use | [Programming paradigms](https://cerune.hokutaka.dev/en/paradigms/overview/) | [プログラミングパラダイム](https://cerune.hokutaka.dev/paradigms/overview/) |
+| Source notation, project rules and formatting | [Syntax profiles](https://cerune.hokutaka.dev/en/syntax/overview/) | [構文プロファイル](https://cerune.hokutaka.dev/syntax/overview/) |
+| Compiler components, inputs, outputs and source files | [Language Implementation Index](https://cerune.hokutaka.dev/en/internals/components/) | [言語処理系の構成要素索引](https://cerune.hokutaka.dev/internals/components/) |
+| The 51 bundled modules by purpose and their source code | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
 
 The [v0.14.0 preview](https://cerune.hokutaka.dev/en/examples/preview/) explains how to build the development compiler to try indented blocks, `array_empty` and other upcoming features.
 
@@ -47,7 +47,7 @@ Stop the development server with Ctrl+C before running `npm run verify` in the s
 
 `npm run verify` runs `astro check`, builds `dist/` and runs two scripts.
 
-- [Page checks](scripts/check-pages.mjs) cover translation pairs, internal links and anchors, and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command on pages without command blocks under test.
+- [Page checks](scripts/check-pages.mjs) cover translation pairs, links and anchors within the site, links from this README to the site and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command on pages without command blocks under test.
 - In `how/`, `types/`, `paradigms/` and `syntax/`, each repeated filename must have the same source in every chapter. This includes `price.ceru` and `receipt.ceru`. These checks also compare TOML, JSON, SQL, `sh` and `powershell` commands and the `text` output blocks that follow them between languages. You can translate full-line shell comments and the prose between output excerpts.
 - [Gallery checks](scripts/check-gallery.mjs) run the bundled Bloom WebAssembly program for all 13 slider positions.
 
@@ -83,7 +83,7 @@ After editing a compiler excerpt, compare it with the corresponding `emit-` comm
 
 ### Check the development examples
 
-The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea) and check that the checkout includes `examples/inventory_map.ceru`. From the website root, pass the executable to both checks.
+The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea) and check that the checkout includes `examples/inventory_map.ceru`. From the website root, pass the executable to both checks.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
@@ -95,7 +95,7 @@ node scripts/check-parcels.mjs /path/to/cerune
 The profile script also checks examples from the development reference.
 
 - It runs `scalar_positions.ceru`, compares the output with the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17.
-- It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#look-up-stock-by-warehouse-id) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
+- It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#maps-and-sets) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
 
 [Parcel checks](scripts/check-parcels.mjs) run the [memory comparison](https://cerune.hokutaka.dev/en/paradigms/compare/) at every array limit from 0 through 48 bytes on all four routes. They compare output and stop locations with the [diagram data](src/components/parcel-limits.json) and use a trace for each state to verify the number of predicate calls. Recheck the linked lines in `collections_transform.ceru` when updating the compiler revision.
 

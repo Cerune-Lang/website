@@ -97,7 +97,7 @@ cerune project run count --manifest Cerune.toml --allow-read . -- -2
 cd ..
 ```
 
-The `count` app registered in `Cerune.toml` adds one to the argument `-2` and prints `-1`. Open `my-counter` to [run its tests and configure your editor](/en/guide/projects/#compare-input-and-output).
+The `count` app registered in `Cerune.toml` adds one to the argument `-2` and prints `-1`. Open `my-counter` to [run its tests and configure your editor](/en/guide/projects/#running-an-app-and-checking-expected-results).
 
 ## Repository examples
 
@@ -113,7 +113,7 @@ cerune run examples/hello.ceru
 
 | Task | Tools |
 | --- | --- |
-| Get diagnostics and formatting in an editor | An LSP client and [the included language server](/en/guide/projects/#check-imports-in-an-editor) |
+| Get diagnostics and formatting in an editor | An LSP client and [the included language server](/en/guide/projects/#checking-imports-with-the-language-server) |
 | Run generated code | Use `cerune backends` to find [tools for each output](/en/cli/overview/#code-generation), such as Clang, QBE or WABT |
 | Build the compiler from source | Rust and Cargo. See the [build instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/compiler/README.en.md) |
 

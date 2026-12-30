@@ -1,65 +1,64 @@
 ---
 title: Cerune IR (HIR)
-description: The typed, backend-independent intermediate representation, direct execution, and observation.
+description: How high-level intermediate representation records types and names, how to execute HIR and how to trace generated instructions back to source.
 ---
 
-[Cerune IR (HIR)](/en/internals/components/#hir) records the types and resolved names of expressions in the program. In the [pricing example](/en/how/ir/), you can see which parameter `units` refers to in `units * 3` and what type the product has. Both interpreters and code generators use this information.
+[Cerune IR (HIR)](/en/internals/components/#hir) is a high-level intermediate representation that records types and resolved names for statements and expressions. In the [pricing example](/en/how/ir/), you can see which parameter `units` refers to in `units * 3` and what type the product has. Both interpreters and code generators use this information.
 
 ## Position in the compiler
 
+The compiler parses source code into an abstract syntax tree (AST) and resolves names and types to produce HIR. Subsequent steps depend on the execution method or the output you need.
+
 ```text
-Cerune source
-    ↓ Lexer / Parser
-   AST
-    ↓ Semantic analysis, name/type resolution, shared expansion
- Cerune IR (HIR)
-    ├─ IR Executor → run / run-ir
-    ├─ MIR conversion and validation → run-mir / SSA / Native LIR → ASM / Object
-    ├─ Bytecode → run-vm
-    └─ C / LLVM / QBE / WAT backend representations → emit-*
+Cerune → AST → HIR
+               ├─ run / run-ir
+               ├─ MIR → run-mir / SSA / x86-64 LIR
+               ├─ Bytecode → run-vm
+               └─ C / LLVM IR / QBE IL / WAT
 ```
 
-Each back end uses the names and types resolved by the front end. Cerune generates x86-64 machine code via [MIR](/en/internals/mir/). It can generate C, LLVM IR, QBE IL and WAT directly from HIR.
+Cerune can generate C, LLVM IR, QBE IL, WAT and VM bytecode directly from HIR. For x86-64, it lowers [MIR](/en/internals/mir/) to LIR either directly or after converting MIR to SSA and back. It then builds a sequence of instructions called `NativeProgram`. The `emit-asm` command renders those instructions as assembly. The `emit-obj` command uses SASHIMI to encode them in an object file.
 
 ## What HIR retains
 
 | Information | Representation in HIR |
 | --- | --- |
-| Expression types | Resolved concrete types such as `i64`, `f32`, `string`, arrays, and named types |
-| Inference | `infer` is resolved before HIR and does not remain a runtime-dynamic type |
-| Name references | Binding IDs distinguish declarations, including shadowed names |
-| Numeric conversions | Source and destination types and explicit conversion operations |
-| Control flow | Structured `if`, `while`, `for`, `break`, and `continue` |
-| Origins | `NodeId` for statements/expressions and source-location `Span` values |
+| Expression types | Concrete types such as `i64`, `f32`, `string`, arrays and named types |
+| Inference | The type inferred for each `infer` annotation |
+| Name references | A binding ID pointing to a declaration, even when several declarations share a name |
+| Numeric conversions | Source and destination types for each explicit conversion |
+| Control flow | Conditions and branches of `if`, loop bodies for `while` and `for`, and `break` and `continue` statements |
+| Source locations | A `NodeId` for each statement or expression and a `Span` locating it in the source |
 
-For example, the `infer` annotation in `value: infer = 42;` resolves to a concrete type before HIR construction. Backends do not need to redo type inference.
-
-**HIR is not SSA.** Explicit basic blocks and temporaries, target-specific ABIs, and physical storage decisions belong to later MIR, LIR, or backend stages.
+For example, the declaration `value: infer = 42;` gives `value` the type `i64` in HIR. Interpreters and code generators use that type to select integer operations. MIR introduces basic blocks and temporaries. LIR determines register use and stack layout for x86-64.
 
 ## NodeId and source spans
 
-HIR statements and expressions receive `NodeId` values that are unique within a compilation. `emit-ir` prints them as `#0`, `#1`, and so on.
+A `NodeId` identifies a statement or expression within a compilation. The `emit-ir` command prints these IDs as `#0`, `#1` and so on. A `Span` identifies a range of UTF-8 bytes from the start offset up to but excluding the end offset. Even if two elements cover the same range, their IDs identify them individually.
 
-A `NodeId` identifies **an HIR element**; a `Span` identifies **a range in the original source**. Spans use half-open UTF-8 byte ranges. Different HIR elements may have distinct IDs even when their source spans overlap.
+IDs can change after a source edit or a compiler upgrade. Match them across HIR, MIR and generated instructions from the same compilation. The compiler marks operations it inserts as synthetic.
 
-IDs are not persistent across edits or compiler versions. Use them to correlate artifacts **from the same compilation**.
+## Inspecting and saving HIR
 
-Later MIR operations and generated instructions can retain links to HIR IDs and source spans. Compiler-generated operations with no direct source element are identified as synthetic rather than silently losing their origins.
-
-## Emitting HIR for inspection
-
-From the root of the Cerune repository:
+The `emit-ir` command writes a human-readable listing to standard output. Use `-o` to save the listing to a file. Run these commands from the [v0.13.0 source directory](/en/guide/getting-started/#repository-examples).
 
 ```sh
 cerune emit-ir examples/ir_execution.ceru
 cerune emit-ir examples/ir_stages/control_flow.ceru -o control_flow.ceir
 ```
 
-`emit-ir` produces **observation text** for resolved HIR. It writes to standard output by default, or a file with `-o`.
+In the first listing, `%names@1` and `%saved@2` identify two variables of type `[string; 2]`. In `control_flow.ceir`, saved by the second command, `for.loop` contains the loop condition, body and update.
 
-Use `.ceir` to inspect expressions. To save a small program for execution, use [`build ir` and `run-image ir`](/en/cli/overview/#run-image).
+To save a small program for later execution, use [`build ir` and `run-image ir`](/en/cli/overview/#saving-and-running-instructions). With `--include-sources`, the JSON file contains executable HIR and the full source text. Give `-o` a new file name.
+
+```sh
+cerune build ir examples/ir_execution.ceru --include-sources -o greeting.ir.json
+cerune run-image ir greeting.ir.json
+```
 
 ## Direct execution of HIR
+
+With `run` and `run-ir`, the HIR interpreter evaluates statements and expressions directly. With `run-vm`, Cerune generates bytecode from the same HIR and executes it on the VM. Both follow the same rules for evaluation order, short-circuiting, array copies and runtime failures.
 
 ```sh
 cerune run examples/ir_execution.ceru
@@ -67,13 +66,11 @@ cerune run-ir examples/ir_execution.ceru
 cerune run-vm examples/ir_execution.ceru
 ```
 
-`run` and `run-ir` **directly execute HIR** using the IR Executor. They do not lower to bytecode or delegate execution to the VM. `run-vm` follows a separate path through bytecode.
-
-The IR Executor interprets structured conditionals and loops directly, following the shared rules for evaluation order, short-circuiting, value copies, and runtime failure conditions.
-
-Execution paths can be compared, but **`emit-ir` is not an execution trace**.
+The example copies `names` to `saved` before changing `names[0]` to `"IR"`. The earlier `run-image ir` command and all three commands above print `Hello, IR`, `Hello, 世界` and `["Cerune", "世界"]` in order. The copy retains its original values.
 
 ## Correlating HIR with MIR and generated code
+
+The short-circuit expression in `control_flow.ceru` shows how a branch affects the instructions that run.
 
 ```sh
 cerune emit-ir examples/ir_stages/control_flow.ceru
@@ -81,24 +78,19 @@ cerune emit-mir examples/ir_stages/control_flow.ceru
 cerune run-mir examples/ir_stages/control_flow.ceru
 ```
 
-MIR makes basic blocks and branches explicit. Origin annotations such as `hir=#N` identify the corresponding HIR element. To save HIR, MIR, and annotated assembly from the same compilation, use `observe`:
+The MIR call corresponding to `#29 call %accept@0` in HIR carries the annotation `hir=#29`. When the left operand alone makes the condition true, execution skips this instruction. The only value `accept` prints is `2`. The program then prints the total, `4`.
+
+Use `observe` to save HIR, MIR and annotated assembly from one compilation. Specify a target with `--target` and a new directory with `-o`. Create the parent directory `target` first.
 
 ```sh
 cerune observe examples/ir_stages/control_flow.ceru --target x86_64-unknown-linux-gnu -o target/control-flow-observation
 ```
 
-`observe` requires `--target` and an **output directory that does not exist yet**, specified with `-o`. Create the parent directory first. The bundle includes source text; it does not execute or link a program.
-
-See [MIR](/en/internals/mir/) for the lowered representation.
+Compare IDs across `program.ceir`, `program.mir.txt` and `program.origins.s`. The file `sources.json` contains the full source text. Use an [execution trace](/en/cli/trace/) to inspect the branches taken at run time.
 
 ## Scope and primary sources
 
-- HIR represents Cerune language semantics, not a universal machine IR or native instruction format.
-- The semantic integer type in HIR is distinct from the storage width chosen by a backend.
-- Internal Rust backend IR structures are not stable public serialization formats.
-- Optimization is designed as an explicit, observable stage, not an implicit source-level rewrite.
-
-For precise definitions and implementation details, see:
+An integer type in HIR determines the range and operations of a value. The register width and instructions used to implement it depend on the target. When comparing instructions across stages, keep the compiler version, target and optimization choices the same.
 
 - [Compiler architecture and Cerune IR](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/architecture.en.md)
 - [IR Executor design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/ir-executor.en.md)

@@ -1,10 +1,10 @@
 ---
 title: Cerune Docs
-description: Run a Cerune program and trace its calculations and diagnostics back to source.
+description: Explore Cerune’s type system, programming paradigms and syntax profiles, then follow source expressions through execution.
 template: splash
 hero:
   title: Cerune Docs
-  tagline: Run one program four ways and follow a source expression down to its instructions.
+  tagline: Trace a source expression to the instructions it produces and see the order of execution.
   actions:
     - text: Install and run v0.13.0
       link: /en/guide/getting-started/
@@ -19,34 +19,29 @@ hero:
       variant: minimal
 ---
 
-Cerune is an experimental, statically typed programming language. You can run intermediate representations directly, compare the results with the VM and trace instructions back to their source. Where does this addition take place?
+Cerune is a statically typed, general-purpose programming language. The compiler records resolved names, expression types and evaluation order in a common intermediate representation, Cerune IR (HIR). Direct HIR execution, the virtual machine (VM) and native executables all follow the same language rules.
+
+| Language design | What it determines |
+| --- | --- |
+| [Type system](/en/types/overview/) | Which values an expression can produce, which operations apply and how the compiler infers and checks types |
+| [Programming paradigms](/en/paradigms/overview/) | How you express a computation, for example by updating variables, combining functions or arranging data |
+| [Syntax profiles](/en/syntax/overview/) | Which spellings a project accepts when several forms express the same meaning |
+
+For example, this program adds two integers and prints `42`.
 
 ```cerune
 print(40 + 2);
 ```
 
-The output is **42**. [Follow the compilation](/en/internals/overview/) to find `add.i64` in the intermediate representation and the VM instructions.
+[Compiler internals](/en/internals/overview/) shows how integer addition appears as `add.i64` in HIR and in VM instructions. In [Bytecode and VM execution](/en/guide/bytecode/), step through the instructions to see how the result reaches the output.
 
-| Task | Guide |
+| Topic | Resources |
 | --- | --- |
-| Explore language rules, compilation and testing through a price calculation | [How Programming Languages Work](/en/how/overview/) |
-| Look up terms such as lexer and SSA and find their implementation | [Language Implementation Index](/en/internals/components/) |
-| Check the type of a reading from a scale before passing it to a function | [Type system](/en/types/overview/) |
-| Compare results and memory use for different ways of counting parcels | [Programming paradigms](/en/paradigms/overview/) |
-| Choose how to write declarations and conditions and format the code | [Syntax Profiles](/en/syntax/overview/) |
-| See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
-| Handle a truncated UTF-8 name | [Read a packet and check the result](/en/reference/results/) |
-| Save a program and run it again | [Build and load IR or VM instructions](/en/cli/overview/#run-image) |
-| Find the first shelf running low | [Compare a loop, recursion and a closure](/en/examples/recipes/) |
-| Understand types and copying | [Language reference](/en/reference/overview/) |
-| Name an app and test its input and output | [Projects](/en/guide/projects/) |
-| Find functions for text, numbers and time | [Standard modules](/en/reference/standard-library/) |
-| Locate the call where a calculation stopped | [Inspect a recorded failure](/en/cli/trace/) |
-| Run, inspect and build | [CLI](/en/cli/overview/) |
-| Read slices and call C functions | [Examples](/en/examples/overview/) |
-| Respond to input with graphics | [Drawing and events](/en/guide/drawing/) |
-| Compare CPU and GPU frames or cancel an operation | [Graphics](/en/examples/gallery/) · [Asynchronous I/O](/en/reference/io/) |
-| Follow four color channels from source to GPU | [Parallel color mixing](/en/guide/compute/) |
-| Compare released and planned features | [Roadmap](/en/guide/roadmap/) |
+| Languages and compilers | [How Programming Languages Work](/en/how/overview/) · [Language Implementation Index](/en/internals/components/) |
+| Syntax, types and functions | [Language reference](/en/reference/overview/) · [Standard modules](/en/reference/standard-library/) |
+| Execution, testing and distribution | [CLI](/en/cli/overview/) · [Projects](/en/guide/projects/) · [Execution traces and failures](/en/cli/trace/) |
+| Comparing approaches | [Examples](/en/examples/overview/) · [Search and aggregation](/en/examples/recipes/) · [Results and error handling](/en/reference/results/) |
+| I/O and computation | [External connections and asynchronous I/O](/en/reference/io/) · [Drawing and events](/en/guide/drawing/) · [Parallel computation](/en/guide/compute/) |
+| Availability | [Roadmap](/en/guide/roadmap/) · [Development reference](/en/reference/development/) |
 
 [Changes in v0.13.0](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.en.md)

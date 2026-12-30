@@ -1,11 +1,15 @@
 ---
-title: Enums and Match
-description: Cerune sum types, variants, payload bindings, match statements and expressions, guards, and exhaustiveness.
+title: Sum types and match
+description: Enum variants and fields, result types of match expressions, match statements, guards and exhaustiveness.
 ---
 
-Cerune's **sum types (`enum`)** represent **one of several alternatives**. A lookup result, for example, can be either `Found` containing a title or `Missing` with no payload.
+A **sum type** (`enum`) represents **one of several alternatives**, called variants. Each variant can carry its own fields. A `match` selects an arm according to the variant and gives that arm access to its fields.
 
 ## Declaring and constructing variants
+
+An `enum` declares at least one variant. Construct a value with `Enum::Variant { field: value }`. **The braces `{}` are required even for a variant without fields.**
+
+In the `Lookup` type below, only the `Found` variant carries a title.
 
 ```cerune
 enum Lookup {
@@ -17,17 +21,16 @@ found: Lookup = Lookup::Found { title: "Getting Started" };
 missing: Lookup = Lookup::Missing {};
 ```
 
-Use `Enum::Variant { field: value }` to create a variant. **The braces `{}` are required even for a variant without fields.**
+- Give each field an explicit name and type. Variant fields have no defaults, so supply every field when constructing the variant.
+- Fields can hold numbers, strings, arrays, named product types and other sum types.
+- Each `enum` declaration defines a distinct type, even if two declarations list identical variants and fields.
+- Sum types can appear in bindings, function parameters and results, array elements, named product fields and `const` declarations.
 
-- An `enum` must declare at least one variant.
-- Payload fields have explicit names and types; field defaults are not supported.
-- Fields may hold numbers, strings, arrays, named product types, and other sum types.
-- Types have nominal identity; two differently named sum types are not implicitly interchangeable.
-- Sum types can appear in bindings, function parameters and results, arrays, named products, and `const`.
+## Match expressions and result types
 
-## Match expressions: describe a lookup result
+A **`match` expression** produces the value of the selected arm. Write each arm as `pattern => expression`. All arms must have the same result type. An expected type from the surrounding context, such as a declared return type, applies to every arm. Otherwise, the first arm establishes the type. Numeric conversions must be explicit.
 
-`match` can be an **expression that produces a value**. This example looks up a documentation page and produces a title or an explanation when the entry is missing.
+Here `describe` returns a `string`. For `Found`, the result depends on the title. For `Missing`, the function returns a message.
 
 ```cerune
 enum Lookup {
@@ -54,18 +57,18 @@ print(describe(lookup("intro")));
 print(describe(lookup("other")));
 ```
 
-Output:
+Looking up `intro` and then `other` produces these two lines.
 
 ```text
 Found: Getting Started
 Not found
 ```
 
-Each `=> expression` arm must produce a **compatible result type**. A contextual expected type applies to all arms; without one, the first result establishes the type. Numeric values are not implicitly converted. Expression arms cannot contain statement blocks in place of expressions.
+## Match statements and field bindings
 
-## Match statements: perform an action
+In a **`match` statement**, write each arm as `pattern => { statements... }`. The selected arm executes its statements. The same patterns work in `match` expressions.
 
-Use `=> { statements... }` to **execute statements** instead of producing a match result.
+A pattern must account for every field of the variant. The pattern `title: title` copies the `title` field into a new immutable local with the same name. Write `title: _` to discard the field. A binding is in scope for the guard and body of its arm.
 
 Use `Lookup` and `lookup` from the preceding example.
 
@@ -76,46 +79,45 @@ match lookup("intro") {
 }
 ```
 
-This prints `Getting Started`. Only the selected arm executes.
-
-A pattern such as `title: title` binds the payload field to a new immutable local. Use `title: _` to discard an unused field. **Every payload field must be bound or discarded.** Extracted values are copies, not references into the subject. Bindings are in scope only for the guard and corresponding arm.
+Since `lookup("intro")` returns `Found`, the program prints `Getting Started`.
 
 ## Guards and exhaustive matching
 
-An `if condition` following a pattern is evaluated **only when its variant matches**. The guard must have type `bool`; a false guard moves to the next arm.
+A `match` evaluates and copies its subject once, then checks arms in source order. An `if condition` after a pattern is a **guard**. The condition is evaluated only if the variant matches. It must have type `bool`. If the result is `false`, matching continues with the next arm.
+
+A match is **exhaustive** when it covers every possible variant. Cerune requires one unguarded arm per variant. Place any guarded arms for that variant first. The compiler reports any later arm for the same variant as unreachable.
 
 In the `describe` example, the first arm handles `Found` with a nonempty title. A later unguarded arm handles other `Found` values.
 
-**Every variant requires an unguarded arm.** Guarded arms alone are not exhaustive. Placing another arm for a variant after its unguarded arm is diagnosed as unreachable.
+Only the selected arm runs. If that arm reassigns the original `mut` variable, the values bound by the pattern retain their earlier contents.
 
-A `match` evaluates and **copies its subject once**, then checks arms in source order. Only the selected body or result is evaluated. Reassigning the original `mut` binding inside an arm does not change the extracted values.
+## Control flow in functions and loops
 
-## Functions and loops
+A `return` inside a match arm returns from the function. If every arm guarantees a return, the compiler treats the match statement as a return path. The `break` and `continue` statements target the enclosing loop.
 
-A `return` inside a match arm returns from the function. `break` and `continue` target the **enclosing loop**, not the `match` itself. Return-path analysis accepts a match statement whose every arm guarantees a return.
-
-When matching a constructor directly, parenthesize it to distinguish its `{` from the beginning of the match body: `match (Lookup::Missing {}) { ... }`.
+When matching a constructor directly, enclose it in parentheses, as in `match (Lookup::Missing {}) { ... }`. The parentheses show where the constructor ends and the match body begins.
 
 Use `pub enum` to export a sum type from a module and `alias::Enum::Variant` to access its variants through an import. See [Modules](/en/reference/modules/).
 
-## Recoverable outcomes versus runtime failures
+## Outcome variants and runtime failures
 
-Variants such as `Found`/`Missing` or `Success`/`Error` can represent **recoverable outcomes as values**. However, `match` does **not catch runtime stops** such as division by zero or integer overflow. Return an appropriate variant before performing an invalid operation.
+To choose how to handle a failure with `match`, represent the reason as a variant. If division by zero or integer overflow stops the calculation, there is no result to match. Check the operands first, or use `attempt` on a supported expression to obtain the reason as a value.
 
-See the official [sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_divide.ceru) example.
+[sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_divide.ceru) checks the operands before dividing. It returns `ZeroDivisor` for a zero divisor and `Overflow` if the quotient would fall outside the type’s range.
 
-## Current limitations
+## Accessing fields and updating values
 
-- Direct field access or assignment on an enum value, and `..base` product updates for enums, are not supported.
-- Name a variant in every arm. Use `field: _` to discard a field or `field: (key, _)` to name just the [first element of a tuple](/en/reference/tuples/).
-- Supply the fields when constructing a variant with a payload. Use `match` to decide whether to return an error or continue.
-- Recursive value types requiring infinite storage are rejected.
+- Name the variant in each arm and use a pattern to access its fields. Write `field: (key, _)` to bind the [first element of a tuple](/en/reference/tuples/) to `key`.
+- To change a field, construct the variant again and supply all fields. The `..base` update syntax is specific to named product types.
+- Field types must give each value a finite size. Recursive types that would nest indefinitely fail type checking.
 
 Whole-enum `==`, `!=`, and `print` are supported. See [aggregate value rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/aggregate-values.en.md) for the exact comparison and display behavior.
 
-## Option / Result
+## Option and Result variants
 
-`Option<T>` from `std:option` represents `Some` or `None`. `Result<T, E>` from `std:result` carries a success value or an error. The example reads the first element and returns a reason for an empty array. It prints `42` and `empty`.
+`Option<T>` from `std:option` represents a value with `Some` and its absence with `None`. `Result<T, E>` from `std:result` represents a successful value with `Ok` and a reason for failure with `Err`.
+
+The example reads the first element and returns a reason for an empty array. It prints `42` and `empty`.
 
 ```sh
 cerune run examples/modules/option_result.ceru

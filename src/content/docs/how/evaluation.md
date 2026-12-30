@@ -72,6 +72,6 @@ false
 
 Cerune の IR 実行器では、[左右の式の評価順序](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L744-L754)と、[論理演算で右の式を評価する条件](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor/machine.rs#L489-L509)を確認できます。
 
-[公開版の 3 通りの在庫検索](/examples/recipes/#3-通りの検索で棚を調べる順番を確かめる)でも、調べた棚の番号を順に表示します。[v0.14.0 開発版の荷物の例](/reference/development/#条件に合う荷物を選ぶ)では、`any` と `all` がそれぞれ何回判定関数を呼ぶか予想し、関数の中に `print(grams);` を加えて確かめましょう。
+[公開版の 3 通りの在庫検索](/examples/recipes/#判定の順序と回数)でも、調べた棚の番号を順に表示します。[v0.14.0 開発版の荷物の例](/reference/development/#判定関数による配列の絞り込みと短絡評価)では、`any` と `all` がそれぞれ何回判定関数を呼ぶか予想し、関数の中に `print(grams);` を加えて確かめましょう。
 
 続く[字句解析](/how/lexing/)からは、処理系がこれらの規則を適用するまでを追います。まず、`units` を一つの名前として読み取るしくみを見てみましょう。

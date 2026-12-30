@@ -15,8 +15,8 @@ Run it from the [source directory](/en/guide/getting-started/#repository-example
 
 | Question | Example |
 | --- | --- |
-| How do I format declarations consistently? | [Use the project settings](/en/guide/projects/#format-declarations-for-a-project) |
-| How can I share a saved app? | [Package and inspect an IR file](/en/cli/overview/#run-image) |
+| How do I format declarations consistently? | [Use the project settings](/en/guide/projects/#syntax-profiles-and-declaration-formatting) |
+| How can I share a saved app? | [Package and inspect an IR file](/en/cli/overview/#saving-and-running-instructions) |
 | How do I handle a name that ends halfway through a character? | [Check a UTF-8 field](/en/reference/results/) |
 | Can two functions use different thresholds? | [Pass a closure to a function](/en/reference/functions/) |
 | Which calculations can run just once per loop? | [Inspect the moves in SSA](/en/internals/ssa/) |
@@ -38,7 +38,7 @@ A parcel counter raises three questions. Which values can it accept? How does it
 | Priority | What we want to learn |
 | --- | --- |
 | [Type system](/en/types/overview/), [programming paradigms](/en/paradigms/overview/) and [Syntax Profiles](/en/syntax/overview/) | What happens if we mix up two identifiers? How much memory do we need to [count or collect parcels](/en/paradigms/compare/)? Does [changing the spelling](/en/syntax/playground/) preserve the answer? |
-| [Maps and sets (development build)](/en/reference/development/#look-up-stock-by-warehouse-id) | Warehouse 11 has no records. Warehouse 12 has two with a net change of zero. Compare the [array lookup](/en/reference/collections/#count-stock-movements-by-warehouse) and check which values remain at the entry limit. |
+| [Maps and sets (development build)](/en/reference/development/#maps-and-sets) | Warehouse 11 has no records. Warehouse 12 has two with a net change of zero. Compare the [array lookup](/en/reference/collections/#binary-search-and-matching-ranges) and check which values remain at the entry limit. |
 | Operations required of a type | How should we specify key comparisons to catch a value that cannot be compared? |
 | Several ways to express one aggregation | What calls and copies result from passing a predicate, calling an operation on a value or storing each column in its own array? |
 | More syntax choices | Can we shorten common expressions while preserving evaluation order and pointing to the cause of an error? |

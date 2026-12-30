@@ -88,6 +88,13 @@ if (createHash('sha256').update(data).digest('hex') !== 'e2437c95f6b222f85323bd7
   throw new Error('Published compiler manifest differs from the v0.10.0 release artifact');
 }
 
+// The repository README links to lessons, but Astro does not render it.
+const readme = readFileSync('README.md', 'utf8');
+for (const [, href] of readme.matchAll(/\]\((https?:\/\/[^\s)]+)\)/g)) {
+  const url = new URL(href);
+  if (url.origin === origin) links.push({ route: 'README.md', url });
+}
+
 for (const { route, url } of links) {
   const path = decodeURIComponent(url.pathname);
   if (path === manifest && !url.hash) continue;

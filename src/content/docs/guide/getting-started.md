@@ -97,7 +97,7 @@ cerune project run count --manifest Cerune.toml --allow-read . -- -2
 cd ..
 ```
 
-`Cerune.toml` で登録した `count` が引数 `-2` に1を足し、`-1` を表示します。[プロジェクトのテストとエディタ設定](/guide/projects/#入力と結果を照合する)は作成した `my-counter` で試せます。
+`Cerune.toml` で登録した `count` が引数 `-2` に1を足し、`-1` を表示します。[プロジェクトのテストとエディタ設定](/guide/projects/#アプリの実行とテストの期待値)は作成した `my-counter` で試せます。
 
 ## 本体のサンプル
 
@@ -113,7 +113,7 @@ cerune run examples/hello.ceru
 
 | 用途 | 用意するもの |
 | --- | --- |
-| エディタで診断や整形を使う | LSP 対応エディタと[同梱の言語サーバー](/guide/projects/#エディタで依存ファイルも検査する) |
+| エディタで診断や整形を使う | LSP 対応エディタと[同梱の言語サーバー](/guide/projects/#言語サーバーによる依存ファイルの検査) |
 | 生成したコードを実行する | `cerune backends` で、生成先ごとに Clang、QBE、WABT などの[必要なツール](/cli/overview/#コード生成)を確認 |
 | コンパイラをソースから作る | Rust と Cargo。[ビルド手順](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/compiler/README.md) |
 

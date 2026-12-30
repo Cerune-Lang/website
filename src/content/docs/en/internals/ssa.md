@@ -1,6 +1,6 @@
 ---
 title: SSA
-description: Cerune scalar SSA construction, block arguments, execution, Native lowering, and validation.
+description: How Cerune converts MIR to static single assignment form (SSA), passes block arguments, runs and checks SSA, applies optimizations and generates native code.
 ---
 
 Cerune can convert [MIR](/en/internals/mir/) to [static single assignment form (SSA)](/en/internals/components/#ssa) for scalar values. Each definition gets a new value ID. At a join, the path taken supplies values for the destination block’s parameters.
@@ -10,12 +10,10 @@ Add `--ssa` to `emit-mir` to compare the original MIR with the resulting SSA. To
 ## From MIR to SSA
 
 ```text
-Cerune source → HIR → non-SSA MIR
-                         ├─ run-mir (default)
-                         └─ construct and validate scalar SSA
-                                ├─ run-mir --ssa (direct execution)
-                                ├─ emit-mir --ssa (display MIR and SSA)
-                                └─ SSA → non-SSA MIR → LIR → ASM / Object
+Source → HIR → MIR ┬─ run-mir <file>
+                   └─ SSA ┬─ run-mir <file> --ssa
+                          ├─ emit-mir <file> --ssa
+                          └─ MIR → x86-64 LIR → NativeProgram → ASM / Object
 ```
 
 Cerune source can continue to use `mut` and reassignment. SSA introduces a distinct `ValueId` for each new scalar definition.
@@ -54,23 +52,21 @@ head(left: u8, right: u8, index: u8):
 
 This preserves the original values when exchanging `left` and `right`. When lowering SSA back to MIR, helper blocks and temporaries implement the same parallel transfer. The transfer does not silently add heap allocations or owned-value copies.
 
-## Inspect and execute SSA
+## Inspecting and executing SSA
 
 The [ssa_values.ceru example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/ssa_values.ceru) demonstrates branch merges, loops containing `continue`, and repeated value swaps.
 
-From the Cerune repository root:
+Run the commands below from the Cerune repository root. `emit-mir` prints the original MIR followed by SSA. With `--ssa` after the file name, `run-mir` uses a dedicated executor to evaluate SSA blocks and values directly.
 
 ```sh
-cerune emit-mir examples/ir_stages/ssa_values.ceru --ssa -o target/ssa_values.ssa.txt
+cerune emit-mir examples/ir_stages/ssa_values.ceru --ssa -o ssa_values.ssa.txt
 cerune run examples/ir_stages/ssa_values.ceru
 cerune run-mir examples/ir_stages/ssa_values.ceru
 cerune run-mir examples/ir_stages/ssa_values.ceru --ssa
 cerune run-vm examples/ir_stages/ssa_values.ceru
 ```
 
-`emit-mir --ssa` displays both original MIR and constructed SSA. **`run-mir --ssa` executes SSA directly** using its own control-flow and value evaluator, without delegating execution to the original MIR interpreter or VM.
-
-All execution paths should print these four lines:
+All four routes print these lines.
 
 ```text
 14
@@ -79,25 +75,25 @@ All execution paths should print these four lines:
 10
 ```
 
-The explicit `--ssa` option is supported by `emit-mir`, `run-mir`, `emit-lir`, `emit-asm`, `emit-obj`, and `observe`. Default `run` and `run-vm` behavior is unchanged.
+The `emit-mir`, `run-mir`, `emit-lir`, `emit-asm`, `emit-obj` and `observe` commands accept `--ssa`. The `run` command executes HIR and `run-vm` executes bytecode.
 
-## Lower SSA back to MIR for Native
+## Converting SSA to MIR for native code generation
 
-The Native route validates SSA, **reconstructs non-SSA MIR**, then lowers it to x86-64 LIR, assembly, and objects.
+For native code generation, Cerune validates SSA, converts it back to ordinary MIR and lowers it to x86-64 LIR. The resulting instruction sequence can produce either assembly text or an object file.
 
 ```sh
-cerune emit-asm examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu --annotate-origins -o target/ssa_values.s
+cerune emit-asm examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu --annotate-origins -o ssa_values.s
 ```
 
 Incoming edge arguments become parallel copies implemented with temporaries and helper blocks as needed. The result can be compared with the default non-SSA Native route, although SSA lowering may increase instruction count or stack use.
 
-## Save representations from one compilation
+## Records from a single compilation
+
+`observe` saves the original MIR, SSA, reconstructed MIR, mappings and assembly for both the default path and the path through SSA. Specify `--target` and `-o` and choose a new directory name.
 
 ```sh
-cerune observe examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu -o target/ssa-observation
+cerune observe examples/ir_stages/ssa_values.ceru --ssa --target x86_64-unknown-linux-gnu -o ssa-observation
 ```
-
-`observe --ssa` separately saves original MIR, SSA, reconstructed MIR, conversion mappings, and both default and SSA-derived assembly. `--target` and `-o` are required; the output directory must **not already exist**, and its parent must be created beforehand. This command neither executes nor links the program.
 
 ## Validation and limitations
 
@@ -111,9 +107,9 @@ The SSA validator checks duplicate definitions, dominance and use order, block-a
 
 See [LIR and Native Code Generation](/en/internals/lir-native/) for Native output after SSA-to-MIR lowering.
 
-## Opt into constant folding
+## Constant folding
 
-Try the [color mixing example](/en/guide/compute/) and look for the function `exposure` in the following output.
+Constant folding replaces an expression with its value when all operands are constant and the calculation is safe. Compare the two listings of `exposure` in the file used for [parallel color mixing](/en/guide/compute/).
 
 ```sh
 cerune emit-mir examples/compute/cells.ceru --ssa
@@ -122,7 +118,9 @@ cerune emit-mir examples/compute/cells.ceru --ssa --pass ssa-const-fold-v1
 
 Instruction `mir-i4` now assigns 6 instead of multiplying 2 and 3. The source position remains the same. A multiplication that would overflow stays in the program so the failure occurs only when execution reaches it. [Folding rules and evidence](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/ssa-constant-folding.en.md)
 
-## Compute part of a pixel once per row
+## Loop-invariant code motion
+
+Loop-invariant code motion moves a computation outside the loop when it produces the same value on each iteration and evaluating it earlier preserves output and failures.
 
 In [pixels.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/experiments/timing/pixels.ceru), red and green stay constant across a row. Blue depends on the pixel position. Compare the two SSA listings for `scanline`.
 

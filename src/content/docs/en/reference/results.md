@@ -1,9 +1,13 @@
 ---
-title: Values and stop reasons
+title: Option, Result and runtime failures
 description: Handle missing values and expression failures with Option, Result and attempt.
 ---
 
-## Choose a return type
+Use `Option<T>` to represent the presence or absence of a value and `Result<T, E>` when the caller also needs a reason for failure. The type `T` describes a successful value and `E` describes an error. The `attempt` operation in `std:runtime` can capture failures such as division by zero while evaluating an expression.
+
+## Choosing between Option and Result
+
+Index 0 is a valid search result. Returning it in `Some` distinguishes a match at the first position from a miss, represented by `None`.
 
 | Question | Type | Variants |
 | --- | --- | --- |
@@ -12,7 +16,11 @@ description: Handle missing values and expression failures with Option, Result a
 
 `std:option` and `std:result` provide generic enums. The [first-element example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru) turns `None` from an empty array into `Err` in the caller.
 
-## Skip an unreadable entry
+## Extracting a value with binding-else
+
+A `binding-else` statement names the value inside a matching variant. A different variant takes the `else` branch.
+
+Every path through `else` must exit with `return` or, inside a loop, `break` or `continue`. To give different messages for invalid text and numbers outside the allowed range, write a [`match` arm](/en/reference/enums-match/) for each variant.
 
 Add only the quantities that have been confirmed.
 
@@ -29,11 +37,11 @@ for (text: in ["8", "pending", "3"]) {
 print(total);
 ```
 
-A `binding-else` statement gives a name to the value inside a matching variant. For `"8"` and `"3"`, the loop adds `n` to the total. For `"pending"`, parsing returns `InvalidFormat`, so `continue` moves to the next item. The program prints `11`.
+For `"8"` and `"3"`, the loop adds `n` to the total. For `"pending"`, parsing returns `InvalidFormat`, so `continue` moves to the next item. The program prints `11`.
 
-Every path through `else` must exit with `return` or, inside a loop, `break` or `continue`. To give different messages for invalid text and numbers outside the allowed range, write a [`match` arm](/en/reference/enums-match/) for each variant.
+## Propagating failure from a declaration
 
-## Return to the caller with ? on a miss
+Inside a function, write the success type explicitly in a declaration and put `?` after the expression on the right. For `Some` or `Ok`, Cerune unpacks the value and proceeds to the next statement. For `None` or `Err`, the function immediately returns that outcome to its caller. For `Result`, the expression and the enclosing function must use the same error type.
 
 ```cerune title="suffix.ceru"
 import "std:string::split" as split;
@@ -49,7 +57,7 @@ print(suffix_size("id="));
 print(suffix_size("id"));
 ```
 
-When a separator is present, `?` extracts the [tuple](/en/reference/tuples/) from `Some`. Write the success type `(string, string)` explicitly in the declaration. If the separator is missing, the function immediately returns `None`.
+When the separator is present, the declaration unpacks a [`(string, string)` tuple](/en/reference/tuples/) from the `Some` returned by `split::once`. The `_` pattern discards the first string. The function measures the byte length of the second string, `text`.
 
 | Input | Output | Why |
 | --- | --- | --- |
@@ -59,7 +67,11 @@ When a separator is present, `?` extracts the [tuple](/en/reference/tuples/) fro
 
 [Calls registered with `defer`](/en/reference/control-flow/) also run on an early return via `?`.
 
-## Check a name’s byte length
+To pass an error back to the caller, [port.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/port.ceru) uses `n: i64 = decimal(text)?;`. An `Ok` supplies `n`. An `Err` returns immediately with the same error. [Rules for `?` and `binding-else`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/error-handling.en.md)
+
+## Identifying which operation failed
+
+When several operations can return `None`, using `binding-else` on each one lets you report a reason specific to the operation that failed.
 
 [packet_fields.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fields.ceru) reads the first four bytes of a header as a little-endian integer. That number tells it how many bytes to take from `港町`.
 
@@ -74,11 +86,13 @@ cerune run-vm examples/packet_fields.ceru
 | Length 2 | `invalid name length` | The range ends inside a character. |
 | Three-byte header | `short header` | The length itself needs four bytes. |
 
-Both `bytes::read_le` and `str::slice` return an `Option`. A `binding-else` statement gives the value in `Some` a name. On `None`, this example prints the reason and returns. In a loop, [total.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/total.ceru) uses `continue` to skip an invalid entry.
+Both `bytes::read_le` and `str::slice` return an `Option`. On `None`, this example prints the reason and returns. In a loop, [total.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/total.ceru) uses `continue` to skip an invalid entry.
 
-To pass an error back to the caller, [port.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/port.ceru) uses `n: i64 = decimal(text)?;`. An `Ok` supplies `n`. An `Err` returns immediately with the same error. The enclosing function must use the same error type. [Rules for `?` and `binding-else`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/error-handling.en.md)
+## Capturing runtime failures with attempt
 
-## Continue after division by zero
+The `attempt::<T>` operation in `std:runtime` evaluates a supported expression and returns a `Result<T, Stop>`. A successful evaluation gives `Ok` with the value. A captured failure gives `Err` with its reason and location.
+
+Integer division by zero normally stops execution. [This example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/runtime_capture.ceru) imports `std:runtime` as `rt` and matches the result of `rt::attempt::<i64>(divide(8, 0))`.
 
 ```sh
 cerune run examples/runtime_capture.ceru
@@ -90,8 +104,6 @@ division-by-zero
 continued
 ```
 
-Integer division by zero normally stops execution. [This example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/runtime_capture.ceru) imports `std:runtime` as `rt` and matches the result of `rt::attempt::<i64>(divide(8, 0))`.
-
 ```text
 divide(8, 2) → Ok  → 4
 divide(8, 0) → Err → division-by-zero
@@ -99,11 +111,11 @@ divide(8, 0) → Err → division-by-zero
                   continued
 ```
 
-The `rt::Stop` in `Err` carries the reason, NodeId, SourceId and UTF-8 byte range of `n / d` inside `divide`. `attempt` handles failures in supported expressions. Earlier output and committed writes remain visible.
+The `rt::Stop` in `Err` carries the reason, NodeId, SourceId and UTF-8 byte range of `n / d` inside `divide`. Earlier output and completed updates remain visible.
 
 [Supported expressions and diagnostics](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/runtime-diagnostics.en.md) · [enum / match](/en/reference/enums-match/)
 
-## Save and replay numeric conversions (development build)
+## Numeric conversion failures and replay in the development build
 
 You can run the [numeric conversion example](https://github.com/Cerune-Lang/Cerune/blob/master/examples/runtime_float.ceru) with `cerune run examples/runtime_float.ceru` on the published v0.13.0 compiler. Its last three conversions test whether `f32` can represent each value exactly.
 

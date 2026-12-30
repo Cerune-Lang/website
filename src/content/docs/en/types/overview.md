@@ -1,17 +1,36 @@
 ---
-title: Type inference and checking with parcel weights
-description: Read a scale and test whether a parcel weighs over 500 g. Find out when Cerune catches a type mismatch and when a numeric conversion can fail.
+title: Type inference and checking
+description: How Cerune classifies types, infers them from declarations and expressions, checks function arguments and handles numeric conversions.
 ---
 
-Parcels over 500 g need an extra check. A parcel weighing 550 g qualifies. What about one weighing exactly 500 g?
+A **type** specifies which values an expression can have and which operations accept them. The **type system** defines how expressions get their types and where you can use them. Cerune uses static typing. It checks expressions before running the program, so it can catch mistakes in function calls and operations early.
 
-The type of a value determines which operations accept it and which functions you can pass it to. Cerune checks types before running the program. This is called static typing.
+## Categories of types
 
-Suppose the scale reports whole grams from 0 to 65,535. The unsigned integer type `u16` covers that range. The warehouse already has a function called `is_heavy`. It takes a weight as a signed integer (`i64`) and returns a Boolean (`bool`).
+| Category | Notation | What the type tells you |
+| --- | --- | --- |
+| [Primitive types](/en/reference/types/) | `u16`, `f64`, `bool`, `string` | The range of an integer, the precision of a floating-point number or the operations available on Booleans and strings |
+| [Compound types](/en/types/compounds/) | `(i64, string)`, `type`, `enum` | Whether a value holds several parts together or one of several alternatives |
+| [Function types](/en/types/functions/) | `fn(T) -> bool` | The types of a function's inputs and result. A type parameter such as `T` can require several arguments to agree on one type. |
+| [Arrays](/en/types/ownership/) | `[i64; 5]`, `[i64]` | The element type and whether the length is part of the type. A function parameter marked `borrow` accepts a range for reading. |
 
-## Pass a reading to the function
+## Type annotations and inference
 
-[Install Cerune v0.13.0](/en/guide/getting-started/). Save the code as `types_overview.ceru` and run it from the same directory.
+A **type annotation** specifies a type in a declaration. With **type inference**, the compiler determines the type from the initial value or the context of an expression. Even when `mut` allows reassignment, each new value must have the type established at declaration.
+
+- In `n: u16 = 500;`, the annotation tells the compiler to read the integer literal `500` as a `u16`.
+- In `n: = 500u16;`, the suffix `u16` determines the type of `n`. The default [syntax profile](/en/syntax/overview/) also accepts `n: infer = 500u16;`.
+- When neither a suffix nor the context supplies a type, an integer literal defaults to `i64`, as in `n: = 500;`. A floating-point literal defaults to `f64`.
+
+## Type checking and numeric conversions
+
+For a function call, the compiler checks each argument against the declared parameter type. To use a number that already has a different type, [specify the target type](/en/reference/numeric-conversions/) in a conversion such as `i64(x)`.
+
+An integer conversion checks that the value fits the destination type. In the example below the check happens at run time. In a [constant initializer](/en/reference/constants/) it happens at compile time. Every `u16` fits in an `i64`. Only values from 0 to 255 fit in a `u8`.
+
+## Argument checking and integer conversions
+
+A scale reports whole grams from 0 to 65,535, so a `u16` holds any reading. The function `is_heavy` takes an `i64` and returns a `bool` indicating whether a parcel weighs more than 500 g. Save the code as `types_overview.ceru` and run it with Cerune v0.13.0.
 
 ```cerune title="types_overview.ceru"
 fn is_heavy(grams: i64) -> bool {
@@ -33,24 +52,15 @@ true
 false
 ```
 
-The `>` operator means “greater than”, so 550 g gives `true` and exactly 500 g gives `false`.
+The type of `reading` is `u16`. The conversion `i64(reading)` yields an `i64` and the function's return type gives `heavy` its type, `bool`. The `>` operator means “greater than”, so 550 g gives `true` and exactly 500 g gives `false`.
 
-## Follow the types through the expressions
+### Type errors and runtime failures
 
-Cerune uses type inference to work out types from expressions and surrounding declarations. [Type checking](/en/internals/components/#type-checker) verifies that operations and functions accept those types. Both happen before the program runs.
+Try each change on the original code. Run `cerune check types_overview.ceru` and, if the check passes, run the program again.
 
-| Expression | How Cerune determines the type |
+| Change | Result |
 | --- | --- |
-| `550u16` | The `u16` suffix lets Cerune infer `u16` for `reading`. |
-| `i64(reading)` | This [explicit conversion](/en/reference/numeric-conversions/) produces an `i64`. Every `u16` fits in an `i64`. |
-| `is_heavy(i64(reading))` | The argument matches `grams: i64`. The return type `-> bool` gives `heavy` its type. |
+| Replace line 6 with `heavy: = is_heavy(reading);` | The compiler points to `reading` at `6:19` and reports `expects i64, found u16`. The function requires an `i64` argument. |
+| Replace the last line with `print(u8(reading));` | The check passes. The program prints `true` and then stops at `u8(reading)` with `integer-conversion-out-of-range` because 550 exceeds the maximum of 255. |
 
-Change line 6 to `heavy: = is_heavy(reading);` and run `cerune check types_overview.ceru`. The position `6:19` points to the start of the argument `reading`. Cerune reports `expects i64, found u16` because `reading` already has type `u16`. Restore `i64(reading)` to supply the required type and keep the same value.
-
-Now change the last line to `print(u8(reading));`. The program passes `cerune check`. When you run it, it prints `true` and then stops at `u8(reading)` with `integer-conversion-out-of-range`. The conversion between integer types is valid, yet `u8` can only hold values up to 255. Use `u16` or `i64` to keep 550.
-
-## Match the units
-
-The value of `i64(reading)` is still 550. If a scale reports milligrams, store the reading in an `i64` and compare it with 500,000 mg, the equivalent of 500 g. Next, use [compound types on a parcel ticket](/en/types/compounds/) to see how the compiler can catch a mix-up between units.
-
-[Follow type inference in a price calculation](/en/how/types/) · [Primitive types](/en/reference/types/) · [Choose how to write declarations](/en/syntax/overview/)
+After conversion to `i64`, the reading is still in grams. If the scale reports milligrams, store the reading in an `i64` and compare it with 500,000 mg, the equivalent of 500 g.
