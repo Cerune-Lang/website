@@ -105,11 +105,11 @@ Strings are supported across generation routes, but LLVM and QBE emission requir
 
 ## Examples and primary sources
 
-- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_values.ceru) — Reassignment and equality
-- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_concat.ceru) — Concatenation, copies, line breaks, and NUL
-- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_byte_length.ceru) — UTF-8 byte length and evaluation order
-- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_lookup.ceru) — String-based lookup
-- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md#strings)
-- [String design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/strings.en.md)
+- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_values.ceru) — Reassignment and equality
+- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_concat.ceru) — Concatenation, copies, line breaks, and NUL
+- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_byte_length.ceru) — UTF-8 byte length and evaluation order
+- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_lookup.ceru) — String-based lookup
+- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md#strings)
+- [String design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/strings.en.md)
 
 This page summarizes implemented behavior. See the primary sources for exact evaluation order, memory management, and runtime failure conditions.

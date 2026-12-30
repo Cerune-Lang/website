@@ -6,7 +6,7 @@ hero:
   title: Cerune Docs
   tagline: 同じプログラムを4通りに実行し、ソースの式がどの命令になるか確かめます。
   actions:
-    - text: 最初のプログラム
+    - text: v0.13.0 の導入と実行
       link: /guide/getting-started/
       icon: right-arrow
     - text: 作品ギャラリー
@@ -22,9 +22,7 @@ hero:
 Cerune は静的型付けの実験用プログラミング言語です。中間表現を直接実行したときと VM で実行したときの結果を比べ、命令から元の式をたどれます。たとえば、次の足し算はどこで実行されるでしょうか。
 
 ```cerune
-count: i64 = 40;
-additional: i64 = 2;
-print(count + additional);
+print(40 + 2);
 ```
 
 出力は **42** です。[生成過程を見る](/internals/overview/)では、足し算を表す `add.i64` を中間表現と VM の命令列で探します。
@@ -42,4 +40,4 @@ print(count + additional);
 | 色の成分ごとに計算をたどる | [色を混ぜて並列計算を試す](/guide/compute/) |
 | 公開版と開発中の機能を見比べる | [ロードマップ](/guide/roadmap/) |
 
-[Cerune v0.12.0](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md)
+[v0.13.0 の変更点](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.ja.md) · [言語仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md) · [CLI 仕様](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.ja.md)

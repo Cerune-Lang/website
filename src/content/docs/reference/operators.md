@@ -39,7 +39,7 @@ amount: u8 = 250;
 
 **整数演算は暗黙に折り返しません。** 符号付き整数の最小値の符号反転も、型の最大値を超えるため停止します。停止前の出力は保持され、失敗した演算より後の処理は実行されません。
 
-浮動小数点は`f32`と`f64`の精度でそれぞれ演算し、**最近接・偶数丸め**を使います。結果が変わる乗算と加算を、勝手にFMAへまとめません。詳しくは[浮動小数点の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/float-rounding.ja.md)を参照してください。
+浮動小数点は`f32`と`f64`の精度でそれぞれ演算し、**最近接・偶数丸め**を使います。結果が変わる乗算と加算を、勝手にFMAへまとめません。詳しくは[浮動小数点の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/float-rounding.ja.md)を参照してください。
 
 ## 比較演算
 
@@ -131,11 +131,11 @@ print((permissions & write) != 0); // false
 
 公式サンプルでは、演算子がどの処理に役立つか確認できます。
 
-- [bit_flags.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/bit_flags.ceru) — 権限フラグの追加・判定・解除
-- [ring_buffer.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ring_buffer.ceru) — 剰余で配列の位置を循環させる
-- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/short_circuit.ceru) — 配列参照を守る短絡評価
-- [aggregate_comparison.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/aggregate_comparison.ceru) — 複合値の等値比較
-- [integer_limits.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/integer_limits.ceru) — 整数型の最大・最小値と桁あふれ
-- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)
+- [bit_flags.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/bit_flags.ceru) — 権限フラグの追加・判定・解除
+- [ring_buffer.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ring_buffer.ceru) — 剰余で配列の位置を循環させる
+- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/short_circuit.ceru) — 配列参照を守る短絡評価
+- [aggregate_comparison.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/aggregate_comparison.ceru) — 複合値の等値比較
+- [integer_limits.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/integer_limits.ceru) — 整数型の最大・最小値と桁あふれ
+- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md)
 
 このページは仕様の要約です。各整数型の値の範囲、型検査、評価順、停止条件は一次資料で確認してください。

@@ -1,8 +1,14 @@
 # Cerune Docs
 
-The secondary, reader-friendly documentation website for [Cerune](https://github.com/Cerune-Lang/Cerune).
+This repository builds the documentation site for [Cerune](https://github.com/Cerune-Lang/Cerune).
 
 [日本語](https://cerune.hokutaka.dev/) · [English](https://cerune.hokutaka.dev/en/)
+
+## Install Cerune v0.13.0
+
+Use the [getting started guide](https://cerune.hokutaka.dev/en/guide/getting-started/) for the Windows x64 installer or the Linux x64, Linux ARM64 and Apple Silicon kits. It covers checksums, `PATH`, running a program, creating a project and upgrading from v0.12.0. [Release downloads](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.13.0) · [Release notes](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.en.md)
+
+## Work on the website
 
 - Built with Astro, Starlight, and the Ion theme.
 - Japanese at `/`, English at `/en/`.
@@ -10,9 +16,9 @@ The secondary, reader-friendly documentation website for [Cerune](https://github
 - Canonical runnable code lives in [Cerune/examples](https://github.com/Cerune-Lang/Cerune/tree/master/examples).
 - [Tint](https://tint.hokutaka.dev/) is the playground.
 
-## Run locally
+### Run locally
 
-Requires Node.js 22.23.4+ (Node.js 24 recommended).
+The website build requires Node.js 22.23.4+ (Node.js 24 recommended).
 
 ```sh
 npm ci

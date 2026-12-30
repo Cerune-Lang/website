@@ -85,31 +85,31 @@ The NUL byte is at index 1. `find` returns the position as `Option<i64>`. An emp
 | `std:option` / `std:result` / `std:runtime` | Optional values, results and stop reasons for expressions supported by `attempt` |
 | `std:string` / `std:bytes` | UTF-8 conversion, byte search, [integer reads and string slices](/en/reference/results/) |
 | `std:num` / `std:num::float` | Parse integers and floating-point numbers |
-| `std:collections` / `std:math` | [Search and sum a borrowed range](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sample_window.ceru) |
-| `std:random` | [Repeat a sequence from the same seed](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/arguments/seed.ceru) |
-| `std:path` | [Get the file name and extension from a string](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/path_record.ceru) |
-| `std:test` | [Check values and floating-point tolerances](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/checks.ceru) |
+| `std:collections` / `std:math` | [Search and sum a borrowed range](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sample_window.ceru) |
+| `std:random` | [Repeat a sequence from the same seed](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/arguments/seed.ceru) |
+| `std:path` | [Get the file name and extension from a string](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/path_record.ceru) |
+| `std:test` | [Check values and floating-point tolerances](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/checks.ceru) |
 | `std:time` | Measure elapsed time with `monotonic_ns` or [replay readings in tests](/en/guide/projects/) |
 | `std:env` / `std:io` | Arguments and `read_line` input. Use files or pipes on Windows |
 | `std:fs` / `std:fs::bytes` | Text and binary files · `--file-root` |
 | `std:process` / `std:process::run` | Registered child processes · `--process-config` |
 | `std:db` / `std:db::run` | SQLite · `--db-config` |
 | `std:net::tcp` / `std:net::tcp::server` | TCP connections and listeners · `--tcp-config` |
-| `std:net::tcp` / `std:net::https` | [TCP over TLS and HTTPS GET](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/secure-clients.en.md) require a source build with `--features tls` and a registered server in `--tcp-config` |
+| `std:net::tcp` / `std:net::https` | [TCP over TLS and HTTPS GET](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/secure-clients.en.md) require a source build with `--features tls` and a registered server in `--tcp-config` |
 | `std:task` / `std:process::task` / `std:net::tcp::task` | [Start, poll or cancel a transfer](/en/reference/io/). Use the same process or TCP registration. |
 | `std:ffi` | Registered C functions · `--ffi-config` |
 
-The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
+The person running the program chooses the allowed resources and operations. See the [example catalog](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/README.en.md) for route support. Use [projects](/en/guide/projects/) to record dependency versions and source hashes.
 
 ## Examples and primary sources
 
-- [modules/main.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/main.ceru) — Imports and public types/functions
-- [modules/values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/values.ceru) — Public definitions and private helpers
-- [modules/sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/sum_lookup.ceru) — Imported enums and `match`
-- [modules/constant_array_lengths.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/constant_array_lengths.ceru) — Public constants in array lengths
-- [Module examples](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/README.en.md)
+- [modules/main.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/main.ceru) — Imports and public types/functions
+- [modules/values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/values.ceru) — Public definitions and private helpers
+- [modules/sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/sum_lookup.ceru) — Imported enums and `match`
+- [modules/constant_array_lengths.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/constant_array_lengths.ceru) — Public constants in array lengths
+- [Module examples](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/README.en.md)
 
-This page summarizes the specification. For precise name resolution, visibility, path checks, and dependency loading behavior, consult the [language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md) and [module design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/modules.en.md).
+This page summarizes the specification. For precise name resolution, visibility, path checks, and dependency loading behavior, consult the [language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md) and [module design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/modules.en.md).
 
 ## Worked examples
 

@@ -1,27 +1,35 @@
 ---
 title: Roadmap
-description: Try v0.12.0 with an input parser and saved programs, then see what the team is testing next.
+description: Try text search, project formatting and packaging a saved program in v0.13.0.
 ---
 
-## Try v0.12.0
+## Try v0.13.0
 
-[Install the kit](/en/guide/getting-started/) for Windows, Linux or macOS.
+Follow the [installation guide](/en/guide/getting-started/) and try finding timetable rows containing `港`.
+
+```sh
+cerune run examples/matching_rows.ceru
+```
+
+Run it from the [source directory](/en/guide/getting-started/#repository-examples). The row indices are `[1, 3, 4]` for the whole timetable and `[1, 2]` within its last three rows. Clearing the search field gives `[]`.
 
 | Question | Example |
 | --- | --- |
+| How do I format declarations consistently? | [Use the project settings](/en/guide/projects/#format-declarations-for-a-project) |
+| How can I share a saved app? | [Package and inspect an IR file](/en/cli/overview/#run-image) |
 | How do I handle a name that ends halfway through a character? | [Check a UTF-8 field](/en/reference/results/) |
-| Can I run saved instructions? | [Save a counter as IR and VM instructions](/en/cli/overview/#run-image) |
 | Can two functions use different thresholds? | [Pass a closure to a function](/en/reference/functions/) |
 | Which calculations can run just once per loop? | [Inspect the moves in SSA](/en/internals/ssa/) |
 | Follow four color channels from source to GPU | [Parallel color mixing](/en/guide/compute/) |
 | Does the GPU draw the same wave as the CPU? | [Compare pixels and timings](/en/examples/gallery/) |
 | Can I use the UI during a Git query? | [Switch repositories or cancel a scan](/en/reference/io/) |
-| What if the peer closes early? | [Check the received prefix](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/network/async_echo.ceru) |
+| What if the peer closes early? | [Check the received prefix](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/network/async_echo.ceru) |
 
-[Release notes](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.en.md) · [Compiler manifest and SHA-256 checksums](https://github.com/Cerune-Lang/Cerune/releases/download/v0.12.0/dist-manifest.json) · [Hardware checks](https://github.com/Cerune-Lang/Cerune/issues/472)
+[Release notes](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.en.md) · [Compiler manifest and SHA-256 checksums](https://github.com/Cerune-Lang/Cerune/releases/download/v0.13.0/dist-manifest.json) · [Hardware checks](https://github.com/Cerune-Lang/Cerune/issues/472)
 
 ## Earlier releases
 
+- [v0.12.0](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.en.md) added checks for truncated UTF-8, closures and saved IR and VM instructions. [Upgrade from v0.12.0](/en/guide/getting-started/#update-or-remove-a-version)
 - [v0.11.0](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/distribution/v0.11.0-notes.en.md) added WGSL generation, CPU and GPU comparisons, and optional constant folding. [Compiler manifest for v0.11.0](https://github.com/Cerune-Lang/Cerune/releases/download/v0.11.0/dist-manifest.json)
 - [v0.10.0](https://github.com/Cerune-Lang/Cerune/blob/v0.10.0/docs/distribution/v0.10.0-notes.en.md) added GPU drawing and asynchronous I/O. [Compiler manifest for v0.10.0](/releases/v0.10.0/dist-manifest.json)
 - [v0.9.2](https://github.com/Cerune-Lang/Cerune/blob/v0.11.0/docs/distribution/v0.9.2-notes.en.md) added timeline selection, drag cancellation and offline RGB frames.
@@ -32,7 +40,7 @@ description: Try v0.12.0 with an input parser and saved programs, then see what 
 
 | Version | What to try |
 | --- | --- |
-| Upcoming 0.x releases | Test saved programs with input, files and child processes in real applications. Check how projects built with earlier versions migrate. |
+| Upcoming 0.x releases | Compare output and stop locations of older apps after upgrades. Include more cases that use files and child processes. |
 | v1.0.0 | Define compatibility guarantees for the language and public APIs. Keep testing projects from previous releases. |
 
 Measurements and application experience guide the plan. The [project roadmap](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.en.md) describes how we evaluate releases and which research projects run in parallel.

@@ -26,7 +26,7 @@ print(remaining); // 3
 
 ## 型推論（infer）
 
-`count: i64 = 40;` は `let count: i64 = 40;` と同じ宣言です。通常の宣言と `for` の初期化では `count: infer = 40;` を `count: = 40;` と書けます。`:` が宣言の印です。配列反復の束縛には型または `infer` を書きます。
+`count: i64 = 40;` は `let count: i64 = 40;` と同じ宣言です。通常の宣言と `for` の初期化では `count: infer = 40;` を `count: = 40;` と書けます。`:` が宣言の印です。配列の反復でも `for (i:, value: in values)` と書くと、添字と要素の型を推論します。[プロジェクトごとの整形](/guide/projects/#宣言の書き方をそろえる)で `let` と `infer` の表記をそろえられます。
 
 ```cerune
 mut value: infer = 1; // i64
@@ -36,7 +36,7 @@ value = 2;            // OK
 
 手掛かりのない整数リテラルは通常`i64`、浮動小数点リテラルは通常`f64`として扱います。明示された型や周囲の式によって、リテラルの型が決まる場合もあります。
 
-数値型の暗黙変換は行いません。詳しくは[型](/reference/types/)と[一次資料の数値リテラルの規則](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md#数値リテラル)を参照してください。
+数値型の暗黙変換は行いません。詳しくは[型](/reference/types/)と[一次資料の数値リテラルの規則](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md#数値リテラル)を参照してください。
 
 ## 配列と文字列の更新
 
@@ -57,9 +57,9 @@ value = 2;            // OK
 
 ## 関連するサンプル・一次資料
 
-- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/conditional.ceru) — 外側の束縛への再代入と、条件分岐内の束縛
-- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/loop_control.ceru) — `mut`とループ内での更新
-- [owned_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/owned_arguments.ceru) — 配列のコピーと更新
-- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md) — 「可変な束縛と再代入」「条件分岐、繰り返し、ブロックスコープ」
+- [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/conditional.ceru) — 外側の束縛への再代入と、条件分岐内の束縛
+- [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/loop_control.ceru) — `mut`とループ内での更新
+- [owned_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/owned_arguments.ceru) — 配列のコピーと更新
+- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md) — 「可変な束縛と再代入」「条件分岐、繰り返し、ブロックスコープ」
 
 このページは要約です。正確な評価順や代入・スコープの規則は一次資料を参照してください。

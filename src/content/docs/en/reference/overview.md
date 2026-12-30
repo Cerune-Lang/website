@@ -3,7 +3,7 @@ title: Language Reference
 description: Overview of Cerune types, syntax, and supported language features.
 ---
 
-This page summarizes the main language features. For precise type semantics, evaluation order, and runtime failure conditions, consult the [language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md).
+This page summarizes the main language features. For precise type semantics, evaluation order, and runtime failure conditions, consult the [language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md).
 
 ## Types
 
@@ -73,8 +73,8 @@ See [standard modules](/en/reference/modules/) for input, files, subprocesses, S
 
 ## Primary sources
 
-- [Language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md)
-- [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.en.md)
+- [Language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md)
+- [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.en.md)
 - [Feature status and roadmap](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.en.md)
 
 ## Worked examples

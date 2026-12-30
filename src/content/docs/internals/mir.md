@@ -56,7 +56,7 @@ cerune emit-mir examples/ir_stages/control_flow.ceru
 cerune emit-mir examples/ir_stages/control_flow.ceru -o target/control_flow.mir.txt
 ```
 
-[control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru)には短絡評価と`for`の`continue`・`break`があります。`emit-mir`で`derived=short-circuit-rhs`、`derived=for-update`、`derived=loop-exit`と分岐の行き先を確認できます。
+[control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/control_flow.ceru)には短絡評価と`for`の`continue`・`break`があります。`emit-mir`で`derived=short-circuit-rhs`、`derived=for-update`、`derived=loop-exit`と分岐の行き先を確認できます。
 
 `emit-mir`はデフォルトで**最適化なしの非SSA MIR**を出力します。SSAを並べて確認する場合の`--ssa`は別の明示オプションです。
 
@@ -86,9 +86,9 @@ Native向けのスタック配置やASM生成については[LIR・Nativeコー�
 
 ## 一次資料とサンプル
 
-- [HIR／MIR／LIRの段階設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-stages.ja.md)
-- [独立したMIR実行器](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/mir-executor.ja.md)
-- [NativeへのMIR入力](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-mir.ja.md)
-- [IR段階の実行例](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.md)
-- [owned_values.ceru：所有と解放](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/owned_values.ceru)
+- [HIR／MIR／LIRの段階設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/ir-stages.ja.md)
+- [独立したMIR実行器](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/mir-executor.ja.md)
+- [NativeへのMIR入力](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/native-mir.ja.md)
+- [IR段階の実行例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/README.md)
+- [owned_values.ceru：所有と解放](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/owned_values.ceru)
 - [CLI](/cli/overview/)

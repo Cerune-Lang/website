@@ -3,7 +3,7 @@ title: CLI
 description: Ceruneの検査、実行、生成、観測コマンド。
 ---
 
-CeruneのCLIはソースの検査、各中間表現による実行、コード生成に使用します。正確なオプションと制限は[本体のCLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md)を参照してください。
+CeruneのCLIはソースの検査、各中間表現による実行、コード生成に使用します。正確なオプションと制限は[本体のCLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.ja.md)を参照してください。
 
 ## 検査と実行
 
@@ -62,11 +62,12 @@ VMのBytecode生成と実行の詳細は[VM・Bytecode](/internals/vm/)を参照
 | `emit-obj` | ネイティブオブジェクト（`.o` / `.obj`） |
 
 ```sh
+cerune backends
 cerune emit-c examples/hello.ceru -o hello.c
 cerune emit-llvm examples/hello.ceru --target x86_64-unknown-linux-gnu -o hello.ll
 ```
 
-**生成はリンクや実行を行いません。** C、LLVM IR、QBE IR、アセンブリ、オブジェクトの実行には外部ツールが必要です。WATの実行には必要なhost関数を持つ環境が必要です。
+`backends` は C・LLVM・QBE・WAT の生成可否、対象、生成後に使うツールを表示します。`unchecked` は、この一覧ではリンクや実行を試していないという意味です。例えば C の出力は C コンパイラで実行ファイルにし、WAT は `wat2wasm` で変換して必要な関数を備えたホストに読み込ませます。
 
 LLVMとQBEの`--target`は文字列、動的配列、標準出力、検査付き演算などで必要です。対象は`x86_64-unknown-linux-gnu`と`x86_64-pc-windows-msvc`です。`emit-obj`では`--target`と`-o`が必須です。`emit-asm`のターゲット省略時はホストOSに関係なくWindows向けになります。
 
@@ -84,7 +85,7 @@ cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu -o target/h
 
 ## run-image
 
-命令を読むには `emit-ir` と `emit-bytecode` を使います。保存した命令を実行するには、経路ごとに JSON ファイルを作ります。[v0.12.0 のソースを取得](/guide/getting-started/)し、[packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/packet_counter.ceru) を使って試します。出力には新しいファイル名を指定してください。
+命令を読むには `emit-ir` と `emit-bytecode` を使います。保存した命令を実行するには、経路ごとに JSON ファイルを作ります。[v0.13.0 のソースを取得](/guide/getting-started/#本体のサンプル)し、[packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_counter.ceru) を使って試します。出力には新しいファイル名を指定してください。
 
 ```sh
 cerune build ir examples/packet_counter.ceru --include-sources -o packet.ir.json
@@ -95,7 +96,16 @@ cerune run-image vm packet.vm.json
 
 どちらの実行でも `packet counter` に続いて、元の番号 `9223372036854775808` とコピーを更新した番号 `9223372036854775809` が表示されます。両方のパケットが同じ文字列を持つことも確認できます。
 
-**各ファイルにはソース全文が入ります。** 共有前に内容を確認してください。v0.12.0 で保存できるソースは合計 16 KiB までです。[保存に対応する型と命令](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/owned-routes.ja.md)
+**保存ファイルにはソース全文が入ります。** コメントや文字列を含め、共有できる内容か確認します。次の例では上で作った IR を検査し、新しい `packet-kit` フォルダーに配布用のファイルをまとめます。
+
+```sh
+cerune inspect-image ir packet.ir.json
+cerune release ir packet.ir.json --include-sources -o packet-kit
+cerune inspect-release ir packet-kit --json
+cerune run-image ir packet-kit/program.ir.json
+```
+
+`inspect-release` は命令、ソース、目録、SHA-256 を照合します。配布元も確かめたうえで、`run-image` で実行します。[保存と配布の手順](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/owned-routes.ja.md)
 
 ## 整形、ビルド、配布
 
@@ -125,4 +135,4 @@ cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 
 1行目は桁あふれで停止し、理由、式の番号、ソース位置を表示します。[診断の読み方](/internals/overview/)で出力と照合できます。2行目は配列に使える容量を指定します。`--array-heap-limit` と `--string-heap-limit` はそれぞれ既定64 MiBです。`--call-depth-limit` で指定する関数の呼出し深さは既定128です。
 
-[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-build.ja.md)
+[全コマンドとオプション](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.ja.md) · [Native のビルド](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/native-build.ja.md)
