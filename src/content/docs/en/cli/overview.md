@@ -3,7 +3,7 @@ title: CLI
 description: Cerune validation, execution, code emission, and observation commands.
 ---
 
-The Cerune CLI validates source, executes intermediate representations, and generates code. For exact syntax and limitations see the [authoritative CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.en.md).
+The Cerune CLI validates source, executes intermediate representations, and generates code. For exact syntax and limitations see the [authoritative CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.en.md).
 
 ## Validation and execution
 
@@ -62,11 +62,12 @@ See [VM and Bytecode](/en/internals/vm/) for bytecode generation and VM executio
 | `emit-obj` | Native object (`.o` / `.obj`) |
 
 ```sh
+cerune backends
 cerune emit-c examples/hello.ceru -o hello.c
 cerune emit-llvm examples/hello.ceru --target x86_64-unknown-linux-gnu -o hello.ll
 ```
 
-**Emission does not link or run the generated program.** Generated C, LLVM, QBE, assembly, and object files require external tooling; WAT requires a host with suitable imports.
+`backends` lists the available C, LLVM, QBE and WAT outputs, their targets and the tools used after generation. A status of `unchecked` means you still need to test linking or execution on your system. For example, compile the C output with a C compiler, or convert WAT with `wat2wasm` and load it in a host with the required imports.
 
 LLVM and QBE require explicit `--target` for strings, dynamic arrays, output, checked operations, and similar features. Supported values are `x86_64-unknown-linux-gnu` and `x86_64-pc-windows-msvc`. `emit-obj` requires both `--target` and `-o`. Without `--target`, `emit-asm` produces Windows assembly regardless of the host OS.
 
@@ -84,7 +85,7 @@ Both `--target` and `-o` are required. The output directory must **not already e
 
 ## run-image
 
-Use `emit-ir` and `emit-bytecode` to read instructions. To run saved instructions, build a JSON file for each route. Try [packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/packet_counter.ceru) from the [v0.12.0 source directory](/en/guide/getting-started/). Choose new output names.
+Use `emit-ir` and `emit-bytecode` to read instructions. To run saved instructions, build a JSON file for each route. Try [packet_counter.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_counter.ceru) from the [v0.13.0 source directory](/en/guide/getting-started/#repository-examples). Choose new output names.
 
 ```sh
 cerune build ir examples/packet_counter.ceru --include-sources -o packet.ir.json
@@ -95,7 +96,16 @@ cerune run-image vm packet.vm.json
 
 After `packet counter`, both runs print the original number `9223372036854775808` and the updated copy `9223372036854775809`. The program also checks that both packets carry the same text.
 
-**Each file includes the full source.** Review it before sharing. The v0.12.0 compiler accepts up to 16 KiB of source for this operation. See [supported types and instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/owned-routes.en.md).
+**Saved files include the full source.** Review comments and strings before sharing. Inspect the IR file you just built, then package it in a new `packet-kit` folder.
+
+```sh
+cerune inspect-image ir packet.ir.json
+cerune release ir packet.ir.json --include-sources -o packet-kit
+cerune inspect-release ir packet-kit --json
+cerune run-image ir packet-kit/program.ir.json
+```
+
+`inspect-release` checks the instructions, source, manifest and SHA-256 hashes. Confirm who supplied the files before running them with `run-image`. [Saving and distributing programs](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/owned-routes.en.md)
 
 ## Format, build and distribute
 
@@ -125,4 +135,4 @@ cerune run examples/dynamic_arrays/copy.ceru --array-heap-limit 1024
 
 The first command stops on overflow and reports a reason, node number and source location. [Read the diagnostic](/en/internals/overview/) alongside the output. The second command limits array storage. `--array-heap-limit` and `--string-heap-limit` each default to 64 MiB. `--call-depth-limit` defaults to 128 active calls.
 
-[Commands and options](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.en.md) · [Native build](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-build.en.md)
+[Commands and options](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.en.md) · [Native build](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/native-build.en.md)

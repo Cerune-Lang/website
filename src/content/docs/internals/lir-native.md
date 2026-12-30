@@ -44,7 +44,7 @@ Native生成の対応先は次の2種類です。
 
 引数をレジスタとスタックのどちらで渡すか、関数のスタックフレームをどう確保するかはターゲットごとに異なります。**コンパイラを実行しているOSから自動選択しません。**
 
-公式サンプル[lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/lir_layout.ceru)は、7個の`i64`引数から2フィールドの値を返します。
+公式サンプル[lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/lir_layout.ceru)は、7個の`i64`引数から2フィールドの値を返します。
 
 ```cerune
 type Pair { first: i64, last: i64, }
@@ -120,10 +120,10 @@ LIRの検証器は、ブロックの参照先、関数・定数のID、フレー
 
 ## 一次資料とサンプル
 
-- [LIRの観測・構造検証](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/lir-observation.ja.md)
-- [MIRからNativeへの変換](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-mir.ja.md)
-- [ASMから機械語までの観測](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-code.ja.md)
-- [Cerune と SASHIMI の命令の受渡し](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/native-encoder.ja.md)
-- [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/lir_layout.ceru)
-- [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/native_calls.ceru)
+- [LIRの観測・構造検証](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/lir-observation.ja.md)
+- [MIRからNativeへの変換](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/native-mir.ja.md)
+- [ASMから機械語までの観測](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/native-code.ja.md)
+- [Cerune と SASHIMI の命令の受渡し](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/native-encoder.ja.md)
+- [lir_layout.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/lir_layout.ceru)
+- [native_calls.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/native_calls.ceru)
 - [CLI](/cli/overview/)

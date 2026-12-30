@@ -100,8 +100,8 @@ See [MIR](/en/internals/mir/) for the lowered representation.
 
 For precise definitions and implementation details, see:
 
-- [Compiler architecture and Cerune IR](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/architecture.en.md)
-- [IR Executor design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-executor.en.md)
-- [Observability contract](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/observability.en.md)
-- [IR stage examples](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.en.md)
+- [Compiler architecture and Cerune IR](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/architecture.en.md)
+- [IR Executor design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/ir-executor.en.md)
+- [Observability contract](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/observability.en.md)
+- [IR stage examples](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/README.en.md)
 - [CLI guide](/en/cli/overview/)

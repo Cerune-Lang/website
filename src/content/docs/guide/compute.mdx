@@ -5,7 +5,7 @@ description: 色の成分を一つ選んで、元の式、WGSL、CPU と GPU の
 
 import Channels from '../../../components/Channels.astro';
 
-[channel 関数](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/compute/cells.ceru)は、2つの整数を足し、2で割った商を返します。赤、緑、青、不透明度の4組を渡すと、新しい色ができます。
+[channel 関数](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/compute/cells.ceru)は、2つの整数を足し、2で割った商を返します。赤、緑、青、不透明度の4組を渡すと、新しい色ができます。
 
 <Channels />
 
@@ -13,7 +13,7 @@ import Channels from '../../../components/Channels.astro';
 
 ## CPU で試す
 
-[v0.12.0 のソースを取得](/guide/getting-started/)してリポジトリの直下で実行します。上の図は[入力の2列](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/compute/channel.json)と、この実行で得た値です。
+[v0.13.0 のソースを取得](/guide/getting-started/#本体のサンプル)してリポジトリの直下で実行します。上の図は[入力の2列](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/compute/channel.json)と、この実行で得た値です。
 
 ```sh
 cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --workers 2
@@ -48,4 +48,4 @@ WGSL では32ビットの値を使います。最初の行で Cerune の `u16` �
 cerune compute examples/compute/cells.ceru --function channel --input examples/compute/channel.json --backend compare --gpu-api vulkan --gpu-device hardware --observe color-run
 ```
 
-`color-run/compute.json` を開き、`comparison` の `exact` が 4 なら全成分が一致しています。機器の準備、転送、計算にかかった時間を見比べて、用途に合う実行先を選べます。[上限と実測値](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/compute.ja.md) · [定数式を置き換える前後の SSA](/internals/ssa/)
+`color-run/compute.json` を開き、`comparison` の `exact` が 4 なら全成分が一致しています。機器の準備、転送、計算にかかった時間を見比べて、用途に合う実行先を選べます。[上限と実測値](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/compute.ja.md) · [定数式を置き換える前後の SSA](/internals/ssa/)

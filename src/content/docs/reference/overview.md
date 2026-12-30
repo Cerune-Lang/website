@@ -3,7 +3,7 @@ title: 言語リファレンス
 description: Ceruneの型、構文、対応機能の概要。
 ---
 
-ここではCeruneの主要な言語機能をまとめます。型の厳密な意味、評価順、停止条件は[言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)で定義されています。
+ここではCeruneの主要な言語機能をまとめます。型の厳密な意味、評価順、停止条件は[言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md)で定義されています。
 
 ## 型
 
@@ -73,8 +73,8 @@ print("/* text */"); // 記号も表示する
 
 ## 一次資料
 
-- [言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)
-- [CLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.ja.md)
+- [言語リファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md)
+- [CLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.ja.md)
 - [機能一覧とロードマップ](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.ja.md)
 
 ## 実行例

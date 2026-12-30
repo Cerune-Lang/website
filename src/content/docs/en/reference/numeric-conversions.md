@@ -129,13 +129,13 @@ Cerune IR and bytecode retain the **input/destination types, exact or rounding/s
 
 Implicit numeric conversion, truncating integer bit patterns, and implicit integer wraparound are not supported. Conversions also cannot undo rounding that already occurred in normal `f32` or `f64` arithmetic.
 
-- [integer_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/integer_conversions.ceru) — Value-preserving conversions
-- [rounding_quantities.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/rounding_quantities.ceru) — Cells and required boxes
-- [rounding_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/rounding_conversions.ceru) — Five rounding rules
-- [saturating_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/saturating_conversions.ceru) — Saturating pixel values
-- [rounding_evaluation_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/rounding_evaluation_order.ceru) — Evaluation order and short-circuiting
-- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md)
-- [Rounding and saturation design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/rounding-conversions.en.md)
-- [Truncating conversion design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/truncating-conversions.en.md)
+- [integer_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/integer_conversions.ceru) — Value-preserving conversions
+- [rounding_quantities.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/rounding_quantities.ceru) — Cells and required boxes
+- [rounding_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/rounding_conversions.ceru) — Five rounding rules
+- [saturating_conversions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/saturating_conversions.ceru) — Saturating pixel values
+- [rounding_evaluation_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/rounding_evaluation_order.ceru) — Evaluation order and short-circuiting
+- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md)
+- [Rounding and saturation design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/rounding-conversions.en.md)
+- [Truncating conversion design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/truncating-conversions.en.md)
 
 This page summarizes implemented behavior. See the primary sources for the exact conversion rules, special values, failure diagnoses, and generated-code behavior.

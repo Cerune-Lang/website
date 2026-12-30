@@ -39,7 +39,7 @@ amount: u8 = 250;
 
 **Integer arithmetic does not silently wrap.** Negating a signed integer's minimum value also fails because the result does not fit. Output produced before a runtime failure is preserved, and later expressions are not executed.
 
-Floating-point operations use the precision of `f32` or `f64`, with **round-to-nearest, ties-to-even**. Multiplication and addition are not silently contracted into FMA when that changes the result. See the [floating-point rounding design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/float-rounding.en.md).
+Floating-point operations use the precision of `f32` or `f64`, with **round-to-nearest, ties-to-even**. Multiplication and addition are not silently contracted into FMA when that changes the result. See the [floating-point rounding design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/float-rounding.en.md).
 
 ## Comparisons
 
@@ -131,11 +131,11 @@ Implicit numeric conversions, wrapping integer arithmetic, left shifts that sile
 
 Official examples show these operators in practical use:
 
-- [bit_flags.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/bit_flags.ceru) — Add, test, and clear permission flags
-- [ring_buffer.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ring_buffer.ceru) — Use remainder to cycle through array positions
-- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/short_circuit.ceru) — Protect array access through short-circuit evaluation
-- [aggregate_comparison.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/aggregate_comparison.ceru) — Compare aggregate values
-- [integer_limits.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/integer_limits.ceru) — Integer ranges and overflow
-- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md)
+- [bit_flags.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/bit_flags.ceru) — Add, test, and clear permission flags
+- [ring_buffer.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ring_buffer.ceru) — Use remainder to cycle through array positions
+- [short_circuit.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/short_circuit.ceru) — Protect array access through short-circuit evaluation
+- [aggregate_comparison.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/aggregate_comparison.ceru) — Compare aggregate values
+- [integer_limits.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/integer_limits.ceru) — Integer ranges and overflow
+- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md)
 
 This page summarizes supported language behavior. See the primary specification for exact integer ranges, type checks, evaluation order, and runtime failure conditions.

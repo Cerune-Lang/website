@@ -102,7 +102,7 @@ match lookup("intro") {
 
 `Found`と`Missing`、または`Success`と`Error`のように、**結果を値で表して分岐**できます。ただし`match`はゼロ除算や整数の桁あふれなどの**実行時停止を捕捉する機能ではありません**。回復可能な状態は、問題の演算を実行する前に選択肢として返す必要があります。
 
-具体例は[sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_divide.ceru)を参照してください。
+具体例は[sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_divide.ceru)を参照してください。
 
 ## 制限事項
 
@@ -111,7 +111,7 @@ match lookup("intro") {
 - 値付きの選択肢を作るときはフィールドを指定します。エラーを返すか、処理を続けるかは `match` に書きます。
 - 値として無限の大きさになる再帰的な型は使用できません。
 
-直和型全体の`==`・`!=`と`print`には対応しています。比較・表示の規則は[複合値の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/aggregate-values.ja.md)を参照してください。
+直和型全体の`==`・`!=`と`print`には対応しています。比較・表示の規則は[複合値の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/aggregate-values.ja.md)を参照してください。
 
 ## Option / Result
 
@@ -121,15 +121,15 @@ match lookup("intro") {
 cerune run examples/modules/option_result.ceru
 ```
 
-[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/option_result.ceru)
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru)
 
 ## サンプルと一次資料
 
-- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_lookup.ceru) — 検索結果と不在の表現
-- [match_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/match_values.ceru) — `match`式、ガード、戻り値と`const`
-- [match_guards.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/match_guards.ceru) — ガードの評価順、コピー、ループ制御
-- [sum_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_values.ceru) — 配列・名前付き積型・直和型の値コピー
-- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md)
-- [直和型の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/sum-types.ja.md)
+- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_lookup.ceru) — 検索結果と不在の表現
+- [match_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/match_values.ceru) — `match`式、ガード、戻り値と`const`
+- [match_guards.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/match_guards.ceru) — ガードの評価順、コピー、ループ制御
+- [sum_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_values.ceru) — 配列・名前付き積型・直和型の値コピー
+- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md)
+- [直和型の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/sum-types.ja.md)
 
 このページは実装済み機能の要約です。厳密な評価順、型検査、実行時停止の条件は一次資料を参照してください。

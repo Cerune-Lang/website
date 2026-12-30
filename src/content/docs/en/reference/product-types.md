@@ -80,7 +80,7 @@ print(current.done); // true
 
 Product types have **value semantics**. Reassigning the original binding does not affect another binding holding an earlier value. Copied nested arrays remain independent, while string contents are immutable.
 
-Whole-product `==`, `!=`, and `print` are supported. See [aggregate value rules](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/aggregate-values.en.md) for exact comparison and display behavior.
+Whole-product `==`, `!=`, and `print` are supported. See [aggregate value rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/aggregate-values.en.md) for exact comparison and display behavior.
 
 ## Expression evaluation order
 
@@ -93,7 +93,7 @@ Whole-product `==`, `!=`, and `print` are supported. See [aggregate value rules]
 
 An update never re-evaluates inherited defaults. The base is still evaluated even when every field is replaced. If evaluation fails, later expressions and the final assignment do not run.
 
-The core [product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_update_order.ceru) program demonstrates this order using visible output.
+The core [product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/product_update_order.ceru) program demonstrates this order using visible output.
 
 ## Current limitations
 
@@ -106,12 +106,12 @@ To expose a type from another file, declare it with `pub type`. Currently, all f
 
 ## Examples and primary sources
 
-- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product-point.ceru) — Definitions, defaults, and field access
-- [product_update.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_update.ceru) — Copies, nested values, and arrays
-- [product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_update_order.ceru) — Evaluation order of updates and defaults
-- [product_arrays.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product_arrays.ceru) — Arrays of named types
-- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md)
-- [Named product type design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/product-types.en.md)
-- [Product update design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/product-updates.en.md)
+- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/product-point.ceru) — Definitions, defaults, and field access
+- [product_update.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/product_update.ceru) — Copies, nested values, and arrays
+- [product_update_order.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/product_update_order.ceru) — Evaluation order of updates and defaults
+- [product_arrays.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/product_arrays.ceru) — Arrays of named types
+- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md)
+- [Named product type design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/product-types.en.md)
+- [Product update design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/product-updates.en.md)
 
 This page summarizes implemented features. For exact type-checking, evaluation order, and runtime failure behavior, consult the primary sources.

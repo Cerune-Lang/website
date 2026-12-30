@@ -100,8 +100,8 @@ cerune observe examples/ir_stages/control_flow.ceru --target x86_64-unknown-linu
 
 仕様・実装の詳細は次を参照してください。
 
-- [コンパイラ構成とCerune IR](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/architecture.ja.md)
-- [IR Executorの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/ir-executor.ja.md)
-- [可観測性の契約](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/observability.ja.md)
-- [IR段階のサンプル](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/README.md)
+- [コンパイラ構成とCerune IR](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/architecture.ja.md)
+- [IR Executorの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/ir-executor.ja.md)
+- [可観測性の契約](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/observability.ja.md)
+- [IR段階のサンプル](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/README.md)
 - [CLIの使い方](/cli/overview/)

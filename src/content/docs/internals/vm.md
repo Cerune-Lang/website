@@ -43,7 +43,7 @@ VMは現在実行している**命令番号（PC）**、式の値を置く**評�
 
 ## 分岐と短絡評価を観測する
 
-公式の[control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru)は、`for`の`continue`・`break`と、不要な関数呼び出しを省く短絡評価を確認する例です。
+公式の[control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/control_flow.ceru)は、`for`の`continue`・`break`と、不要な関数呼び出しを省く短絡評価を確認する例です。
 
 Ceruneリポジトリのルートで実行します。
 
@@ -91,10 +91,10 @@ Rust向けには、生成済みの`BytecodeProgram`を保持して、関数へ�
 
 ## 一次資料と実例
 
-- [コンパイラの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/architecture.ja.md)
-- [Bytecodeの実装](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/src/bytecode.rs)
-- [VMの実装](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/src/vm.rs)
-- [VM埋め込みの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/vm-embedding.ja.md)
-- [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/ir_stages/control_flow.ceru)
-- [call_sequence.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/runtime_failures/call_sequence.ceru)
+- [コンパイラの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/architecture.ja.md)
+- [Bytecodeの実装](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/bytecode.rs)
+- [VMの実装](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/vm.rs)
+- [VM埋め込みの設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/vm-embedding.ja.md)
+- [control_flow.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ir_stages/control_flow.ceru)
+- [call_sequence.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/runtime_failures/call_sequence.ceru)
 - [CLI](/cli/overview/)

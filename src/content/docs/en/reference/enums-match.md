@@ -102,7 +102,7 @@ Use `pub enum` to export a sum type from a module and `alias::Enum::Variant` to 
 
 Variants such as `Found`/`Missing` or `Success`/`Error` can represent **recoverable outcomes as values**. However, `match` does **not catch runtime stops** such as division by zero or integer overflow. Return an appropriate variant before performing an invalid operation.
 
-See the official [sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_divide.ceru) example.
+See the official [sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_divide.ceru) example.
 
 ## Current limitations
 
@@ -111,7 +111,7 @@ See the official [sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0
 - Supply the fields when constructing a variant with a payload. Use `match` to decide whether to return an error or continue.
 - Recursive value types requiring infinite storage are rejected.
 
-Whole-enum `==`, `!=`, and `print` are supported. See [aggregate value rules](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/aggregate-values.en.md) for the exact comparison and display behavior.
+Whole-enum `==`, `!=`, and `print` are supported. See [aggregate value rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/aggregate-values.en.md) for the exact comparison and display behavior.
 
 ## Option / Result
 
@@ -121,15 +121,15 @@ Whole-enum `==`, `!=`, and `print` are supported. See [aggregate value rules](ht
 cerune run examples/modules/option_result.ceru
 ```
 
-[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/modules/option_result.ceru)
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru)
 
 ## Examples and primary sources
 
-- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_lookup.ceru) — Present/missing lookup results
-- [match_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/match_values.ceru) — Match expressions, guards, return values, and `const`
-- [match_guards.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/match_guards.ceru) — Guard order, copies, and loop control
-- [sum_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_values.ceru) — Value copies across arrays, products, and sums
-- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md)
-- [Sum type design](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/sum-types.en.md)
+- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_lookup.ceru) — Present/missing lookup results
+- [match_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/match_values.ceru) — Match expressions, guards, return values, and `const`
+- [match_guards.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/match_guards.ceru) — Guard order, copies, and loop control
+- [sum_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_values.ceru) — Value copies across arrays, products, and sums
+- [Language reference (primary source)](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md)
+- [Sum type design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/sum-types.en.md)
 
 This page summarizes implemented features. Consult the primary sources for precise evaluation order, type checking, and runtime failure behavior.

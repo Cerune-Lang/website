@@ -105,11 +105,11 @@ print(str::scalar_count(text));  // 1
 
 ## サンプルと一次資料
 
-- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_values.ceru) — 再代入と比較
-- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_concat.ceru) — 連結、コピー、改行・NUL
-- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_byte_length.ceru) — UTF-8バイト数と評価順
-- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_lookup.ceru) — 文字列をキーにした検索
-- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.ja.md#文字列)
-- [文字列の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/design/strings.ja.md)
+- [string_values.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_values.ceru) — 再代入と比較
+- [string_concat.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_concat.ceru) — 連結、コピー、改行・NUL
+- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_byte_length.ceru) — UTF-8バイト数と評価順
+- [string_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_lookup.ceru) — 文字列をキーにした検索
+- [言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md#文字列)
+- [文字列の設計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/strings.ja.md)
 
 このページは仕様の要約です。詳細な評価順、メモリの管理、停止条件は一次資料を参照してください。

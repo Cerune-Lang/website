@@ -6,7 +6,7 @@ hero:
   title: Cerune Docs
   tagline: Run one program four ways and follow a source expression down to its instructions.
   actions:
-    - text: Run your first program
+    - text: Install and run v0.13.0
       link: /en/guide/getting-started/
       icon: right-arrow
     - text: Graphics gallery
@@ -22,9 +22,7 @@ hero:
 Cerune is an experimental, statically typed programming language. You can run intermediate representations directly, compare the results with the VM and trace instructions back to their source. Where does this addition take place?
 
 ```cerune
-count: i64 = 40;
-additional: i64 = 2;
-print(count + additional);
+print(40 + 2);
 ```
 
 The output is **42**. [Follow the compilation](/en/internals/overview/) to find `add.i64` in the intermediate representation and the VM instructions.
@@ -42,4 +40,4 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | Follow four color channels from source to GPU | [Parallel color mixing](/en/guide/compute/) |
 | Compare released and planned features | [Roadmap](/en/guide/roadmap/) |
 
-[Cerune v0.12.0](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/distribution/v0.12.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/cli.en.md)
+[Changes in v0.13.0](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.en.md) · [Language specification](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md) · [CLI reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.en.md)

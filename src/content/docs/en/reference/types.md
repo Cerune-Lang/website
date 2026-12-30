@@ -52,16 +52,16 @@ Use `void` for a function that does not return a value.
 
 These executable programs are maintained in the core Cerune repository:
 
-- [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/hello.ceru) — Integer bindings and addition
-- [floating_point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/floating_point.ceru) — `f32` and `f64`
-- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/string_byte_length.ceru) — UTF-8 byte lengths
-- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/array_iteration.ceru) — Fixed-length array iteration
-- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/product-point.ceru) — Named product types
-- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/examples/sum_lookup.ceru) — `enum` and `match`
+- [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/hello.ceru) — Integer bindings and addition
+- [floating_point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/floating_point.ceru) — `f32` and `f64`
+- [string_byte_length.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_byte_length.ceru) — UTF-8 byte lengths
+- [array_iteration.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/array_iteration.ceru) — Fixed-length array iteration
+- [product-point.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/product-point.ceru) — Named product types
+- [sum_lookup.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sum_lookup.ceru) — `enum` and `match`
 
 ## Primary sources
 
 This page summarizes the specification; it is not normative. Consult these sources for precise ranges, conversion rules, evaluation order, and runtime failure conditions:
 
-- [Language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.12.0/docs/reference/language.en.md)
+- [Language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md)
 - [Feature status](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.en.md)
