@@ -35,7 +35,7 @@ const origin = 'https://cerune.hokutaka.dev';
 const anchors = new Map();
 const links = [];
 const errors = [];
-let price;
+const lessonFiles = new Map();
 for (const page of pages) {
   const pair = page.startsWith('en/') ? page.slice(3) : 'en/' + page;
   if (!pages.has(pair)) errors.push(`Missing translation for ${page}: ${pair}`);
@@ -55,9 +55,12 @@ for (const page of pages) {
     }
     if (chapter) {
       for (const program of ja.programs) {
-        if (!program.startsWith('```cerune title="price.ceru"')) continue;
-        price ??= { page, program };
-        if (price.program !== program) errors.push(`price.ceru differs between ${price.page} and ${page}`);
+        const name = program.split('"')[1];
+        const previous = lessonFiles.get(name);
+        if (previous && previous.program !== program) {
+          errors.push(`${name} differs between ${previous.page} and ${page}`);
+        }
+        lessonFiles.set(name, { page, program });
       }
     }
   }
