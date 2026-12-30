@@ -7,9 +7,12 @@ const sources = new Map(readdirSync('src/content/docs', { recursive: true })
   .filter(file => /\.mdx?$/.test(file))
   .map(file => [file.replaceAll('\\', '/').replace(/\.mdx?$/, ''), file]));
 const pages = new Set(sources.keys());
-function commands(page) {
-  const source = readFileSync('src/content/docs/' + sources.get(page), 'utf8');
-  return source.split(/\r?\n/).filter(line => line.startsWith('cerune ')).join('\n');
+function examples(page) {
+  const source = readFileSync('src/content/docs/' + sources.get(page), 'utf8').replaceAll('\r\n', '\n');
+  const commands = source.split('\n').filter(line => line.startsWith('cerune ')).join('\n');
+  // Named files can be copied and run verbatim. Short fragments may have translated text.
+  const programs = source.match(/^```cerune title="[^"\n]+\.ceru"\n[\s\S]*?^```$/gm) ?? [];
+  return { commands, programs: programs.join('\n') };
 }
 if (!pages.has('index')) throw new Error('Missing home page');
 
@@ -20,8 +23,11 @@ const errors = [];
 for (const page of pages) {
   const pair = page.startsWith('en/') ? page.slice(3) : 'en/' + page;
   if (!pages.has(pair)) errors.push(`Missing translation for ${page}: ${pair}`);
-  if (pages.has(pair) && !page.startsWith('en/') && commands(page) !== commands(pair)) {
-    errors.push(`Cerune commands differ between ${page} and ${pair}`);
+  if (pages.has(pair) && !page.startsWith('en/')) {
+    const ja = examples(page);
+    const en = examples(pair);
+    if (ja.commands !== en.commands) errors.push(`Cerune commands differ between ${page} and ${pair}`);
+    if (ja.programs !== en.programs) errors.push(`Named Cerune examples differ between ${page} and ${pair}`);
   }
   const route = '/' + page.replace(/(^|\/)index$/, '$1').replace(/([^/])$/, '$1/');
   const doc = parse(readFileSync('dist' + route + 'index.html', 'utf8'));

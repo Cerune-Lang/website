@@ -3,7 +3,7 @@ title: Enums and Match
 description: Cerune sum types, variants, payload bindings, match statements and expressions, guards, and exhaustiveness.
 ---
 
-Cerune's **sum types (`enum`)** represent **one of several alternatives**. A lookup result, for example, can be either`Found` containing a title or`Missing` with no payload.
+Cerune's **sum types (`enum`)** represent **one of several alternatives**. A lookup result, for example, can be either `Found` containing a title or `Missing` with no payload.
 
 ## Declaring and constructing variants
 
@@ -107,7 +107,7 @@ See the official [sum_divide.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0
 ## Current limitations
 
 - Direct field access or assignment on an enum value, and `..base` product updates for enums, are not supported.
-- Whole-arm wildcards and nested patterns are not supported (discarding one field with `field: _` **is** supported).
+- Name a variant in every arm. Use `field: _` to discard a field or `field: (key, _)` to name just the [first element of a tuple](/en/reference/tuples/).
 - Supply the fields when constructing a variant with a payload. Use `match` to decide whether to return an error or continue.
 - Recursive value types requiring infinite storage are rejected.
 
@@ -121,7 +121,7 @@ Whole-enum `==`, `!=`, and `print` are supported. See [aggregate value rules](ht
 cerune run examples/modules/option_result.ceru
 ```
 
-[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru)
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru) · [Define a generic enum](/en/reference/generics/) · [Return early on failure](/en/reference/results/)
 
 ## Examples and primary sources
 

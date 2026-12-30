@@ -14,7 +14,7 @@ Use the [getting started guide](https://cerune.hokutaka.dev/en/guide/getting-sta
 - Japanese at `/`, English at `/en/`.
 - Language specifications and implementation limitations stay **only** in the [Cerune repository](https://github.com/Cerune-Lang/Cerune/tree/master/docs).
 - Canonical runnable code lives in [Cerune/examples](https://github.com/Cerune-Lang/Cerune/tree/master/examples).
-- [Tint](https://tint.hokutaka.dev/) is the playground.
+- [Tint*](https://tint.hokutaka.dev/) runs Cerune in the browser.
 
 ### Run locally
 
@@ -57,8 +57,8 @@ DNS and GitHub Pages settings are not changed by the workflow.
 
 ## Code highlighting
 
-Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/090cdad67ce746b61eb8c4ec35cf056429acf2e4/syntaxes/cerune.tmLanguage.json).
-To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENSE) from the same commit into `vendor/cerune-vscode/`, update the link above and verify the code samples.
+Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/c1b13a758f887c7caf12c396327029c8afe33342/syntaxes/cerune.tmLanguage.json).
+To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENSE) from the same commit into `vendor/cerune-vscode/`, and update the link above. Run `npm run build -- --force` to regenerate highlighting even on pages whose text has stayed the same. Then run `npm run verify` and check the code samples in both languages.
 
 ## License
 

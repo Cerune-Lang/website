@@ -107,7 +107,7 @@ match lookup("intro") {
 ## 制限事項
 
 - `enum`のフィールドへの直接アクセスや代入、名前付き積型の`..base`更新式は使用できません。
-- パターン全体のワイルドカードと入れ子パターンは未対応です（フィールドを捨てる`field: _`は対応）。
+- 各分岐に選択肢の名前を書きます。`field: _` で1つのフィールドを読み飛ばし、`field: (key, _)` で[タプルの先頭](/reference/tuples/)に名前を付けられます。
 - 値付きの選択肢を作るときはフィールドを指定します。エラーを返すか、処理を続けるかは `match` に書きます。
 - 値として無限の大きさになる再帰的な型は使用できません。
 
@@ -121,7 +121,7 @@ match lookup("intro") {
 cerune run examples/modules/option_result.ceru
 ```
 
-[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru)
+[option_result.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/option_result.ceru) · [型引数を取る enum](/reference/generics/) · [失敗時に呼び出し元へ戻る](/reference/results/)
 
 ## サンプルと一次資料
 

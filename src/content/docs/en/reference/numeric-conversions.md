@@ -13,7 +13,7 @@ Cerune does **not implicitly convert numeric types**. A conversion must explicit
 | Round floating-point to integer | `trunc<T>`, `floor<T>`, `ceil<T>`, `round<T>`, `round_ties_even<T>` | Stop for nonfinite or out-of-range results |
 | Round and clamp to destination range | The five `saturating_` variants | Clamp to limits; NaN becomes zero |
 
-Exact conversions support **all pairs of the eight integer types and `f32`/`f64`**. Rounding and saturation accept only **`f32` or `f64` inputs and integer destinations**. They do not convert `bool`, strings, arrays, or named types.
+Exact conversions support **all pairs of the eight integer types and `f32`/`f64`**. Rounding and saturation accept only **`f32` or `f64` inputs and integer destinations**. To read a number from a string, use [std:num](/en/reference/strings/). These conversions exclude `bool`, arrays and named products.
 
 ## Exact conversion: T(value) and convert<T>
 

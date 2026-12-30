@@ -18,7 +18,7 @@ Cerune is a statically typed language. Types are resolved during source validati
 Use `concat` to join strings, `byte_len` for UTF-8 bytes and `scalar_count` from `std:string` for Unicode scalar values. [Strings](/en/reference/strings/)
 
 :::note
-A type's numeric range is not the same as its storage width. In the current implementation, smaller integer types also occupy 64-bit storage regions in generated code; changing `i64` to `i8` does not necessarily reduce memory usage.
+An `i8` represents integers from −128 through 127. Generated code can use a 64-bit storage slot even for a small integer. Check the storage width on your chosen target when estimating memory use.
 :::
 
 ## Arrays and user-defined types
@@ -27,6 +27,8 @@ A type's numeric range is not the same as its storage width. In the current impl
 | --- | --- | --- |
 | Fixed-length arrays | `[T; N]` | Length is part of the type. Element access, iteration, and value copying |
 | Dynamic arrays | `[T]` | Runtime-determined length. Explicit copying, range copying, and iteration |
+| [Tuples](/en/reference/tuples/) | `(i64, string)` | Group values by position and give their elements names |
+| [Function values](/en/reference/functions/) | `fn(i64) -> bool` | Pass a function as an argument and call it with `invoke` |
 | Named product types | `type` | Named fields, defaults, and whole-value updates |
 | Sum types | `enum` | Variants with optional payloads and `match` branching |
 
@@ -44,7 +46,7 @@ Numeric types are not converted implicitly. `T(value)` and `convert<T>(value)` s
 
 See [Operators](/en/reference/operators/) for arithmetic, comparisons, boolean logic, bit operations, and evaluation order.
 
-Integer overflow does not wrap implicitly. Out-of-range arithmetic and integer division by zero stop execution. Floating-point calculations use different precision for `f32` and `f64`.
+Ordinary integer arithmetic stops on overflow or division by zero. To keep the low bits, use [operations such as `wrapping_add`](/en/reference/operators/). Floating-point calculations use different precision for `f32` and `f64`.
 
 Use `void` for a function that does not return a value.
 

@@ -5,6 +5,8 @@ description: Cerune named product types, fields, defaults, construction, update 
 
 A **named product type** in Cerune groups several values into named fields. Declare it with `type` and construct values using the type name.
 
+[Tuples](/en/reference/tuples/) give access by position. A named product lets you read a field by name, as in `task.title`. Use [type parameters](/en/reference/generics/) to let the caller choose the field type.
+
 ## Definitions and construction
 
 Keep the following `Task` declaration for the remaining examples on this page.

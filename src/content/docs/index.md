@@ -13,7 +13,7 @@ hero:
       link: /examples/gallery/
       icon: right-arrow
       variant: secondary
-    - text: Tint で試す
+    - text: Tint* で試す
       link: https://tint.hokutaka.dev/
       icon: external
       variant: minimal
@@ -32,6 +32,7 @@ print(40 + 2);
 | 42 がいつ出力されるか調べる | [VM の11命令を追う](/guide/bytecode/) |
 | 途中で切れた日本語の名前を見つける | [バイト数を読み、結果を調べる](/reference/results/) |
 | プログラムを保存して実行する | [IR と VM 命令の読込み](/cli/overview/#run-image) |
+| 在庫の少ない棚を探す | [ループ、再帰、クロージャを比べる](/examples/recipes/) |
 | 値の型やコピーの規則を調べる | [言語リファレンス](/reference/overview/) |
 | アプリに名前を付け、入力と出力をテストする | [プロジェクト](/guide/projects/) |
 | 実行・観測・ビルドを使い分ける | [CLI](/cli/overview/) |

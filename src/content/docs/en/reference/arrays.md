@@ -36,7 +36,7 @@ print(array_len(values)); // 3
 | `array_repeat::<T>(value, count)` | Create an array with `count` independent copies of `value` |
 | `array_len(values)` | Return the outer array length as `i64` |
 
-Range bounds use `i64` and must satisfy `0 <= start <= end <= length`. An empty dynamic array can be created with `array_copy_range([1], 0, 0)`.
+Range bounds use `i64` and must satisfy `0 <= start <= end <= length`. Equal bounds give an empty result. In v0.13.0, for example, `array_copy_range([1], 0, 0)` creates an empty array. In the [v0.14.0 development compiler](/en/examples/preview/), `array_empty::<i64>()` needs only the element type.
 
 `array_repeat` requires an explicit type argument and a nonnegative `i64` count. A negative count causes a runtime failure. Both argument expressions are evaluated even when the count is zero.
 
@@ -106,6 +106,19 @@ index              0   1   2
 ```
 
 The search starts at NUL. LF is at index 3 in the original array and index 2 in the slice. The program prints `Some{value: 2}` and `false`.
+
+## Search sorted data and manage a queue
+
+Run these two programs from the [v0.13.0 source directory](/en/guide/getting-started/#repository-examples).
+
+```sh
+cerune run examples/ordered_lookup.ceru
+cerune run examples/packet_fifo.ceru
+```
+
+The [delivery log](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) searches the sorted times `[9, 10, 10, 10, 12, 14]` for minute 10. The `equal_range` function in `std:collections::ordered` returns `(1, 4)`, from index 1 up to but excluding 4. Adding the corresponding weights gives 4 + 3 + 8 = 15 kg. Minute 11 has no deliveries, so the range `(4, 4)` is empty.
+
+The [packet queue](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru) stores packet indices in a two-slot array. When `plan_push` from `std:collections::fifo` returns `Full`, the program calls `plan_pop` to find the oldest entry. It delivers packet 7 before retrying packet 9. The output pairs `(7, 2)`, `(8, 1)` and `(9, 3)` give each packet number and its payload size in bytes.
 
 ## Memory limit
 

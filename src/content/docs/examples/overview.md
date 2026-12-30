@@ -5,6 +5,8 @@ description: Cerune本体で管理するサンプルプログラムと実行方�
 
 [v0.13.0 のソースを取得](/guide/getting-started/#本体のサンプル)し、リポジトリ直下でコマンドを実行します。表のリンクから [examples/](https://github.com/Cerune-Lang/Cerune/tree/v0.13.0/examples) のプログラムを読めます。
 
+[在庫検索を3通りに書く](/examples/recipes/)では、同じ棚をループ、再帰、クロージャで探します。各プログラムを1ファイルに保存して実行できます。
+
 [作品ギャラリー](/examples/gallery/)で花の形を変え、波を動かし、8K の惑星を原寸で眺められます。
 
 ## サンプル一覧
@@ -38,6 +40,10 @@ cerune run examples/functions.ceru
 cerune run examples/sample_window.ceru --array-heap-limit 0
 ```
 
+## 開発中のサンプル
+
+[v0.14.0 開発版の例](/examples/preview/)では、波括弧と字下げを切り替え、`map`・`fold` で重さを合計します。`move_right(start, 5)` と `start.move_right(5)` で同じ点を動かす例もあります。
+
 ## 操作別の手順
 
 - [値と停止理由](/reference/results/)
@@ -45,4 +51,4 @@ cerune run examples/sample_window.ceru --array-heap-limit 0
 - [C 関数の登録と実行](/reference/ffi/)
 - [サンプル全件](https://github.com/Cerune-Lang/Cerune/tree/v0.13.0/examples)
 - [CLIリファレンス](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/cli.ja.md)
-- [Tint](https://tint.hokutaka.dev/)
+- [Tint* でブラウザから試す](https://tint.hokutaka.dev/)

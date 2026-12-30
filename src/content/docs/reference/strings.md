@@ -84,6 +84,56 @@ print("A\0B" == "A");          // false
 
 `print(value);`は文字列の内容をそのまま書き出し、末尾にLFを1つ追加します。文字列に含まれる改行・NULは取り除きません。一方、IRやBytecodeの観測用テキストでは制御文字をエスケープ表示します。
 
+## 文字列をつなぎ、位置を探す
+
+```cerune title="fields.ceru"
+import "std:string" as str;
+
+fields: = ["A", "", "B"];
+row: = str::join(borrow fields, ",");
+print(row);
+print(str::find_in(row, 1, byte_len(row), "B"));
+```
+
+空の要素にも区切り文字が付くため、1行目は `A,,B` です。`find_in` はバイト位置 1 から末尾の直前までを探し、元の文字列での位置 `Some{value: 3}` を返します。例えば `"海,B"` の `B` は、`海` が3バイトなので位置 4 です。[区切った範囲を比較する例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/string_range.ceru)
+
+## UTF-8 のバイト順に並べる
+
+```cerune title="names.ceru"
+import "std:string::order" as order;
+import "std:collections::sort" as sort;
+
+names: = ["bay", "arch", "bay", "archer"];
+indices: = sort::stable_indices_by(borrow names, fn order::less);
+print(indices);
+print(names[0]);
+```
+
+`order::less` は先頭から UTF-8 のバイトを比較します。一方が他方の先頭に一致する場合は、短い `"arch"` が `"archer"` より先です。`stable_indices_by` は元の配列を読む順番 `[1, 3, 0, 2]` を返します。2つの `"bay"` は元の順に並び、`names[0]` は `bay` のままです。
+
+[関数を値として渡す](/reference/functions/) · [同名の記号を行番号順に保つ例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/symbol_order.ceru)
+
+## 10進数を読み、16進数で表示する
+
+```cerune title="byte.ceru"
+import "std:num" as num;
+import "std:num::format" as fmt;
+
+for (text: in ["255", "256", "25x"]) {
+    match num::parse_u8(text) {
+        num::ParseU8::Value { value: n } => {
+            print(concat("0x", fmt::hex_u64(u64(n))));
+        },
+        num::ParseU8::OutOfRange {} => { print("outside 0..255"); },
+        num::ParseU8::InvalidFormat {} => { print("invalid digits"); },
+    }
+}
+```
+
+`parse_u8` は文字列全体を調べます。`255` は1バイトに収まるため、`u64` に変換し、`hex_u64` で小文字の16進数にします。`0x` は表示するときに付けます。出力は順に `0xff`、`outside 0..255`、`invalid digits` です。
+
+10進数の文字列には `decimal_i64` や `decimal_u64` を使います。[整数の表示例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/integer_format.ceru) · [整数の読取り規則](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/integer-parsing.ja.md)
+
 ## 文字列に使う容量
 
 `concat` などで作り、まだ使っている文字列の合計は既定で **64 MiB** までです。`--string-heap-limit <bytes>` で変更できます。`const` の評価には専用の上限があります。

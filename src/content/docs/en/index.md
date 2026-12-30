@@ -13,7 +13,7 @@ hero:
       link: /en/examples/gallery/
       icon: right-arrow
       variant: secondary
-    - text: Open Tint
+    - text: Open Tint*
       link: https://tint.hokutaka.dev/
       icon: external
       variant: minimal
@@ -32,6 +32,7 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
 | Handle a truncated UTF-8 name | [Read a packet and check the result](/en/reference/results/) |
 | Save a program and run it again | [Build and load IR or VM instructions](/en/cli/overview/#run-image) |
+| Find the first shelf running low | [Compare a loop, recursion and a closure](/en/examples/recipes/) |
 | Understand types and copying | [Language reference](/en/reference/overview/) |
 | Name an app and test its input and output | [Projects](/en/guide/projects/) |
 | Run, inspect and build | [CLI](/en/cli/overview/) |

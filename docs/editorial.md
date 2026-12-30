@@ -36,6 +36,8 @@ and compiler internals. The canonical specifications and runnable examples remai
 ## 公開版の更新 / Updating the documented release
 
 - 日英の同じページに、同じ順序で `cerune` コマンドを書きます。`npm run verify` が行頭のコマンドを照合します。
+- ファイル名を付けたプログラムは `cerune title="demo.ceru"` のようにコード欄を始めます。`npm run verify` が日英のファイル名、コード、掲載順を照合します。
 - 対象版で `cerune emit-bytecode examples/hello.ceru` を実行し、[命令表](../src/components/VmSteps.astro)の命令・スロット番号と出力を確認します。表の値は説明用に記録したものです。
 - Keep lines starting with `cerune ` in the same order in both languages. `npm run verify` compares these lines.
+- For a named program, start the code fence with `cerune title="demo.ceru"`. `npm run verify` compares the filenames, code and order across languages.
 - Run `cerune emit-bytecode examples/hello.ceru` with the documented version. Check the [walkthrough](../src/components/VmSteps.astro) against the instructions, slot numbers and program output. The table illustrates a fixed example.

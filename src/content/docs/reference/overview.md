@@ -3,7 +3,9 @@ title: 言語リファレンス
 description: Ceruneの型、構文、対応機能の概要。
 ---
 
-ここではCeruneの主要な言語機能をまとめます。型の厳密な意味、評価順、停止条件は[言語リファレンス（一次資料）](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.ja.md)で定義されています。
+ここでは Cerune v0.13.0 の言語機能を扱います。[在庫検索を3通りに書く](/examples/recipes/)では、同じ入力でループ、再帰、クロージャの実行結果を比べられます。
+
+コード欄にファイル名がある場合はその名前で保存します。例えば[ラベル印刷の例](/reference/constants/)を `labels.ceru` に保存し、同じフォルダーで `cerune run labels.ceru` を実行すると、用紙ごとのラベル数を確認できます。
 
 ## 型
 
@@ -25,13 +27,21 @@ UTF-8、文字列の連結、バイト数、エスケープ、比較と不変性
 
 宣言、`mut`による再代入、`infer`による型推論、ブロックスコープの規則は[変数と束縛](/reference/variables/)にまとめています。
 
+## 定数
+
+[定数と const fn](/reference/constants/) では、印刷するラベルの数から用紙の枚数を求め、その値を固定長配列の長さに使います。
+
 ## 関数
 
-関数の定義、引数、戻り値、ジェネリクス、実行開始点については[関数](/reference/functions/)を参照してください。
+[関数](/reference/functions/)では引数と戻り値、実行開始点、関数を値として渡す方法を説明します。[ジェネリクスと型の制約](/reference/generics/)では、1つの関数で整数と浮動小数点数の範囲を調べます。
 
 ## 配列
 
 固定長配列と動的配列の生成、コピー、更新、反復、制限事項は[配列](/reference/arrays/)にまとめています。
+
+## タプル
+
+[タプルと分解束縛](/reference/tuples/)では、関数から複数の値を返し、宣言や `match` で各要素に名前を付けます。
 
 ## 名前付き積型
 
@@ -43,7 +53,7 @@ UTF-8、文字列の連結、バイト数、エスケープ、比較と不変性
 
 ## 制御構文
 
-条件分岐、繰り返し、`break`・`continue`、`enum`の分岐は[制御構文](/reference/control-flow/)を参照してください。
+[制御構文](/reference/control-flow/)では、`if` 文と `if` 式、繰り返し、`break`・`continue`、`match`、`defer` でブロックを抜けるときに関数を呼ぶ方法を説明します。
 
 ## モジュール
 
@@ -67,7 +77,7 @@ print("/* text */"); // 記号も表示する
 
 ## 値と外部とのやり取り
 
-[配列](/reference/arrays/)では、保存用のコピーと関数内だけで読むスライスを扱います。[関数](/reference/functions/)では再帰と呼出し深さを説明します。値の有無や処理結果には [Option と Result](/reference/enums-match/) を使えます。
+[配列](/reference/arrays/)では、保存用のコピーと関数内だけで読むスライスを扱います。[関数](/reference/functions/)では再帰と呼出し深さを説明します。[値と停止理由](/reference/results/)では、`Option` や `Result` を調べ、`?` で呼び出し元に戻る方法と `binding-else` で処理を続ける方法を比べます。
 
 入力、ファイル、子プロセス、SQLite、TCP、C 関数は[標準モジュール](/reference/modules/)と、起動時に渡す接続設定を確認してください。
 

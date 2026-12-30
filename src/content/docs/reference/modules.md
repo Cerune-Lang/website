@@ -41,7 +41,8 @@ pub fn reading(amount: u64) -> Reading {
 | `pub fn` | 関数 |
 | `pub type` | 名前付き積型と全フィールド |
 | `pub enum` | 直和型の全選択肢とフィールド |
-| `pub const` | コンパイル時定数 |
+| `pub const` | [コンパイル時定数](/reference/constants/) |
+| `pub const fn` | 定数の初期値の計算にも使える関数 |
 
 公開関数から同じファイルの非公開補助関数を呼び出すことはできますが、import先からその補助関数を直接呼ぶことはできません。
 
@@ -84,8 +85,12 @@ print(scan::find(borrow data, borrow needle));
 | `std:draw` / `std:draw::space` / `std:draw::batch` / `std:gui` / `std:gui::drag` | [描画、投影、命令の一括転送と入力](/examples/gallery/) |
 | `std:option` / `std:result` / `std:runtime` | 値の有無、成功・失敗、`attempt` による対応式の停止理由 |
 | `std:string` / `std:bytes` | UTF-8 の変換、バイト列の検索、[整数の読取りと文字列の切出し](/reference/results/) |
-| `std:num` / `std:num::float` | 整数・浮動小数点数の読取り |
+| `std:string::split` / `std:string::order` | [文字列を最初の区切りで切り出す](/reference/tuples/)・[UTF-8 のバイト順で比較する](/reference/strings/) |
+| `std:num` / `std:num::float` / `std:num::format` | [整数の読取りと表示](/reference/strings/)・浮動小数点数の読取り |
 | `std:collections` / `std:math` | [配列の一部を借りて検索・集計](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/sample_window.ceru) |
+| `std:collections::search` / `std:collections::select` | [最初の1件](/examples/recipes/)や[該当する行すべて](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/matching_rows.ceru)の添字を返す |
+| `std:collections::sort` / `std:collections::ordered` | [添字を並べ替える](/reference/strings/)・[昇順に並んだ配列で同じ値の範囲を探す](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) |
+| `std:collections::fifo` | [配列を待ち行列に使う](/reference/arrays/) |
 | `std:random` | [同じ初期値から同じ乱数列を再現](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/arguments/seed.ceru) |
 | `std:path` | [文字列からファイル名や拡張子を取得](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/path_record.ceru) |
 | `std:test` | [値の一致と浮動小数点数の許容誤差を検査](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/modules/checks.ceru) |

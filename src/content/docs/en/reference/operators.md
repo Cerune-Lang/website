@@ -16,7 +16,7 @@ Cerune defines **operand types and evaluation order** for its operators. Numeric
 
 Both operands of a binary arithmetic operation must have the **same numeric type**. An unsuffixed integer literal may take its type from context, but already typed values of different numeric types are not converted automatically.
 
-Use remainder`%` to wrap a ring buffer's next write position back to the beginning:
+The remainder operator `%` can bring a ring buffer’s next write position back to the beginning.
 
 ```cerune
 mut next: i64 = 3;
@@ -37,18 +37,31 @@ amount: u8 = 250;
 // print(amount + 10); // would exceed the u8 maximum of 255
 ```
 
-**Integer arithmetic does not silently wrap.** Negating a signed integer's minimum value also fails because the result does not fit. Output produced before a runtime failure is preserved, and later expressions are not executed.
+Negating a signed integer’s minimum value also stops execution because the result exceeds the maximum. Earlier output is preserved.
 
 Floating-point operations use the precision of `f32` or `f64`, with **round-to-nearest, ties-to-even**. Multiplication and addition are not silently contracted into FMA when that changes the result. See the [floating-point rounding design](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/float-rounding.en.md).
+
+### Wrap at a fixed bit width
+
+Use `wrapping_add` to advance an eight-bit counter from 255 to 0. Both arguments and the result share the same integer type.
+
+```cerune title="counter.ceru"
+counter: u8 = 255;
+print(wrapping_add(counter, 1u8));
+print(wrapping_sub(0u8, 1u8));
+print(wrapping_mul(100i8, 2i8));
+```
+
+Keeping the low bits that fit the type gives `0`, `255` and `-56` in order. The low eight bits of 200 represent −56 as a signed byte. Arguments run first, so writing `255u8 + 1u8` as an argument stops execution at `+`. [Check for a carry in a register](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/wrapping.ceru)
 
 ## Comparisons
 
 | Operators | Operand types | Result |
 | --- | --- | --- |
-| `==`, `!=` | Matching types: numbers, `bool`, strings, arrays, named products, and sums | `bool` |
+| `==`, `!=` | Matching numbers, `bool`, strings, arrays, tuples, named products or sums | `bool` |
 | `<`, `<=`, `>`, `>=` | Matching numeric types | `bool` |
 
-String and aggregate equality compares contents, elements, or fields in order. Sum types compare the selected variant and its active payload. Comparison stops on the first mismatch. Ordering comparisons on strings or booleans are not supported.
+String and aggregate equality compares contents, elements, or fields in order. Sum types compare the selected variant and its active payload. Comparison stops on the first mismatch. To sort strings in UTF-8 byte order, use [std:string::order](/en/reference/strings/).
 
 ```cerune
 expected: [i64; 3] = [4, 7, 9];
@@ -127,7 +140,7 @@ Binary operators at the same precedence level associate to the left. **Compariso
 
 ## Limitations and primary sources
 
-Implicit numeric conversions, wrapping integer arithmetic, left shifts that silently discard bits, and string ordering are not implemented. Numeric conversions, rounding, and saturation use **separate explicit operations** (see [Numeric Conversions](/en/reference/numeric-conversions/)).
+When you change numeric types, [Numeric Conversions](/en/reference/numeric-conversions/) covers exact conversion, rounding and saturation at the minimum or maximum value.
 
 Official examples show these operators in practical use:
 
