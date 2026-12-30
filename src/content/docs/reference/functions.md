@@ -114,6 +114,8 @@ cerune run examples/thresholds.ceru
 
 ## サンプルと一次資料
 
+[判定関数を渡す例](/paradigms/functions/)では、基準の重さを変えて同じループを使い、呼び出しが何段重なるかを調べます。
+
 以下のコード例はCerune本体で管理されています。
 
 - [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/functions.ceru) — 引数、戻り値、`void`

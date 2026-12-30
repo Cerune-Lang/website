@@ -179,6 +179,8 @@ cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86
 
 </details>
 
+[Change the array limit](/en/paradigms/compare/) to see when the program stops while collecting weights and when it stops copying the finished list.
+
 ## Switch between braces and indentation
 
 For a named `fn` or an `if`, `else if`, `else`, `while` or `for` statement, you can end the header with `:` and indent the following lines with spaces. Keep `;` after each assignment or call. In an `if` statement, align `else` with its `if`. For a pattern binding, put `else:` after the value you are testing, as in the [row total](/en/reference/development/#sum-the-rows-that-contain-valid-integers).

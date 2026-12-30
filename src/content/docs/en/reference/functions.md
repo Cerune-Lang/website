@@ -114,6 +114,8 @@ Use `pub fn` to export a function for another module, then call it through the i
 
 ## Examples and primary sources
 
+[Pass a predicate to a counting loop](/en/paradigms/functions/) and see how changing the threshold affects the count and how deeply the calls nest.
+
 These examples are maintained in the core Cerune repository:
 
 - [functions.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/functions.ceru) — Arguments, return values, and `void`

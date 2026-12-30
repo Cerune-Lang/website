@@ -66,6 +66,8 @@ value = 2;            // OK
 
 ## 関連するサンプル・一次資料
 
+[宣言の書き方を変える例](/syntax/overview/)では、`let` と `infer` の有無を変えてから、`mut` が必要な理由を確かめられます。
+
 - [conditional.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/conditional.ceru) — 外側の束縛への再代入と、条件分岐内の束縛
 - [loop_control.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/loop_control.ceru) — `mut`とループ内での更新
 - [owned_arguments.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/owned_arguments.ceru) — 配列のコピーと更新

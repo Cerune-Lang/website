@@ -20,7 +20,7 @@ function examples(page, checkSteps) {
     // Standalone diagrams outside those steps can be translated.
     const language = info.split(' ')[0];
     const command = language === 'sh' || language === 'powershell';
-    if (command || language === 'toml') steps.push(language + '\n' + body.replace(/^[ \t]*#.*\n/gm, ''));
+    if (command || ['toml', 'json', 'sql'].includes(language)) steps.push(language + '\n' + body.replace(/^[ \t]*#.*\n/gm, ''));
     if (language === 'text' && afterCommand) {
       steps.push('text\n' + body);
       continue;
@@ -40,7 +40,7 @@ for (const page of pages) {
   const pair = page.startsWith('en/') ? page.slice(3) : 'en/' + page;
   if (!pages.has(pair)) errors.push(`Missing translation for ${page}: ${pair}`);
   if (pages.has(pair) && !page.startsWith('en/')) {
-    const chapter = page.startsWith('how/');
+    const chapter = /^(?:how|types|paradigms|syntax)\//.test(page);
     const checkSteps = chapter || page === 'reference/development' || page === 'examples/preview';
     const ja = examples(page, checkSteps);
     const en = examples(pair, checkSteps);

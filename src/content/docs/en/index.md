@@ -31,6 +31,9 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 | --- | --- |
 | Explore language rules, compilation and testing through a price calculation | [How Programming Languages Work](/en/how/overview/) |
 | Look up terms such as lexer and SSA and find their implementation | [Language Implementation Index](/en/internals/components/) |
+| Check the type of a reading from a scale before passing it to a function | [Type system](/en/types/overview/) |
+| Compare results and memory use for different ways of counting parcels | [Programming paradigms](/en/paradigms/overview/) |
+| Choose how to write declarations and conditions and format the code | [Syntax Profiles](/en/syntax/overview/) |
 | See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
 | Handle a truncated UTF-8 name | [Read a packet and check the result](/en/reference/results/) |
 | Save a program and run it again | [Build and load IR or VM instructions](/en/cli/overview/#run-image) |

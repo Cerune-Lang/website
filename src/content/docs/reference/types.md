@@ -105,6 +105,8 @@ for (mv: in millivolts) {
 
 ## サンプル
 
+[荷札を作る例](/types/compounds/)では、倉庫番号と荷物番号を取り違えると、どの値に診断が出るかを確かめられます。
+
 以下の実行可能なコードはすべてCerune本体で管理されています。
 
 - [hello.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/hello.ceru) — 整数の束縛と加算

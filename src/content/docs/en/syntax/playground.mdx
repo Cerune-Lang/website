@@ -1,0 +1,54 @@
+---
+title: Compare formatted programs
+description: Try four syntax settings, compare the resulting code and project rules, and see why two rules can format a file alike but accept different edits.
+sidebar:
+  label: Compare syntax settings
+---
+
+import { Code } from '@astrojs/starlight/components';
+import ProfileExample from '../../../../components/ProfileExample.astro';
+import samples from '../../../../components/review-profiles.json';
+
+Count the parcels that weigh more than 500 g and those that weigh exactly 500 g. If any parcel exceeds 500 g, the program prints `review`. Otherwise it prints `ready`. Which lines will change when you adjust the syntax?
+
+## Predict which lines will change
+
+Set `let` to **Include** and watch the first four lines. Then set `infer` to **Include** as well. Only the first line changes this time. The other three already name their [type](/en/types/overview/), `i64`.
+
+<ProfileExample en />
+
+<details>
+<summary>View the original review.ceru</summary>
+
+<Code lang="cerune" title="review.ceru" code={samples.declarations['optional optional'] + samples.loop['either either']} />
+
+</details>
+
+The example shows results recorded with `fmt` in the [v0.14.0 development build](/en/reference/development/#choose-parentheses-for-conditions). Set **Blocks** to **Indent**. The last `print` still contains braces. Its `if` expression selects a string to print. Compare it with the `if` statement that updates the counts inside the loop.
+
+## When two rules give the same code
+
+Press **Reset** and set just `let` to **Omit**. The original declarations already omit `let`, so only `Cerune.toml` and the command change. What if someone adds `let` later?
+
+| Setting | Formatted version of `let mut i: i64 = 0;` | `project check` on the line as written |
+| --- | --- | --- |
+| Keep (`optional`) | `let mut i: i64 = 0;` | Passes |
+| Omit (`forbidden`) | `mut i: i64 = 0;` | Reports a diagnostic at `let` |
+
+Four settings with three choices each give 81 combinations. For this program they produce 24 distinct versions of the code. [Project settings and checks](/en/syntax/projects/) shows how to try a rule while keeping the original file.
+
+## Run the example
+
+[Set up the development compiler](/en/examples/preview/#run-the-development-compiler-from-source) and save the original `review.ceru` next to `Cargo.toml`. These commands write the formatted program to `reviewed.ceru` and run it.
+
+```sh
+cargo run --locked --bin cerune -- fmt review.ceru --let show --infer show --blocks indent --conditions parenthesized -o reviewed.ceru
+cargo run --locked --bin cerune -- run reviewed.ceru
+```
+
+```text
+(3, 1)
+review
+```
+
+Every combination gives the same counts. Three parcels exceed 500 g and one weighs exactly 500 g. Next, [check evaluation order after formatting](/en/syntax/formatting/) or [compare memory use across counting methods](/en/paradigms/compare/).

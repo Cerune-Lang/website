@@ -209,9 +209,11 @@ cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
 
 The `bare` style keeps parentheses needed for a call like `array_len(weights)` or [the sum in `(2 + units) * 3`](/en/how/parsing/). Given `type Parcel { grams: i64 }`, the condition in `if (Parcel { grams: 550 }.grams > 500) { print("heavy"); }` constructs a value. The outer parentheses tell the parser where the value ends and the body begins.
 
-## Compare 81 spellings
+<span id="compare-81-spellings"></span>
 
-Change one or more settings for `review.ceru`. Compare the lines in `Cerune.toml` with the corresponding `fmt` command and its output. The example uses results recorded with the development compiler. All 81 settings count the same parcels.
+## Compare 81 settings
+
+Change one or more settings for `review.ceru`. Compare the lines in `Cerune.toml` with the corresponding `fmt` command and its output. The example uses results recorded with the development compiler. For this example, the 81 combinations produce 24 versions of the code, all with the same parcel counts. [Try two rules that format this file alike](/en/syntax/playground/) and see which edits each accepts.
 
 <ProfileExample en />
 

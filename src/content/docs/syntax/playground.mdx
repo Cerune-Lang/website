@@ -1,0 +1,54 @@
+---
+title: 書き方を変えて結果を比べる
+description: 4 項目を切り替え、整形後のコードとプロジェクトの設定を見比べます。整形結果が同じでも検査結果が変わる例を試します。
+sidebar:
+  label: 設定と整形結果の比較
+---
+
+import { Code } from '@astrojs/starlight/components';
+import ProfileExample from '../../../components/ProfileExample.astro';
+import samples from '../../../components/review-profiles.json';
+
+500 g を超える荷物と、ちょうど 500 g の荷物を数えます。超えた荷物が一つでもあれば `review`、そうでなければ `ready` と表示するプログラムです。書き方を変えると、どの行が変わるでしょうか。
+
+## 変わる行を予想する
+
+はじめに `let` を「付ける」に変え、先頭の 4 行を見てみましょう。次に `infer` も「付ける」にすると、変わるのは 1 行目です。残りの 3 行にはすでに `i64` という[型名](/types/overview/)が書いてあります。
+
+<ProfileExample />
+
+<details>
+<summary>元の review.ceru を見る</summary>
+
+<Code lang="cerune" title="review.ceru" code={samples.declarations['optional optional'] + samples.loop['either either']} />
+
+</details>
+
+表示しているのは [v0.14.0 開発版](/reference/development/#条件の括弧を選ぶ)の `fmt` で確かめた整形結果です。ブロックを「字下げ」にしても、最後の `print` の中には波括弧が残ります。ここでの `if` 式は表示する文字列を選びます。ループの中で個数を更新する `if` 文と見比べてください。
+
+## 同じコードでも設定で変わること
+
+「初期値に戻す」を押してから、`let` だけを「省く」にしてみましょう。元の宣言には `let` がないので、変わるのは `Cerune.toml` とコマンドです。では、誰かが後から `let` を付けて書いたらどうなるでしょうか。
+
+| 選んだ設定 | `let mut i: i64 = 0;` を整形すると | この行をそのまま `project check` にかけると |
+| --- | --- | --- |
+| 元のまま（`optional`） | `let mut i: i64 = 0;` | 通る |
+| 省く（`forbidden`） | `mut i: i64 = 0;` | `let` の位置に診断が出る |
+
+4 項目にそれぞれ 3 つの選択肢があり、全部で 81 通りです。この例では、整形後のコードは 24 種類になります。[プロジェクトの設定と検査](/syntax/projects/)では、元のファイルを残したまま規則を試せます。
+
+## 手元で確かめる
+
+[開発版を用意](/examples/preview/#ソースから開発版を実行する)し、元の `review.ceru` を `Cargo.toml` と同じフォルダーに保存します。次のコマンドは整形したコードを `reviewed.ceru` に書き出し、そのファイルを実行します。
+
+```sh
+cargo run --locked --bin cerune -- fmt review.ceru --let show --infer show --blocks indent --conditions parenthesized -o reviewed.ceru
+cargo run --locked --bin cerune -- run reviewed.ceru
+```
+
+```text
+(3, 1)
+review
+```
+
+81 通りすべてで、500 g を超えた荷物は 3 個、ちょうど 500 g の荷物は 1 個です。次は[整形の前後で実行順を確かめる](/syntax/formatting/)か、[集計方法を変えて必要なメモリを比べて](/paradigms/compare/)みましょう。

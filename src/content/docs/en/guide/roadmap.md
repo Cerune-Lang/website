@@ -1,6 +1,6 @@
 ---
 title: Roadmap
-description: Try text search, project formatting and packaging a saved program in v0.13.0.
+description: Try released and preview features and follow the plan for types, programming paradigms and Syntax Profiles.
 ---
 
 ## Try v0.13.0
@@ -30,6 +30,21 @@ Run it from the [source directory](/en/guide/getting-started/#repository-example
 ## In development for v0.14.0
 
 The [development examples](/en/examples/preview/) weigh a shipment with a loop and with `map` and `fold`. Try indented blocks and zero-padded integers in the same build.
+
+## Language development priorities
+
+A parcel counter raises three questions. Which values can it accept? How does it count the parcels? Which spelling does the project use? Comparing examples in the release and the development build helps us decide what to add next.
+
+| Priority | What we want to learn |
+| --- | --- |
+| [Type system](/en/types/overview/), [programming paradigms](/en/paradigms/overview/) and [Syntax Profiles](/en/syntax/overview/) | What happens if we mix up two identifiers? How much memory do we need to [count or collect parcels](/en/paradigms/compare/)? Does [changing the spelling](/en/syntax/playground/) preserve the answer? |
+| Maps and sets | Can we distinguish a warehouse with no records from one with equal quantities arriving and leaving? |
+| Operations required of a type | How should we specify key comparisons to catch a value that cannot be compared? |
+| Several ways to express one aggregation | What calls and copies result from passing a predicate, calling an operation on a value or storing each column in its own array? |
+| More syntax choices | Can we shorten common expressions while preserving evaluation order and pointing to the cause of an error? |
+| Trials in related projects | Compare results, execution time and memory use before and after updating a Repolarium search. |
+
+Maps, sets, type constraints and additional spellings are proposals. The [compiler roadmap](https://github.com/Cerune-Lang/Cerune/blob/master/docs/design/language-roadmap.en.md#development-order-and-completion-criteria) sets out how examples and test results inform each release.
 
 ## Earlier releases
 
