@@ -3,9 +3,9 @@ title: Execution models
 description: Run a price calculation using intermediate representations, a virtual machine and native code. Follow the values as the calculation proceeds.
 ---
 
-## How execution works
+## How it works
 
-When `price(4)` returns `14`, what carries out the multiplication and addition, and in what order?
+Calling `price(4)` returns `14`. What tells the CPU in which order to multiply and add?
 
 An **interpreter** is a program that reads expressions or instructions and performs the operations they describe. For example, it can evaluate the two sides of an addition and then add the values.
 
@@ -25,7 +25,9 @@ fn price(units: i64) -> i64 {
 print(price(4));
 ```
 
-Each command prints one line containing `14`.
+### Intermediate representations and bytecode
+
+Each of these four commands prints one line containing `14`.
 
 ```sh
 cerune run price.ceru
@@ -40,12 +42,12 @@ All four commands start with the same intermediate representation (HIR) after ty
 | --- | --- |
 | `run` | The [HIR interpreter](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor.rs#L1158-L1162) evaluates expressions using the values of their operands. |
 | `run-mir` | The [MIR interpreter](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir_executor.rs#L244-L249) executes instructions that make the order of operations explicit. |
-| `run-mir … --ssa` | The [SSA interpreter](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L157-L161) executes a form of MIR in which each computed value gets its own name. |
+| `run-mir … --ssa` | The [SSA interpreter](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L157-L161) executes MIR converted to SSA. In this example, the product and the sum each have their own name. |
 | `run-vm` | Cerune [generates bytecode](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/bytecode.rs#L1383-L1391) from HIR and runs it on the [VM](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/vm.rs#L2218-L2228). |
 
-### Where does the VM keep 2 during multiplication?
+### VM slots and the stack
 
-Use `emit-bytecode` to display the instructions. Here is the part for `price`.
+Where does the VM keep the base charge of `2` during multiplication? Use `emit-bytecode` to display the instructions and look for the section for `price`.
 
 ```sh
 cerune emit-bytecode price.ceru
@@ -63,19 +65,21 @@ cerune emit-bytecode price.ceru
 .end
 ```
 
-The argument `4` goes into slot 0, the storage location for `units`. The VM puts intermediate values on a **stack**. The table shows the top of the stack on the right.
+The argument `4` goes into slot 0, the storage location for `units`. The VM puts intermediate values on an **operand stack**. It takes the most recently pushed value off first. The table shows the top of the stack on the right.
 
-| After instruction | Stack | What happened |
+| Instruction | Stack after execution | Operations |
 | --- | --- | --- |
-| `0002` | `[2, 4, 3]` | Push the base charge 2, load 4 from slot 0, then push the unit price 3. |
+| `0000`–`0002` | `[2, 4, 3]` | Push the base charge 2, load 4 from slot 0, then push the unit price 3. |
 | `0003` | `[2, 12]` | Pop the top two values, multiply and push the product. The 2 stays on the stack. |
 | `0004` | `[14]` | Pop 12 and 2, add them and push the sum. |
 
 The `return.value` instruction returns 14 to the caller, where `print` displays it. [Step through the stack](/en/guide/bytecode/) · [Function calls in the VM](/en/internals/vm/)
 
-### Check the same result in native code
+### Passing values in native code
 
-If you linked the Windows x64 executable in [Code generation](/en/how/code-generation/), run it in PowerShell from the same directory.
+In the x86-64 instructions from [Code generation](/en/how/code-generation/), the base charge of `2` stays in memory at `-16(%rbp)` during multiplication. The function `price` returns the total in `%rax`, and the caller uses that value for output.
+
+If you built the Windows x64 executable in [Object files and linking](/en/how/linking/), run it from the same directory in PowerShell.
 
 ```powershell
 .\price-build\program.exe
@@ -83,4 +87,4 @@ If you linked the Windows x64 executable in [Code generation](/en/how/code-gener
 
 The operating system loads the executable and the CPU runs the machine instructions for `price`. The result is again `14`.
 
-Next, use [execution traces](/en/how/observation/) to locate the call and the return in the source.
+In [What the runtime does](/en/how/runtime/), you’ll count the items supplied as program arguments and store the count and price in an array.

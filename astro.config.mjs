@@ -25,16 +25,33 @@ export default defineConfig({
         { label: 'はじめに', translations: { en: 'Getting Started' }, items: [{ slug: 'guide/getting-started' }, { slug: 'guide/bytecode' }, { slug: 'guide/compute' }, { slug: 'guide/projects' }, { slug: 'guide/roadmap' }] },
         { label: 'プログラミング言語の仕組み', translations: { en: 'How Programming Languages Work' }, items: [
           { slug: 'how/overview' },
-          { slug: 'how/lexing' },
-          { slug: 'how/parsing' },
-          { slug: 'how/meaning' },
-          { slug: 'how/types' },
-          { slug: 'how/evaluation' },
-          { slug: 'how/ir' },
-          { slug: 'how/optimization' },
-          { slug: 'how/code-generation' },
-          { slug: 'how/execution' },
-          { slug: 'how/observation' },
+          { label: '1. 言語設計と意味論', translations: { en: '1. Language design and semantics' }, items: [
+            { slug: 'how/semantics' },
+            { slug: 'how/types' },
+            { slug: 'how/evaluation' },
+          ] },
+          { label: '2. フロントエンド', translations: { en: '2. Front end' }, items: [
+            { slug: 'how/lexing' },
+            { slug: 'how/parsing' },
+            { slug: 'how/meaning' },
+          ] },
+          { label: '3. ミドルエンド', translations: { en: '3. Middle end' }, items: [
+            { slug: 'how/ir' },
+            { slug: 'how/flow' },
+            { slug: 'how/optimization' },
+          ] },
+          { label: '4. バックエンド', translations: { en: '4. Back end' }, items: [
+            { slug: 'how/code-generation' },
+            { slug: 'how/linking' },
+          ] },
+          { label: '5. 実行方式とランタイム', translations: { en: '5. Execution models and runtimes' }, items: [
+            { slug: 'how/execution' },
+            { slug: 'how/runtime' },
+          ] },
+          { label: '6. 可観測性と検証', translations: { en: '6. Observability and verification' }, items: [
+            { slug: 'how/observation' },
+            { slug: 'how/verification' },
+          ] },
         ] },
         { label: '言語リファレンス', translations: { en: 'Language Reference' }, items: [{ slug: 'reference/overview' }, { slug: 'reference/types' }, { slug: 'reference/operators' }, { slug: 'reference/numeric-conversions' }, { slug: 'reference/strings' }, { slug: 'reference/variables' }, { slug: 'reference/constants' }, { slug: 'reference/functions' }, { slug: 'reference/generics' }, { slug: 'reference/arrays' }, { slug: 'reference/tuples' }, { slug: 'reference/product-types' }, { slug: 'reference/enums-match' }, { slug: 'reference/control-flow' }, { slug: 'reference/modules' }, { slug: 'reference/results' }, { slug: 'reference/development' }] },
         { label: '標準ライブラリと実践', translations: { en: 'Standard Library in Practice' }, items: [
@@ -53,7 +70,8 @@ export default defineConfig({
         { label: 'サンプル', translations: { en: 'Examples' }, items: [{ slug: 'examples/overview' }, { slug: 'examples/recipes' }, { slug: 'examples/preview' }, { slug: 'examples/gallery' }] },
       ],
       customCss: ['./src/styles/cerune.css'],
-      plugins: [ion()],
+      // Starlight exposes each nested chapter as a keyboard-accessible disclosure.
+      plugins: [ion({ overrides: { Sidebar: false } })],
     }),
   ],
 });

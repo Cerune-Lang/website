@@ -170,7 +170,7 @@ VM で実行すると、各行に `[ループの時間, filter の時間]` が�
 cargo run --locked --bin cerune -- run-vm measure-parcel.ceru
 ```
 
-Windows x64 の PowerShell で [Cerune Native](/how/code-generation/) も試せます。Clang を `PATH` に追加し、MSVC のビルドツールと Windows SDK を用意します。出力先には新しいフォルダー名を指定します。
+Windows x64 の PowerShell で [Cerune Native](/how/linking/) も試せます。Clang を `PATH` に追加し、MSVC のビルドツールと Windows SDK を用意します。出力先には新しいフォルダー名を指定します。
 
 ```powershell
 cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86_64-pc-windows-msvc --linker (Get-Command clang.exe).Source -o measure-parcel-build

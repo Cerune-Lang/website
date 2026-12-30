@@ -1,21 +1,21 @@
 ---
 title: Code generation
-description: Follow a price calculation into x86-64 instructions, compare how two targets pass an argument and link an executable.
+description: Follow a price calculation into x86-64 instructions, compare how two targets pass an argument and see how the generated code checks for overflow.
 ---
 
-## How code generation works
+## How it works
 
-The base charge is 2 and each item costs 3. Four items cost 14 in total. Which instructions can the CPU use to compute that price, and in what order?
+The base charge is 2 and each item costs 3. Four items cost 14 in total. How can a CPU evaluate the expression `2 + units * 3` from [Optimization](/en/how/optimization/)?
 
-**Code generation** translates an intermediate representation into instructions for a target CPU or virtual machine. During [instruction selection](https://llvm.org/docs/CodeGenerator.html), the compiler chooses instructions for each calculation. For example, it can multiply `units` by `3` and then add `2` to the product. If the language requires execution to stop on overflow, the generated code must handle that case too.
+The **back end** is the part of a compiler that translates an intermediate representation into code for a target CPU or virtual machine. This translation is called **code generation**.
+
+During [instruction selection](https://llvm.org/docs/CodeGenerator.html), the compiler chooses instructions for each calculation. For example, it can use a multiply instruction for `units * 3` and an add instruction to add `2` to the product. If the language requires execution to stop on integer overflow, the generated code must handle that case too.
 
 A **register** is a storage location in the CPU. The caller and the function agree on where to pass arguments and return values. This agreement is part of the **calling convention**. Different operating systems can use different conventions on the same CPU.
 
-An **object file** holds machine code and can refer by name to functions defined in other files. The [linker](https://sourceware.org/binutils/docs/ld/Overview.html) looks up those names and adjusts addresses to produce an executable.
-
 ## Code generation in Cerune v0.13.0
 
-Save the following example as `price.ceru`.
+Save the original price calculation as `price.ceru`.
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {
@@ -32,36 +32,37 @@ cerune emit-asm price.ceru --target x86_64-unknown-linux-gnu
 cerune emit-asm price.ceru --target x86_64-pc-windows-msvc
 ```
 
-### Find the argument
+### Arguments and registers
 
 Look for `cerune_fn_price_0:` in each listing. At the start of the function, the code takes the argument `units` and saves it in memory for the calculation.
 
-| Target | Instruction that saves the argument | Object format |
-| --- | --- | --- |
-| Linux x86-64 | `movq %rdi, -8(%rbp)` | ELF64 |
-| Windows x64 | `movq %rcx, -8(%rbp)` | COFF |
+| Target | Instruction that saves the argument |
+| --- | --- |
+| Linux x86-64 | `movq %rdi, -8(%rbp)` |
+| Windows x64 | `movq %rcx, -8(%rbp)` |
 
 This notation puts the source on the left and the destination on the right. To pass `4`, the compiler [chooses a register](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/codegen/x86_64/abi.rs#L24-L59) according to the target. It uses `%rdi` on Linux and `%rcx` on Windows.
 
-### Follow the multiplication
+A few lines later, `movabsq $2, %rax` loads the base charge of `2` into `%rax`, and `movq %rax, -16(%rbp)` saves it in memory. Here `-16(%rbp)` means 16 bytes below the address in `%rbp`.
 
-A little further down in the function, both listings contain these lines.
+### Arithmetic instructions and overflow checks
+
+Both listings store the quantity `4` at `-24(%rbp)` and the unit price `3` at `-32(%rbp)`. Compare the next few instructions.
 
 ```text
+  movq -32(%rbp), %rax
+  movq %rax, %rcx
+  movq -24(%rbp), %rax
   imulq %rcx, %rax
   jno .Lcerune_fn_0_integer_ok_3
 ```
 
-The `imulq` instruction computes `4 × 3`, leaving `12` in `%rax`. The product fits in `i64`, so `jno` jumps past the code that reports overflow. Further along, the code reloads `2` and `addq %rcx, %rax` computes `2 + 12`. [Generating arithmetic instructions and overflow checks](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/codegen/x86_64/emit.rs#L1346-L1385)
+The first two instructions load the unit price `3` into `%rax` and move it to `%rcx`. On Windows, the function reuses `%rcx`, the register that originally held the quantity. The third instruction reloads the quantity `4` into `%rax`.
 
-### Link on Windows x64
+The `imulq` instruction computes `4 × 3`, leaving `12` in `%rax`. The product fits in `i64`, so `jno` jumps past the code that reports overflow.
 
-The `build native` command [encodes the same instructions in an object file](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/codegen/x86_64/program.rs#L50-L55) and [invokes the selected Clang driver to link it](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/native_build/link.rs#L22-L52). This PowerShell example requires Clang, the MSVC build tools and the Windows SDK. Adjust the path to Clang and choose a new directory name for the output.
+The code then moves the product `12` into `%rcx` and reloads `2` into `%rax`. The instruction `addq %rcx, %rax` computes `2 + 12`, followed by another [overflow check](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/codegen/x86_64/emit.rs#L1346-L1385). The caller receives the return value `14` in `%rax`.
 
-```powershell
-cerune build native price.ceru --target x86_64-pc-windows-msvc --linker "C:/Program Files/LLVM/bin/clang.exe" -o price-build
-```
+To trace instructions back to the expression that produced them, see [LIR and native code](/en/internals/lir-native/).
 
-The `price-build` directory contains the [object file `program.o`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/native_build/generate.rs#L53) and the executable `program.exe`. To trace instructions back to the expression that produced them, see [LIR and native code](/en/internals/lir-native/).
-
-Next, compare the executable and a virtual machine in [Execution models](/en/how/execution/).
+Next, follow the calls to `price` and the function used for output in [Object files and linking](/en/how/linking/).

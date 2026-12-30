@@ -170,7 +170,7 @@ Run it on the VM. Each line shows `[loop time, filter time]` in nanoseconds.
 cargo run --locked --bin cerune -- run-vm measure-parcel.ceru
 ```
 
-To try [Cerune Native](/en/how/code-generation/) in PowerShell on Windows x64, add Clang to `PATH` and install the MSVC build tools and Windows SDK. Choose a new directory name for the output.
+To try [Cerune Native](/en/how/linking/) in PowerShell on Windows x64, add Clang to `PATH` and install the MSVC build tools and Windows SDK. Choose a new directory name for the output.
 
 ```powershell
 cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86_64-pc-windows-msvc --linker (Get-Command clang.exe).Source -o measure-parcel-build

@@ -29,7 +29,7 @@ The output is **42**. [Follow the compilation](/en/internals/overview/) to find 
 
 | Task | Guide |
 | --- | --- |
-| Follow a price calculation from text to output | [How Programming Languages Work](/en/how/overview/) |
+| Explore language rules, compilation and testing through a price calculation | [How Programming Languages Work](/en/how/overview/) |
 | See when 42 reaches the output | [Step through 11 VM instructions](/en/guide/bytecode/) |
 | Handle a truncated UTF-8 name | [Read a packet and check the result](/en/reference/results/) |
 | Save a program and run it again | [Build and load IR or VM instructions](/en/cli/overview/#run-image) |

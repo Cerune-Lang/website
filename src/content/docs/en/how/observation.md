@@ -3,13 +3,13 @@ title: Observability and execution traces
 description: Use a trace to locate a call, a return and an expression that stopped a calculation.
 ---
 
-## The general idea
+## How it works
 
-Can you tell which function ran just by seeing `14`? A practical way to think about **observability** is to pair each question with the evidence that could answer it.
+The program prints a price of `14`. What evidence would tell us which function computed it and which line called that function? **Observability** describes how much you can learn about a program’s internal activity from evidence such as output and records.
 
-To recover the order of calls, record the function name and call site each time a function is called. To understand the arithmetic, look at the corresponding expression or instructions as well. [GDB tracepoints](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Tracepoints.html) are another way to collect data during a run and examine it later.
+A **trace** records events in the order they occur. For example, recording the function name and call site at each call lets you reconstruct the order of calls. To understand the arithmetic, look at the corresponding expression or instructions as well. [GDB tracepoints](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Tracepoints.html) are another way to collect data during a run and examine it later.
 
-## Trace one calculation in Cerune
+## Cerune traces and source locations
 
 ```cerune title="price.ceru"
 fn price(units: i64) -> i64 {
@@ -54,15 +54,17 @@ cerune emit-ir price.ceru
 
 The trace's `node=7` points to `#7 call`. The surrounding `#6 print.i64` takes the returned value and displays it.
 
-## Inspect the record without running the program again
+## Reviewing an existing trace
 
 ```sh
 cerune debug-trace price.jsonl --event 1
 ```
 
-[The reader](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/debug_trace.rs) takes the saved file as input. Its `event` field shows the selected call and `calls` shows the call stack at that point. Inspection requires no change to live program values. For programs that create files or send data, start with the existing record to avoid repeating those actions.
+[The reader](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/debug_trace.rs) takes the saved file as input. Its `event` field shows the selected call and `calls` shows the **call stack**, the sequence of calls that have yet to return at that point. For programs that create files or send data, start with the existing record to avoid repeating those actions.
 
-**Does `complete` tell you that the price was printed?** Try `fail.ceru` from the [optimization chapter](/en/how/optimization/).
+## Trace completion and program failure
+
+What does `complete` mean? Use the version of `fail.ceru` with `return 2 + units * (1 / 0);` from the [constant folding example](/en/how/optimization/).
 
 ```sh
 cerune run fail.ceru --trace failure.jsonl --diagnostic-format runtime-v1
@@ -79,4 +81,6 @@ The recording is complete. The calculation stopped at the division by zero repor
 
 Read more about [recorded events](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/runtime/trace.rs#L11-L50) and [recording limits](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/observability.en.md). Review names and data before sharing a trace and use examples suitable for publication.
 
-Next, try [two calls to the same function](/en/cli/trace/) and find which call led to the failure.
+Try [two calls to the same function](/en/cli/trace/) to see which call led to a failure.
+
+Next, [verify execution results](/en/how/verification/) by comparing the output, stop reason and source location across four ways of running the same program.

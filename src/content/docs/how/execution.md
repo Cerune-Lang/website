@@ -3,9 +3,9 @@ title: 実行方式
 description: 同じ料金計算を中間表現、仮想マシン、ネイティブコードで実行し、計算途中の値を追います。
 ---
 
-## 一般の仕組み
+## 一般的なしくみ
 
-`price(4)` の結果が `14` になるまで、掛け算と足し算はどこで、どの順に実行されるのでしょうか。
+`price(4)` を呼ぶと `14` が返ります。掛け算と足し算の順序を、どのプログラムがどんな形で CPU に伝えているのでしょうか。
 
 **インタープリタ**は、式や命令を読み、そこに書かれた処理を行うプログラムです。例えば足し算の式を受け取ると、左右の値を求めてから足します。
 
@@ -25,7 +25,9 @@ fn price(units: i64) -> i64 {
 print(price(4));
 ```
 
-各コマンドは `14` を 1 行ずつ表示します。
+### 中間表現とバイトコードの実行
+
+次の 4 つのコマンドは、どれも `14` を 1 行表示します。
 
 ```sh
 cerune run price.ceru
@@ -36,16 +38,16 @@ cerune run-vm price.ceru
 
 [コマンドが選ぶ実行処理](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/main.rs#L592-L676)を見比べます。出発点はどれも、型と名前を確認した中間表現（HIR）です。
 
-| コマンド | 実行するもの |
+| コマンド | 計算の進め方 |
 | --- | --- |
 | `run` | [HIR の式](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ir_executor.rs#L1158-L1162)をたどり、左右の値を使って計算する |
 | `run-mir` | [MIR](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir_executor.rs#L244-L249) で計算の順番を明示した命令を実行する |
-| `run-mir … --ssa` | MIR から作った [SSA](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L157-L161) を実行する。計算で作る値ごとに名前が付く |
+| `run-mir … --ssa` | MIR から作った [SSA](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/ssa_executor.rs#L157-L161) を実行する。この例では、掛け算と足し算の結果にそれぞれ名前が付く |
 | `run-vm` | HIR から[バイトコードを作り](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/bytecode.rs#L1383-L1391)、[VM](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/vm.rs#L2218-L2228) で実行する |
 
-### VM が掛け算をしている間、2 はどこにあるか
+### VM のスロットとスタック
 
-`emit-bytecode` で命令を表示します。次は `price` の部分です。
+掛け算をしている間、基本料金の `2` はどこにあるでしょうか。`emit-bytecode` で命令を表示し、`price` の部分を読みます。
 
 ```sh
 cerune emit-bytecode price.ceru
@@ -63,19 +65,21 @@ cerune emit-bytecode price.ceru
 .end
 ```
 
-引数の `4` は `units` 用の保管場所（スロット 0）に入ります。計算途中の値は**スタック**に積みます。表では右端が一番上です。
+引数の `4` は `units` 用の保管場所（スロット 0）に入ります。計算途中の値は**オペランドスタック**に積みます。最後に積んだ値から順に取り出します。表では右端がスタックの一番上です。
 
-| 命令を終えたところ | スタック | 何が起きたか |
+| 実行した命令 | 実行後のスタック | 値の動き |
 | --- | --- | --- |
-| `0002` | `[2, 4, 3]` | 基本料金の 2、スロット 0 から読んだ 4、単価の 3 を順に積む |
+| `0000` 〜 `0002` | `[2, 4, 3]` | 基本料金の 2、スロット 0 から読んだ 4、単価の 3 を順に積む |
 | `0003` | `[2, 12]` | 上の 2 つを取り出して掛け、積を戻す。2 は残る |
 | `0004` | `[14]` | 12 と 2 を取り出して足し、合計を戻す |
 
 `return.value` が呼び出し元に 14 を返し、`print` が表示します。[スタックを 1 命令ずつ動かす](/guide/bytecode/) · [VM の関数呼び出し](/internals/vm/)
 
-### ネイティブコードで同じ値を確認する
+### ネイティブコードでの値の受け渡し
 
-[コード生成](/how/code-generation/)の手順で Windows x64 向けにリンクした場合は、同じフォルダーで PowerShell から実行します。
+[コード生成](/how/code-generation/)で見た x86-64 の命令では、掛け算の間、`2` は `-16(%rbp)` が指すメモリにあります。`price` が合計を `%rax` に入れて戻り、呼び出し元がその値を出力に使います。
+
+[オブジェクトファイルとリンク](/how/linking/)で Windows x64 向けに実行ファイルを作った場合は、ビルドしたときと同じフォルダーから PowerShell で起動できます。
 
 ```powershell
 .\price-build\program.exe
@@ -83,4 +87,4 @@ cerune emit-bytecode price.ceru
 
 OS が実行ファイルを読み込み、CPU が `price` の機械語を実行します。結果はここでも `14` です。
 
-次は[可観測性と実行記録](/how/observation/)で、関数を呼んだ位置と値を返した位置を調べます。
+次は[ランタイムの役割](/how/runtime/)で、個数をプログラムの引数から求め、個数と料金を配列に保存します。
