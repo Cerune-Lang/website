@@ -1,11 +1,25 @@
 ---
 title: v0.14.0 development examples
-description: Preview indented blocks, map and fold, empty arrays, dot calls and zero-padded numbers in a development build.
+description: Weigh parcels with loops and functions, name existing types and choose a style for conditions and blocks.
 ---
 
 :::caution[Development build required]
-Indented blocks, `map` and `fold`, `array_empty`, dot calls and zero-padded integers are **in development for v0.14.0**. With the published v0.13.0 compiler, try [three ways to search stock](/en/examples/recipes/).
+The programs on this page use features **in development for v0.14.0**. With the published v0.13.0 compiler, try [three ways to search stock](/en/examples/recipes/).
 :::
+
+## Choose a programming style
+
+For one shipment you might need only a total. For another, you might also keep a list of heavy parcels. Combine programming styles to get the results you need.
+
+| Style to try | Development example |
+| --- | --- |
+| Imperative and procedural | [Start with the crate and add each item in a loop](#weigh-a-shipment-two-ways) |
+| Functional and expression-oriented | [Pass a predicate to `filter`, `any` and `all`](/en/reference/development/#select-parcels-by-weight) |
+| Generic | [Name array and function types with `Batch<T>` and `Predicate<T>`](/en/reference/development/#name-existing-types) |
+| Search with a comparison function | [Look up line numbers by name](#look-up-line-numbers-by-name) |
+| Chaining operations on a value | [Move a point with `start.move_right(5)`](#put-the-first-argument-before-the-dot) |
+
+You can choose [parentheses around conditions](/en/reference/development/#choose-parentheses-for-conditions) and [braces or indentation](#switch-between-braces-and-indentation) with any of these approaches.
 
 ## Run the development compiler from source
 
@@ -16,13 +30,15 @@ git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
 ```
 
-The examples on this page were tested at [development commit `6e2e045d`](https://github.com/Cerune-Lang/Cerune/tree/6e2e045dca98df54045f87c18f12228b07f1c404). From the directory containing `Cargo.toml`, run this command and check that the help for `cerune fmt` lists `--blocks`.
+From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists both `--blocks` and `--conditions`.
 
 ```sh
 cargo run --locked --bin cerune -- --help
 ```
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
+
+The examples were checked with [Cerune at bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
 
 ## Weigh a shipment two ways
 
@@ -70,11 +86,102 @@ cargo run --locked --bin cerune -- run parcels.ceru
 2. `map` calls `wrap` in order and puts the wrapped weights in a new array, `[250, 0, 550]`. Starting with the crate’s weight, `fold` passes the running total and the next weight to `add`. Both methods give 900 g.
 3. `array_empty::<i64>()` creates a dynamic array of length zero. With no items to process, `fold` returns the initial value of 100.
 
+### Count parcels or keep their weights
+
+Which of the five parcels `[500, 550, 700, 480, 550]` weigh more than 500 g? Both methods call the same predicate `heavy` once per parcel. A loop gives you the count of three. To use the weights later, `filter` keeps `[550, 700, 550]` in input order. Here we build that array and read its length.
+
+Each timed batch checks the same five parcels 32 times. The program verifies a total count of 96 for each method. After three warmups per method, we timed ten pairs, alternating which method ran first. The table shows the median time per batch on one Windows x64 machine using a debug build of the development compiler.
+
+| Execution method | Count in a loop | Collect with `filter` and count |
+| --- | ---: | ---: |
+| VM | 8,395,900 ns | 13,904,950 ns |
+| Cerune Native (linked with Clang) | 17,000 ns | 37,100 ns |
+
+<details><summary>Show the timing program and commands</summary>
+
+```cerune title="measure-parcel.ceru"
+import "std:collections::transform" as transform;
+import "std:time" as time;
+
+type Mass = i64;
+type Batch<T> = [T];
+type Predicate<T> = fn(T) -> bool;
+
+fn heavy(grams: Mass) -> bool {
+    return grams > 500;
+}
+
+fn count(borrow weights: Batch<Mass>, test: Predicate<Mass>, collect: bool) -> i64 {
+    if collect {
+        matches: = transform::filter(borrow weights, test);
+        return array_len(matches);
+    }
+    mut n: = 0;
+    for (weight: Mass in borrow weights) {
+        if invoke(test, weight) {
+            n = n + 1;
+        }
+    }
+    return n;
+}
+
+fn measure(borrow weights: Batch<Mass>, collect: bool) -> i64 {
+    mut total: = 0;
+    for (mut i: i64 = 0; i < 32; i = i + 1) {
+        total = total + count(borrow weights, fn heavy, collect);
+    }
+    return total;
+}
+
+fn main() -> void {
+    weights: = [500, 550, 700, 480, 550];
+    for (mut i: i64 = 0; i < 3; i = i + 1) {
+        if measure(borrow weights, false) != 96 || measure(borrow weights, true) != 96 {
+            print("warmup mismatch");
+            return;
+        }
+    }
+    for (mut i: i64 = 0; i < 10; i = i + 1) {
+        first_collects: = i % 2 == 1;
+        second_collects: = !first_collects;
+        start: = time::monotonic_ns();
+        first: = measure(borrow weights, first_collects);
+        middle: = time::monotonic_ns();
+        second: = measure(borrow weights, second_collects);
+        finish: = time::monotonic_ns();
+        if first != 96 || second != 96 {
+            print("result mismatch");
+            return;
+        }
+        if first_collects {
+            print([finish - middle, middle - start]);
+        } else {
+            print([middle - start, finish - middle]);
+        }
+    }
+}
+```
+
+Run it on the VM. Each line shows `[loop time, filter time]` in nanoseconds.
+
+```sh
+cargo run --locked --bin cerune -- run-vm measure-parcel.ceru
+```
+
+To try [Cerune Native](/en/how/code-generation/) in PowerShell on Windows x64, add Clang to `PATH` and install the MSVC build tools and Windows SDK. Choose a new directory name for the output.
+
+```powershell
+cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86_64-pc-windows-msvc --linker (Get-Command clang.exe).Source -o measure-parcel-build
+.\measure-parcel-build\program.exe
+```
+
+</details>
+
 ## Switch between braces and indentation
 
 For a named `fn` or an `if`, `else if`, `else`, `while` or `for` statement, you can end the header with `:` and indent the following lines with spaces. Keep the `;` at the end of each statement and align `else` with its `if`.
 
-In the program above, `wrap` is a closure that chooses a return value with an `if` expression. Keep braces for closures, `if` expressions, `match` and empty blocks `{}`.
+In `parcels.ceru`, `wrap` is a closure that chooses a return value with an `if` expression. Keep braces for closures, `if` expressions, `match` and empty blocks `{}`.
 
 ```sh
 cargo run --locked --bin cerune -- fmt parcels.ceru --blocks braces
@@ -151,10 +258,30 @@ The second argument is the minimum digit count, from 0 through 20. A minus sign 
 
 ## Run the examples included with the source
 
-The programs in `examples/` use different inputs. The first weighs batches of boxes for a total of 1650 g. The second moves a point from `(10, 20)` to `(15, 22)`. The third prints `packet=0007 flags=0x0a delta=-003`.
+The programs in `examples/` use different inputs. The first weighs batches of boxes for a total of 1650 g. The second moves a point from `(10, 20)` to `(15, 22)`. The third prints `packet=0007 flags=0x0a delta=-003`. The fourth counts parcels over 500 g with a loop and with `filter`. Both counts are 3 and the weights are `[550, 700, 550]`.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/parcel_totals.ceru
 cargo run --locked --bin cerune -- run examples/point_path.ceru
 cargo run --locked --bin cerune -- run examples/packet_log.ceru
+cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 ```
+
+### Look up line numbers by name
+
+In `examples/symbol_lookup.ceru`, each `Symbol` holds a name and a line number. The names are `add`, `add`, `append`, `size` and `size`, in that order. Use `ordered::equal_range_by(borrow symbols, "size", fn by_name)` to find every line with the name `size`.
+
+```sh
+cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
+```
+
+```text
+(3, 5)
+3
+10
+(3, 3)
+```
+
+The comparison function `by_name` returns a negative number if the name comes before the search string, zero for a match and a positive number if it comes after. With the array sorted in that order, `equal_range_by` from `std:collections::ordered` uses binary search to find the matching range.
+
+The range `(3, 5)` covers indices 3 and 4. Reading `symbols[first .. end]` gives source lines 3 and 10. The name `remove` has no matches, so both ends of `(3, 3)` give its insertion point, 3.

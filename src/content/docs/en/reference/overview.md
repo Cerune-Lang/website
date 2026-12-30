@@ -7,6 +7,8 @@ This reference covers Cerune v0.13.0. Find a function by task in [Standard modul
 
 To run a loop, a recursive function and a closure on the same input, try [Three ways to search stock](/en/examples/recipes/).
 
+Try type aliases, `filter`, `any` and `all` on arrays, and parentheses around conditions in the [v0.14.0 development reference](/en/reference/development/).
+
 When a code block has a filename, save it under that name. For example, save the [label printing program](/en/reference/constants/) as `labels.ceru` and run `cerune run labels.ceru` in the same directory to see the number of labels on each sheet.
 
 ## Types

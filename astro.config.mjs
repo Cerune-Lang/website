@@ -36,7 +36,7 @@ export default defineConfig({
           { slug: 'how/execution' },
           { slug: 'how/observation' },
         ] },
-        { label: '言語リファレンス', translations: { en: 'Language Reference' }, items: [{ slug: 'reference/overview' }, { slug: 'reference/types' }, { slug: 'reference/operators' }, { slug: 'reference/numeric-conversions' }, { slug: 'reference/strings' }, { slug: 'reference/variables' }, { slug: 'reference/constants' }, { slug: 'reference/functions' }, { slug: 'reference/generics' }, { slug: 'reference/arrays' }, { slug: 'reference/tuples' }, { slug: 'reference/product-types' }, { slug: 'reference/enums-match' }, { slug: 'reference/control-flow' }, { slug: 'reference/modules' }, { slug: 'reference/results' }] },
+        { label: '言語リファレンス', translations: { en: 'Language Reference' }, items: [{ slug: 'reference/overview' }, { slug: 'reference/types' }, { slug: 'reference/operators' }, { slug: 'reference/numeric-conversions' }, { slug: 'reference/strings' }, { slug: 'reference/variables' }, { slug: 'reference/constants' }, { slug: 'reference/functions' }, { slug: 'reference/generics' }, { slug: 'reference/arrays' }, { slug: 'reference/tuples' }, { slug: 'reference/product-types' }, { slug: 'reference/enums-match' }, { slug: 'reference/control-flow' }, { slug: 'reference/modules' }, { slug: 'reference/results' }, { slug: 'reference/development' }] },
         { label: '標準ライブラリと実践', translations: { en: 'Standard Library in Practice' }, items: [
           { slug: 'reference/standard-library' },
           { slug: 'reference/math' },

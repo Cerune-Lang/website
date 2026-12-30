@@ -61,6 +61,16 @@ With `cerune 0.13.0`, the first program prints `14`. The second prints `shelf=00
 
 For compiler walkthroughs, compare the excerpts with the actual command output. When an example stops with an error, check where Cerune points in the source and what the program printed before it stopped.
 
+### Check the development examples
+
+The [Syntax Profile example](https://cerune.hokutaka.dev/en/reference/development/) uses the same `review.ceru` in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d) or a newer revision with `fmt --conditions`. From the website root, point this command at the executable.
+
+```sh
+node scripts/check-profiles.mjs /path/to/cerune
+```
+
+The script checks the two listings, compares `fmt` with `project fmt`, formats each result again and checks its output for all 81 combinations. It also applies the settings from the project walkthrough and runs `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally. Building the site only requires Node.js and npm.
+
 ## Updating the build dependencies
 
 Ion 2.4.1 requests Iconify Tools 4 while Astro Icon already uses 5. The first npm override selects Tools 5.0.14 for both.
@@ -88,7 +98,7 @@ DNS and GitHub Pages settings are not changed by the workflow.
 
 ## Code highlighting
 
-Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/c1b13a758f887c7caf12c396327029c8afe33342/syntaxes/cerune.tmLanguage.json).
+Cerune code blocks use the [TextMate grammar from Cerune-vscode](https://github.com/Cerune-Lang/Cerune-vscode/blob/5c1d2c1a92184e31b47c0de9dac9a2ee20a5e7b1/syntaxes/cerune.tmLanguage.json).
 To update it, copy the grammar and its [MIT license](vendor/cerune-vscode/LICENSE) from the same commit into `vendor/cerune-vscode/`, and update the link above. Run `npm run build -- --force` to regenerate highlighting even on pages whose text has stayed the same. Then run `npm run verify` and check the code samples in both languages.
 
 ## License

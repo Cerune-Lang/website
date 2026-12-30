@@ -1,0 +1,178 @@
+---
+title: v0.14.0 開発版リファレンス
+description: 型の別名とフィールドが 1 個の型を使い分け、filter・any・all で荷物を選び、条件の括弧を設定します。
+---
+
+import ProfileExample from '../../../components/ProfileExample.astro';
+
+:::caution[開発版が必要です]
+[ソースから開発版を実行する](/examples/preview/#ソースから開発版を実行する)手順に沿って、`cerune fmt` の説明に `--conditions` があることを確かめます。プログラムは表示されたファイル名で `Cargo.toml` と同じ場所に保存します。公開版 v0.13.0 では[番号の取り違えを防ぐ例](/reference/types/#番号の取り違えを防ぐ)を試せます。
+:::
+
+## 型に名前を付ける
+
+荷物を量るプログラムで、グラム単位の重さを `Mass`、一度に調べる荷物の重さを `Batch<Mass>` と書いてみます。`type 名前 = 型;` は既存の型に別名を付けます。
+
+| 宣言 | 使う場所での型 |
+| --- | --- |
+| `type Mass = i64;` | `Mass` は `i64` |
+| `type Batch<T> = [T];` | `Batch<Mass>` は動的配列 `[i64]` |
+| `type Predicate<T> = fn(T) -> bool;` | `Predicate<Mass>` は関数型 `fn(i64) -> bool` |
+
+`T` は[型引数](/reference/generics/)で指定する型です。`Mass` と `i64` は同じ型なので、次の `over_limit` に `550i64` をそのまま渡せます。グラムとキログラムの取り違えを検出したいときは、[名前付き積型](/reference/product-types/)で `type Grams { value: i64 }` と `type Kilograms { value: i64 }` を宣言します。
+
+## 条件に合う荷物を選ぶ
+
+500 g を超える荷物には追加の確認が必要です。重さを受け取って真偽値を返す関数を、ここでは**判定関数**と呼びます。`std:collections::transform` の 3 つの関数に同じ判定関数 `heavy` を渡します。
+
+```cerune title="weights.ceru"
+import "std:collections::transform" as items;
+
+type Mass = i64;
+type Batch<T> = [T];
+type Predicate<T> = fn(T) -> bool;
+
+fn over_limit(grams: Mass) -> bool {
+    return grams > 500;
+}
+
+weights: Batch<Mass> = array_copy([500i64, 550, 700, 480, 550]);
+heavy: Predicate<Mass> = fn over_limit;
+print(items::filter(borrow weights, heavy));
+print(items::any(borrow weights, heavy));
+print(items::all(borrow weights, heavy));
+
+empty: Batch<Mass> = array_empty::<Mass>();
+print(items::filter(borrow empty, heavy));
+print(items::any(borrow empty, heavy));
+print(items::all(borrow empty, heavy));
+```
+
+```sh
+cargo run --locked --bin cerune -- run weights.ceru
+```
+
+```text
+[550, 700, 550]
+true
+false
+[]
+false
+true
+```
+
+| 関数 | 求めるもの | 判定する重さ（g） | 空の配列 |
+| --- | --- | --- | --- |
+| `filter` | 条件に合う要素を元の順に並べた新しい配列 | 500、550、700、480、550 | `[]` |
+| `any` | 1 個でも条件に合うか | 500、550 | `false` |
+| `all` | 全部が条件に合うか | 500 | `true` |
+
+`filter` は 550 g の荷物を 2 個とも残します。`any` は最初の `true`、`all` は最初の `false` で答えが決まります。空の配列では判定関数を呼ぶ回数は 0 回です。条件から外れる荷物も 0 個なので `all` は `true` です。
+
+`over_limit` の `return` の直前に `print(grams);` を加えると、表の順に重さが表示されます。このように答えが決まった時点で残りの判定を省く仕組みは[短絡評価](/how/evaluation/)でも確認できます。元の配列の添字が必要なときは [`positions_if`](/reference/collections/) を使います。
+
+## 型の名前から使用箇所を探す
+
+`weights.ceru` の `Mass` を一つずつ探してみましょう。`over_limit` の引数に 1 か所、`weights`、`heavy`、`empty` の型に 3 か所、空の配列を作る `array_empty::<Mass>()` に 1 か所あります。
+
+```sh
+cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
+```
+
+`weights.json` の `type_aliases` から `Mass` を選びます。`definition` が名前、`target` が `i64` の位置です。`uses` に先ほどの 5 か所が並びます。各位置の `file` でファイルを選び、`start` から `end` の直前までを UTF-8 のバイト数で読みます。`weights.json` にはソース本文も入るので、共有する際は内容を確認してください。
+
+[ブラウザ版 Tint*](https://tint.hokutaka.dev/) では、上の例をエディタに貼り、**Modules** で **Emit** を押すと `Mass → i64` と表示されます。名前や右辺を押すと、その箇所に移動します。**5 uses** を開けば、同じ名前をどこで使ったか確認できます。エディタから `cerune lsp` を使う場合も、文書内のシンボル一覧から型と関数の宣言を探せます。
+
+## 条件の括弧を選ぶ
+
+今度はループで、500 g を超える荷物とちょうど 500 g の荷物を数えます。条件全体を括弧で囲む書き方と、囲まずに書く方法を混ぜてあります。
+
+```cerune title="review.ceru"
+weights: = [500, 550, 700, 480, 550];
+mut i: i64 = 0;
+mut heavy: i64 = 0;
+mut exact: i64 = 0;
+while (i < array_len(weights)) {
+    if weights[i] > 500 {
+        heavy = heavy + 1;
+    } else if (weights[i] == 500) {
+        exact = exact + 1;
+    }
+    i = i + 1;
+}
+print((heavy, exact));
+print(if heavy > 0 { "review" } else { "ready" });
+```
+
+```sh
+cargo run --locked --bin cerune -- run review.ceru
+```
+
+```text
+(3, 1)
+review
+```
+
+上限を超えた荷物は 3 個、ちょうど 500 g は 1 個なので、最後の `if` 式が `"review"` を選びます。次のコマンドで整形結果を表示し、`while`、`if`、`else if`、最後の `if` 式の条件を見比べます。
+
+```sh
+cargo run --locked --bin cerune -- fmt review.ceru --conditions preserve
+cargo run --locked --bin cerune -- fmt review.ceru --conditions parenthesized
+cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
+```
+
+| `fmt --conditions` | `Cerune.toml` の `[syntax]` | 整形後の条件 |
+| --- | --- | --- |
+| `preserve`（既定） | `conditions = "either"`（既定） | どちらも使え、元の書き方を保つ |
+| `parenthesized` | `conditions = "parenthesized"` | 条件全体を囲む。例は `if (weights[i] > 500)` |
+| `bare` | `conditions = "bare"` | 省ける外側の括弧を取る。例は `while i < array_len(weights)` |
+
+`bare` でも `array_len(weights)` の呼び出しや [`(2 + units) * 3` の足し算](/how/parsing/)に必要な括弧は残ります。`type Parcel { grams: i64 }` の値をその場で作る `if (Parcel { grams: 550 }.grams > 500) { print("heavy"); }` も、値の波括弧と本体の始まりを見分けるために外側の括弧が必要です。
+
+## 4 項目の組み合わせを試す
+
+`review.ceru` に適用する設定を選ぶと、`Cerune.toml` に書く内容、同じ整形を行うコマンド、整形後のコードを見比べられます。表示するのは開発版の `fmt` で確かめた結果です。81 通りすべてで数えた荷物の個数は同じです。
+
+<ProfileExample />
+
+## プロジェクトの指定
+
+条件を括弧で囲み、本体を字下げで書く設定を、まずはファイル一つで試してみましょう。
+
+```sh
+cargo run --locked --bin cerune -- fmt review.ceru --blocks indent --conditions parenthesized
+```
+
+最初のループは `while (i < array_len(weights)):` になります。`if` 式の結果を囲む波括弧は残ります。`for` のループ変数と配列を囲む括弧もそのままです。
+
+次に[プロジェクト](/guide/projects/)全体でこの書き方を使います。`Cargo.toml` と同じ場所に `review-project` フォルダーを作り、次の内容を保存します。
+
+```toml title="review-project/Cerune.toml"
+schema = 1
+
+[project]
+name = "review"
+
+[sources]
+roots = ["src"]
+
+[targets.review]
+kind = "application"
+entry = "src/main.ceru"
+
+[syntax]
+blocks = "indent"
+conditions = "parenthesized"
+```
+
+`review-project/src/main.ceru` の 1 行目に `fn main() -> void {`、その下に元の `review.ceru` の全文、最後の行に `}` を書きます。`Cargo.toml` のある場所で次の 3 行を実行します。`--write` を付けると整形結果をファイルに保存します。整形案だけを確認するときは `--write` を省きます。
+
+```sh
+cargo run --locked --bin cerune -- project fmt src/main.ceru --manifest review-project/Cerune.toml --allow-read review-project --write
+cargo run --locked --bin cerune -- project check --manifest review-project/Cerune.toml --allow-read review-project
+cargo run --locked --bin cerune -- project run review --manifest review-project/Cerune.toml --allow-read review-project
+```
+
+`project check` が `review` の検査に成功すると、`project run review` で `(3, 1)` と `review` が表示されます。上で選んだ 4 項目を試すには、ファイルの `[syntax]` から末尾までを表示された設定で置き換え、同じ 3 行をもう一度実行してください。
+
+[開発版の例を書き方から探す](/examples/preview/#書き方から探す) · [公開版の型を調べる](/reference/types/)

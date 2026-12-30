@@ -38,6 +38,35 @@ An `i8` represents integers from −128 through 127. Generated code can use a 64
 
 See [Arrays](/en/reference/arrays/) for array operations, [Product Types](/en/reference/product-types/) for named product definitions and updates, and [Enums and Match](/en/reference/enums-match/) for sum types and pattern matching.
 
+## Catch a mix-up between IDs
+
+Both a warehouse ID and a parcel ID can fit in a `u64`. To catch a mix-up when passing them to a function, give each a [named product type](/en/reference/product-types/) with a single field. Warehouse 12 is at the harbor. This example runs on the published v0.13.0 compiler.
+
+```cerune title="ids.ceru"
+type WarehouseId { value: u64 }
+type ParcelId { value: u64 }
+
+fn at_harbor(id: WarehouseId) -> bool {
+    return id.value == 12u64;
+}
+
+warehouse: = WarehouseId { value: 12u64 };
+parcel: = ParcelId { value: 12u64 };
+print(at_harbor(warehouse));
+```
+
+```sh
+cerune run ids.ceru
+```
+
+```text
+true
+```
+
+Change the last line to `print(at_harbor(parcel));`. Both IDs hold the number 12, but the function expects a `WarehouseId`. The compiler points to `parcel` and reports `expects WarehouseId, found ParcelId`.
+
+To give an existing type another name, see [type aliases in the v0.14.0 development build](/en/reference/development/#name-existing-types).
+
 ## Type annotations and numeric conversion
 
 Use `count: i64 = 40;` to declare a typed binding. `count: infer = 40;` requests type inference for the declaration; `infer` is not a runtime-dynamic type.

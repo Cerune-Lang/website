@@ -136,4 +136,4 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 | [`std:gui`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui.ceru) | Display controls and read the next action with `next_event` |
 | [`std:gui::drag`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui_drag.ceru) | Track a drag from pickup through movement, drop or cancellation |
 
-For `map` and `fold` in `std:collections::transform`, see the [development examples](/en/examples/preview/).
+Try `std:collections::transform` in the v0.14.0 development build. [Use `map` and `fold` to total weights](/en/examples/preview/#weigh-a-shipment-two-ways) or [select parcels with `filter`, `any` and `all`](/en/reference/development/#select-parcels-by-weight).

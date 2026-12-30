@@ -38,6 +38,35 @@ Ceruneは静的型付け言語です。型はソースコードの検査時に�
 
 固定長・動的配列の操作は[配列](/reference/arrays/)、`type`の定義・更新は[名前付き積型](/reference/product-types/)、`enum`の値と`match`は[直和型とmatch](/reference/enums-match/)を参照してください。
 
+## 番号の取り違えを防ぐ
+
+倉庫番号と荷物番号はどちらも `u64` で書けます。受け渡すときに間違いを見つけたいので、それぞれフィールドを 1 個持つ[名前付き積型](/reference/product-types/)を作ります。港にある倉庫は 12 番です。次の例は公開版 v0.13.0 で試せます。
+
+```cerune title="ids.ceru"
+type WarehouseId { value: u64 }
+type ParcelId { value: u64 }
+
+fn at_harbor(id: WarehouseId) -> bool {
+    return id.value == 12u64;
+}
+
+warehouse: = WarehouseId { value: 12u64 };
+parcel: = ParcelId { value: 12u64 };
+print(at_harbor(warehouse));
+```
+
+```sh
+cerune run ids.ceru
+```
+
+```text
+true
+```
+
+最後の行を `print(at_harbor(parcel));` に書き換えます。番号が同じ 12 でも、関数が受け取る型は `WarehouseId` なので、コンパイラは `parcel` を指して `expects WarehouseId, found ParcelId` と報告します。
+
+同じ型のまま名前を付けたいときは、[v0.14.0 開発版の型の別名](/reference/development/#型に名前を付ける)を参照してください。
+
 ## 型注釈と数値変換
 
 `count: i64 = 40;`のように束縛へ型を書きます。`count: infer = 40;`のような`infer`は、宣言時の型推論を指定する構文であり、実行時に型が変わる型ではありません。

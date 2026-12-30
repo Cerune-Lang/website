@@ -1,11 +1,25 @@
 ---
 title: v0.14.0 開発版の例
-description: 開発中のインデント記法、map と fold、空の配列、ドットを使う関数呼び出し、整数のゼロ埋めを試します。
+description: 荷物をループと関数で集計し、型に別名を付け、条件の括弧やブロックの書き方を選びます。
 ---
 
 :::caution[開発版が必要です]
-インデント記法、`map` と `fold`、`array_empty`、ドットを使う関数呼び出し、整数のゼロ埋めは **v0.14.0 に向けて開発中**です。公開版 v0.13.0 では[在庫検索を3通りに書く例](/examples/recipes/)を試せます。
+このページのプログラムは **v0.14.0 に向けて開発中**の機能を使います。公開版 v0.13.0 では[在庫検索を 3 通りに書く例](/examples/recipes/)を試せます。
 :::
+
+## 書き方から探す
+
+同じ荷物でも、合計だけが必要な場合と、重い荷物を一覧に残したい場合があります。求める結果に合わせて書き方を組み合わせられます。
+
+| 試したい書き方 | 開発版の例 |
+| --- | --- |
+| 命令型・手続き型 | [ループで箱の重さに品物を足す](#荷物の重さを2通りに集計する) |
+| 関数型・式指向 | [判定関数を渡して `filter`、`any`、`all` を使う](/reference/development/#条件に合う荷物を選ぶ) |
+| ジェネリック | [配列と関数の型に `Batch<T>`、`Predicate<T>` という別名を付ける](/reference/development/#型に名前を付ける) |
+| 比較関数を使った検索 | [名前を指定して行番号を探す](#名前から行番号を探す) |
+| 値から操作を続けて書く | [点を `start.move_right(5)` で動かす](#ドットの前に最初の引数を書く) |
+
+[条件の括弧](/reference/development/#条件の括弧を選ぶ)や[ブロックの書き方](#波括弧とインデントを切り替える)は、どの方法を使うときも選べます。
 
 ## ソースから開発版を実行する
 
@@ -16,13 +30,15 @@ git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
 ```
 
-このページの例は [開発版 `6e2e045d`](https://github.com/Cerune-Lang/Cerune/tree/6e2e045dca98df54045f87c18f12228b07f1c404) で確認しました。`Cargo.toml` があるフォルダーで次のコマンドを実行し、`cerune fmt` の説明に `--blocks` があることを確認します。
+`Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks` と `--conditions` の両方がある版を使います。
 
 ```sh
 cargo run --locked --bin cerune -- --help
 ```
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
+
+作例の確認に使ったのは [Cerune の bf3a67b9](https://github.com/Cerune-Lang/Cerune/tree/bf3a67b9ba512b286e162901502fce034874b92d) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
 
 ## 荷物の重さを2通りに集計する
 
@@ -70,11 +86,102 @@ cargo run --locked --bin cerune -- run parcels.ceru
 2. `map` は `wrap` を順に呼び、包装後の重さを新しい配列 `[250, 0, 550]` に入れます。`fold` は箱の重さを初期値とし、合計と次の重さを `add` に渡します。どちらも合計は 900 g です。
 3. `array_empty::<i64>()` は要素数 0 の動的配列を作ります。品物がないときの `fold` は初期値の 100 をそのまま返します。
 
+### 個数だけを数えるか、重さも残すか
+
+5 個の荷物 `[500, 550, 700, 480, 550]` のうち、500 g を超えるのは 3 個です。個数だけなら、ループで条件に合うたびに 1 を足します。重さも後で使うなら、`filter` で `[550, 700, 550]` を入力順に残せます。ここではその配列の長さを読みます。どちらも荷物 1 個につき判定関数 `heavy` を 1 回呼びます。
+
+1 回の計測で同じ 5 個を 32 回調べ、合計が 96 個になることを確かめます。各方法を 3 回ずつ試してから、実行順を交互に替えて 10 組を測りました。表は Windows x64 の 1 台で開発版のデバッグビルドを使ったときの中央値です。
+
+| 実行方法 | ループで数える | `filter` で集めて数える |
+| --- | ---: | ---: |
+| VM | 8,395,900 ns | 13,904,950 ns |
+| Cerune Native（Clang でリンク） | 17,000 ns | 37,100 ns |
+
+<details><summary>計測用のプログラムと実行手順</summary>
+
+```cerune title="measure-parcel.ceru"
+import "std:collections::transform" as transform;
+import "std:time" as time;
+
+type Mass = i64;
+type Batch<T> = [T];
+type Predicate<T> = fn(T) -> bool;
+
+fn heavy(grams: Mass) -> bool {
+    return grams > 500;
+}
+
+fn count(borrow weights: Batch<Mass>, test: Predicate<Mass>, collect: bool) -> i64 {
+    if collect {
+        matches: = transform::filter(borrow weights, test);
+        return array_len(matches);
+    }
+    mut n: = 0;
+    for (weight: Mass in borrow weights) {
+        if invoke(test, weight) {
+            n = n + 1;
+        }
+    }
+    return n;
+}
+
+fn measure(borrow weights: Batch<Mass>, collect: bool) -> i64 {
+    mut total: = 0;
+    for (mut i: i64 = 0; i < 32; i = i + 1) {
+        total = total + count(borrow weights, fn heavy, collect);
+    }
+    return total;
+}
+
+fn main() -> void {
+    weights: = [500, 550, 700, 480, 550];
+    for (mut i: i64 = 0; i < 3; i = i + 1) {
+        if measure(borrow weights, false) != 96 || measure(borrow weights, true) != 96 {
+            print("warmup mismatch");
+            return;
+        }
+    }
+    for (mut i: i64 = 0; i < 10; i = i + 1) {
+        first_collects: = i % 2 == 1;
+        second_collects: = !first_collects;
+        start: = time::monotonic_ns();
+        first: = measure(borrow weights, first_collects);
+        middle: = time::monotonic_ns();
+        second: = measure(borrow weights, second_collects);
+        finish: = time::monotonic_ns();
+        if first != 96 || second != 96 {
+            print("result mismatch");
+            return;
+        }
+        if first_collects {
+            print([finish - middle, middle - start]);
+        } else {
+            print([middle - start, finish - middle]);
+        }
+    }
+}
+```
+
+VM で実行すると、各行に `[ループの時間, filter の時間]` がナノ秒で表示されます。
+
+```sh
+cargo run --locked --bin cerune -- run-vm measure-parcel.ceru
+```
+
+Windows x64 の PowerShell で [Cerune Native](/how/code-generation/) も試せます。Clang を `PATH` に追加し、MSVC のビルドツールと Windows SDK を用意します。出力先には新しいフォルダー名を指定します。
+
+```powershell
+cargo run --locked --bin cerune -- build native measure-parcel.ceru --target x86_64-pc-windows-msvc --linker (Get-Command clang.exe).Source -o measure-parcel-build
+.\measure-parcel-build\program.exe
+```
+
+</details>
+
 ## 波括弧とインデントを切り替える
 
 `fn` で名前を付けた関数や `if`・`else if`・`else`・`while`・`for` の文では、行末に `:` を置き、次の行から空白で字下げできます。文末の `;` は残し、`else` は対応する `if` と同じ位置にそろえます。
 
-上のプログラムの `wrap` はクロージャで、戻り値を `if` 式で選びます。クロージャと `if` 式、`match`、空のブロック `{}` には波括弧を使います。
+`parcels.ceru` の `wrap` はクロージャで、戻り値を `if` 式で選びます。クロージャと `if` 式、`match`、空のブロック `{}` には波括弧を使います。
 
 ```sh
 cargo run --locked --bin cerune -- fmt parcels.ceru --blocks braces
@@ -151,10 +258,30 @@ None{}
 
 ## ソースに付属する例を実行する
 
-`examples/` には入力を変えたプログラムがあります。1つ目は複数の箱をまとめて量り、合計は 1650 g です。2つ目は点を `(10, 20)` から `(15, 22)` に動かします。3つ目は `packet=0007 flags=0x0a delta=-003` と表示します。
+`examples/` には入力を変えたプログラムがあります。1つ目は複数の箱をまとめて量り、合計は 1650 g です。2つ目は点を `(10, 20)` から `(15, 22)` に動かします。3つ目は `packet=0007 flags=0x0a delta=-003` と表示します。4 つ目は 500 g を超える荷物をループと `filter` で数えます。どちらも 3 個で、重さの一覧は `[550, 700, 550]` です。
 
 ```sh
 cargo run --locked --bin cerune -- run examples/parcel_totals.ceru
 cargo run --locked --bin cerune -- run examples/point_path.ceru
 cargo run --locked --bin cerune -- run examples/packet_log.ceru
+cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 ```
+
+### 名前から行番号を探す
+
+`examples/symbol_lookup.ceru` には、名前と行番号を持つ `Symbol` が `add`、`add`、`append`、`size`、`size` の順に並んでいます。`ordered::equal_range_by(borrow symbols, "size", fn by_name)` で、名前が `size` の行をまとめて探します。
+
+```sh
+cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
+```
+
+```text
+(3, 5)
+3
+10
+(3, 3)
+```
+
+`by_name` は要素の名前と検索する文字列を比べ、名前が先なら負、一致なら 0、後なら正の数を返します。あらかじめ同じ順で並べておくと、`std:collections::ordered` の `equal_range_by` は二分探索で一致する範囲を返します。
+
+`(3, 5)` は添字 3 と 4 の 2 件です。`symbols[first .. end]` を順に読むと、ソースの 3 行目と 10 行目だとわかります。`remove` は 0 件なので、挿入位置 3 が両端に入った `(3, 3)` になります。
