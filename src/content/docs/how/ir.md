@@ -31,7 +31,7 @@ cerune emit-mir price.ceru --ssa
 
 ### HIR における式の表現
 
-`emit-ir` は高水準の中間表現（HIR）を表示します。`price` の `return` に注目してください。
+`emit-ir` は[高水準中間表現（HIR）](/internals/components/#hir)を表示します。`price` の `return` に注目してください。
 
 ```text
   #0 return #1 add.i64(#2 2i64, #3 mul.i64(#4 %units@0:i64, #5 3i64))
@@ -41,7 +41,7 @@ cerune emit-mir price.ceru --ssa
 
 ### MIR における値の受け渡し
 
-`emit-mir` が表示する中間表現（MIR）では、一つの式が複数の[命令](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/mod.rs#L101-L118)に展開されます。`price` の冒頭で `local %0: i64` の行を探しましょう。`binding=@0 name="units"` とあるので、`%0` は仮引数 `units` の値を入れる場所です。
+`emit-mir` が表示する[中水準中間表現（MIR）](/internals/components/#mir)では、一つの式が複数の[命令](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/mod.rs#L101-L118)に展開されます。`price` の冒頭で `local %0: i64` の行を探しましょう。`binding=@0 name="units"` とあるので、`%0` は仮引数 `units` の値を入れる場所です。
 
 ```text
     i0 %1 = 2 ; hir=#2 source=0 bytes=41..42
@@ -61,7 +61,7 @@ cerune emit-mir price.ceru --ssa
 
 値を作って名前を付ける箇所を**定義**、その名前で値を読む箇所を**参照**といいます。[静的単一代入形式（SSA）](https://llvm.org/docs/LangRef.html#well-formedness)では、関数内の各値に固有の名前を付け、その名前を 1 か所だけで定義します。
 
-`--ssa` を付けると、元の MIR を収めた `original-mir` の後に `ssa` が続きます。
+`--ssa` を付けると、元の MIR を収めた `original-mir` の後に [SSA](/internals/components/#ssa) への変換結果が続きます。
 
 ```text
       mir-i3 v4 = binary.Multiply v2, v3 ; hir=#3 source=0 bytes=45..54

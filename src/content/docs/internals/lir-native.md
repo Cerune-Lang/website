@@ -3,7 +3,7 @@ title: LIR・Nativeコード生成
 description: CeruneのMIRからx86-64 LIR、ASM、ELF・COFFオブジェクトを生成する処理。
 ---
 
-Ceruneの**LIR（Low-level Intermediate Representation）**は、[MIR](/internals/mir/)をx86-64向けに変換した内部表現です。レジスタ操作、スタック上の値の配置、関数呼び出しに必要な情報を持ち、**ASMとObjectの両方の生成に使われます**。
+Cerune は [MIR](/internals/mir/) を x86-64 向けの[低水準中間表現（LIR）](/internals/components/#lir) に変換します。LIR に記したレジスタ操作、スタック上の値の配置、関数呼び出しの手順をもとに、アセンブリや[オブジェクトファイル](/internals/components/#object)を生成します。
 
 ## Native生成の流れ
 

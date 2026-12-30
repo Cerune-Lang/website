@@ -3,7 +3,7 @@ title: Cerune IR (HIR)
 description: The typed, backend-independent intermediate representation, direct execution, and observation.
 ---
 
-**Cerune IR (HIR)** is the backend-independent intermediate representation created after parsing, semantic validation, and type resolution. It retains resolved Cerune semantics and serves as input to multiple execution and code-generation paths.
+[Cerune IR (HIR)](/en/internals/components/#hir) records the types and resolved names of expressions in the program. In the [pricing example](/en/how/ir/), you can see which parameter `units` refers to in `units * 3` and what type the product has. Both interpreters and code generators use this information.
 
 ## Position in the compiler
 
@@ -19,7 +19,7 @@ Cerune source
     └─ C / LLVM / QBE / WAT backend representations → emit-*
 ```
 
-The frontend resolves language semantics once instead of requiring each backend to reinterpret the source. Native code generation consumes MIR; the C, LLVM, QBE, and WAT paths lower HIR into their respective representations.
+Each back end uses the names and types resolved by the front end. Cerune generates x86-64 machine code via [MIR](/en/internals/mir/). It can generate C, LLVM IR, QBE IL and WAT directly from HIR.
 
 ## What HIR retains
 

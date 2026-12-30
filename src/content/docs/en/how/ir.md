@@ -31,7 +31,7 @@ cerune emit-mir price.ceru --ssa
 
 ### Expressions in HIR
 
-`emit-ir` prints the high-level intermediate representation (HIR). Find the `return` in `price`.
+`emit-ir` prints the [high-level intermediate representation (HIR)](/en/internals/components/#hir). Find the `return` in `price`.
 
 ```text
   #0 return #1 add.i64(#2 2i64, #3 mul.i64(#4 %units@0:i64, #5 3i64))
@@ -41,7 +41,7 @@ The left operand of `add.i64` is the base charge, `2`. The right operand is `#3 
 
 ### Passing values between MIR instructions
 
-In the mid-level intermediate representation (MIR) printed by `emit-mir`, the expression expands into several [instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/mod.rs#L101-L118). Look for `local %0: i64` near the start of `price`. The annotation `binding=@0 name="units"` tells us that `%0` holds the value of the parameter `units`.
+In the [mid-level intermediate representation (MIR)](/en/internals/components/#mir) printed by `emit-mir`, the expression expands into several [instructions](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/mir/mod.rs#L101-L118). Look for `local %0: i64` near the start of `price`. The annotation `binding=@0 name="units"` tells us that `%0` holds the value of the parameter `units`.
 
 ```text
     i0 %1 = 2 ; hir=#2 source=0 bytes=41..42
@@ -61,7 +61,7 @@ Follow `hir=#3` back to the multiplication above. The range `bytes=45..54` cover
 
 A **definition** gives a value a name. A **use** reads the value by that name. In [static single assignment (SSA) form](https://llvm.org/docs/LangRef.html#well-formedness), each value name has exactly one definition within its function.
 
-With `--ssa`, the `ssa` section follows `original-mir`, which contains the original MIR.
+With `--ssa`, the [SSA](/en/internals/components/#ssa) section follows `original-mir`, which contains the original MIR.
 
 ```text
       mir-i3 v4 = binary.Multiply v2, v3 ; hir=#3 source=0 bytes=45..54

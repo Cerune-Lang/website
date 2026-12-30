@@ -10,11 +10,12 @@ Use the [getting started guide](https://cerune.hokutaka.dev/en/guide/getting-sta
 
 ## Explore the guides
 
-Save a short program from either guide under the filename shown and run it with Cerune v0.13.0.
+Try the examples with Cerune v0.13.0 or look up a compiler term.
 
 | Try this | English | 日本語 |
 | --- | --- | --- |
 | Follow one price calculation from language rules to machine instructions and verify the result. | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
+| Find a compiler component, its inputs and outputs, and its implementation. | [Language Implementation Index](https://cerune.hokutaka.dev/en/internals/components/) | [言語処理系の構成要素索引](https://cerune.hokutaka.dev/internals/components/) |
 | Read a shelf number in `label.ceru` and find the 51 bundled modules by task. | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
 
 The [v0.14.0 preview](https://cerune.hokutaka.dev/en/examples/preview/) explains how to build the development compiler to try indented blocks, `array_empty` and other upcoming features.
@@ -58,6 +59,10 @@ cerune run label.ceru
 ```
 
 With `cerune 0.13.0`, the first program prints `14`. The second prints `shelf=007` and then `7`. Try the edits in each guide too. Changing the calculation to `(2 + units) * 3` gives `18`. Replacing `007` with `A07` prints `shelf=A07` and then `bad label`.
+
+### Maintain the implementation index
+
+Each entry in `src/data/implementation/` pairs Japanese and English descriptions under one ID. Keep IDs stable so links from lessons still work. When updating the Cerune tag in `src/components/ImplementationIndex.astro`, check every linked file and line range against the new tag. The build checks related terms and guide links in both languages.
 
 ### Check the language guide
 

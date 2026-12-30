@@ -5,7 +5,7 @@ description: 足し算の命令と、桁あふれで停止した式をソース�
 
 [プログラミング言語の仕組み](/how/overview/)では、`price.ceru` の料金計算を例に、ソースコードを読んで実行するまでを追います。[中間表現の入門](/how/ir/)で足し算と掛け算を見たら、ここでは `hello.ceru` の足し算がどの命令になるかを確かめましょう。
 
-型と名前を解決した Cerune IR（HIR）から、次のように実行・生成が進みます。
+[字句解析器](/internals/components/#lexer)がソースコードをトークン列に変え、[構文解析器](/internals/components/#parser)がトークンを組み合わせて[抽象構文木（AST）](/internals/components/#ast)を作ります。[意味解析](/internals/components/#semantic-analysis)で分かった名前の参照先や式の型を使って、Cerune は [HIR](/internals/components/#hir) を組み立てます。ここから先はコマンドに応じて経路が変わります。
 
 ```text
 .ceru → HIR ┬─ run
@@ -13,11 +13,14 @@ description: 足し算の命令と、桁あふれで停止した式をソース�
             ├─ MIR ┬─ run-mir
             │      ├─ SSA → run-mir … --ssa
             │      │      └→ compute / emit-wgsl
-            │      └─ [--ssa] → x86-64 LIR → ASM / Object → link
+            │      └─ [--ssa] → x86-64 LIR ┬─ ASM
+            │                              └─ Object → link
             └─ C / LLVM IR / QBE IR / WAT
 ```
 
 [HIR](/internals/ir/) · [MIR](/internals/mir/) · [SSA](/internals/ssa/) · [VM](/internals/vm/) · [LIR / Native](/internals/lir-native/)
+
+各段階の入出力と実装箇所は[言語処理系の構成要素索引](/internals/components/)で調べられます。
 
 ## 足し算を見つける
 

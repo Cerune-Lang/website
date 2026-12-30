@@ -3,7 +3,7 @@ title: Modules
 description: Cerune imports, visibility, namespaces, file resolution, and limitations.
 ---
 
-Cerune uses `import` to access types, functions, and constants defined in other `.ceru` files. Every import declares an **alias** used to qualify external names.
+Use `import` to [load a module](/en/internals/components/#modules) and use the types, functions and constants it exports. The alias after `as` lets you call functions with the same name from different modules.
 
 ## Imports and namespaces
 

@@ -7,14 +7,14 @@ description: Trace a function call to its declaration, then check the number and
 
 [Parsing](/en/how/parsing/) identified `price(4)` as a function call. Which function does it call? Can we pass it one integer?
 
-During **semantic analysis**, the compiler checks the expressions and statements in the abstract syntax tree against declarations and the language's type rules. A function call illustrates two parts of this process.
+During [semantic analysis](/en/internals/components/#semantic-analysis), the compiler checks the expressions and statements in the abstract syntax tree against declarations and the language's type rules. A function call illustrates two parts of this process.
 
-- **Name resolution** connects a use of a name to its declaration. The [scope](https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3) of a declaration is the part of the program where you can use that name to refer to it.
-- **Type checking** compares the type a function expects with the type of the expression the caller supplies. The language's [type system](/en/how/types/) determines which combinations are valid.
+- [Name resolution](/en/internals/components/#name-resolution) connects a use of a name to its declaration. The [scope](https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3) of a declaration is the part of the program where you can use that name to refer to it.
+- [Type checking](/en/internals/components/#type-checker) compares the type a function expects with the type of the expression the caller supplies. The language's [type system](/en/how/types/) determines which combinations are valid.
 
 A compiler can keep a table of the names in scope and their declared types. When it looks up a name, it can also find its type. This is a **symbol table**. [Cornell's compiler notes](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/semantic/) show how the table changes with scope.
 
-The reassignment check you saw when you removed `mut` in [Chapter 1’s `cart.ceru`](/en/how/semantics/) is also part of semantic analysis.
+In [the shopping cart example](/en/how/semantics/), removing `mut` from `cart.ceru` caused an error at the assignment. Semantic analysis checks whether the variable can be reassigned.
 
 ## Semantic analysis in Cerune
 
@@ -55,4 +55,4 @@ Try each replacement for line 5 of the original program and run `cerune run pric
 
 In the first example, insert `units: i64 = 4;` just before `print(price(units));`. The caller's `units` now refers to the new declaration. The `units` on line 2 still refers to the parameter. The call passes the value `4`, and the program prints `14` again.
 
-Restore the original program. In the next chapter on [intermediate representations](/en/how/ir/), look for the parameter `units` and its type `i64` in the multiplication.
+Restore the original program. Use the [intermediate representations](/en/how/ir/) to find the parameter `units` and its type `i64` in the multiplication.

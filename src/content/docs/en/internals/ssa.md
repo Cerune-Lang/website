@@ -3,9 +3,9 @@ title: SSA
 description: Cerune scalar SSA construction, block arguments, execution, Native lowering, and validation.
 ---
 
-Cerune can construct **scalar SSA (Static Single Assignment)** from [MIR](/en/internals/mir/). In SSA, each value ID has a single definition. When control flow joins or loops, values are passed through **block parameters** and **edge arguments**.
+Cerune can convert [MIR](/en/internals/mir/) to [static single assignment form (SSA)](/en/internals/components/#ssa) for scalar values. Each definition gets a new value ID. At a join, the path taken supplies values for the destination block’s parameters.
 
-SSA construction is an **explicit representation change, not an optimization**. The original non-SSA MIR is retained for comparison.
+Add `--ssa` to `emit-mir` to compare the original MIR with the resulting SSA. To apply an [optimization](/en/internals/components/#optimization), select a pass with `--pass`.
 
 ## From MIR to SSA
 

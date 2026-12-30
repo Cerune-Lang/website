@@ -3,7 +3,7 @@ title: MIR
 description: Cerune MIR basic blocks, typed values, ownership operations, validation, and execution.
 ---
 
-**MIR** is a target-independent intermediate representation lowered from [Cerune IR (HIR)](/en/internals/ir/) after type and name resolution. It represents structured HIR control flow using **basic blocks, explicit branches, and typed locals and temporaries**.
+Cerune lowers statements and expressions in [HIR](/en/internals/ir/) to instructions in [MIR](/en/internals/components/#mir). It groups instructions into [basic blocks](/en/internals/components/#basic-block) and shows where control branches and which local or temporary holds each result.
 
 ## From HIR to MIR
 

@@ -8,13 +8,13 @@ description: Run a receipt program four ways. Compare output, exit status and th
 In [the example that added an item](/en/how/semantics/), moving an assignment left the final price unchanged. Before testing an implementation, decide which parts of the behavior must agree.
 
 - **Checking expected results** compares a run with a prediction from the specification or a calculation by hand.
-- **Differential testing** runs the same program with the same input on multiple implementations. If one produces a different result, investigate where the difference first appears.
+- [Differential testing](/en/internals/components/#verification) runs the same program with the same input on multiple implementations. If one produces a different result, investigate where the difference first appears.
 
 All implementations could use the same incorrect formula and agree on the wrong price. Computing an expected price independently can catch a mistake they share.
 
 ## Differential testing across four Cerune execution paths
 
-Save `receipt.ceru` from [the runtime chapter](/en/how/runtime/) as UTF-8 with LF line endings. This example prints the order quantity and the price using Cerune v0.13.0.
+Save `receipt.ceru` from [the runtime example](/en/how/runtime/) as UTF-8 with LF line endings. This example prints the order quantity and the price using Cerune v0.13.0.
 
 ```cerune title="receipt.ceru"
 import "std:env" as env;
@@ -93,4 +93,4 @@ We checked a four-item order under two limits. Remove the last argument, `rice`,
 
 For a program that actually submits orders, use fictional orders and recorded test responses for repeatable checks. To investigate a run that contacted a real service, start with the [existing trace](/en/how/observation/).
 
-Return to the [six chapters](/en/how/overview/) or turn the expected output and reason for stopping into [automated project tests](/en/guide/testing/).
+Return to the [guide overview](/en/how/overview/) or turn the expected output and reason for stopping into [automated project tests](/en/guide/testing/).

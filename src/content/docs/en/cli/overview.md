@@ -7,6 +7,8 @@ The Cerune CLI validates source, executes intermediate representations, and gene
 
 To find the call that led to an error, [match the trace to the failing expression](/en/cli/trace/).
 
+Use the [Language Implementation Index](/en/internals/components/) to explore the [HIR](/en/internals/components/#hir) shown by `emit-ir` and the [virtual machine](/en/internals/components/#vm) used by `run-vm`.
+
 ## Validation and execution
 
 | Command | Purpose |

@@ -25,30 +25,30 @@ export default defineConfig({
         { label: 'はじめに', translations: { en: 'Getting Started' }, items: [{ slug: 'guide/getting-started' }, { slug: 'guide/bytecode' }, { slug: 'guide/compute' }, { slug: 'guide/projects' }, { slug: 'guide/roadmap' }] },
         { label: 'プログラミング言語の仕組み', translations: { en: 'How Programming Languages Work' }, items: [
           { slug: 'how/overview' },
-          { label: '1. 言語設計と意味論', translations: { en: '1. Language design and semantics' }, items: [
+          { label: '言語設計と意味論', translations: { en: 'Language design and semantics' }, items: [
             { slug: 'how/semantics' },
             { slug: 'how/types' },
             { slug: 'how/evaluation' },
           ] },
-          { label: '2. フロントエンド', translations: { en: '2. Front end' }, items: [
+          { label: 'フロントエンド', translations: { en: 'Front end' }, items: [
             { slug: 'how/lexing' },
             { slug: 'how/parsing' },
             { slug: 'how/meaning' },
           ] },
-          { label: '3. ミドルエンド', translations: { en: '3. Middle end' }, items: [
+          { label: 'ミドルエンド', translations: { en: 'Middle end' }, items: [
             { slug: 'how/ir' },
             { slug: 'how/flow' },
             { slug: 'how/optimization' },
           ] },
-          { label: '4. バックエンド', translations: { en: '4. Back end' }, items: [
+          { label: 'バックエンド', translations: { en: 'Back end' }, items: [
             { slug: 'how/code-generation' },
             { slug: 'how/linking' },
           ] },
-          { label: '5. 実行方式とランタイム', translations: { en: '5. Execution models and runtimes' }, items: [
+          { label: '実行方式とランタイム', translations: { en: 'Execution models and runtimes' }, items: [
             { slug: 'how/execution' },
             { slug: 'how/runtime' },
           ] },
-          { label: '6. 可観測性と検証', translations: { en: '6. Observability and verification' }, items: [
+          { label: '可観測性と検証', translations: { en: 'Observability and verification' }, items: [
             { slug: 'how/observation' },
             { slug: 'how/verification' },
           ] },
@@ -66,7 +66,7 @@ export default defineConfig({
           { slug: 'guide/drawing' },
         ] },
         { label: 'CLI', items: [{ slug: 'cli/overview' }, { slug: 'cli/trace' }] },
-        { label: 'コンパイラ内部', translations: { en: 'Compiler Internals' }, items: [{ slug: 'internals/overview' }, { slug: 'internals/ir' }, { slug: 'internals/mir' }, { slug: 'internals/ssa' }, { slug: 'internals/vm' }, { slug: 'internals/lir-native' }] },
+        { label: 'コンパイラ内部', translations: { en: 'Compiler Internals' }, items: [{ slug: 'internals/overview' }, { slug: 'internals/components' }, { slug: 'internals/ir' }, { slug: 'internals/mir' }, { slug: 'internals/ssa' }, { slug: 'internals/vm' }, { slug: 'internals/lir-native' }] },
         { label: 'サンプル', translations: { en: 'Examples' }, items: [{ slug: 'examples/overview' }, { slug: 'examples/recipes' }, { slug: 'examples/preview' }, { slug: 'examples/gallery' }] },
       ],
       customCss: ['./src/styles/cerune.css'],

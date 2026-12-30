@@ -3,7 +3,7 @@ title: VM・Bytecode
 description: CeruneのBytecode命令、VMの実行、関数フレーム、所有値、実行時診断。
 ---
 
-Cerune VMは、型と名前が解決された[Cerune IR（HIR）](/internals/ir/)から生成した**Bytecodeを実行するスタック型の実行器**です。MIRを実行する`run-mir`や、HIRを直接実行する`run`とは別の実行経路です。
+[Cerune VM](/internals/components/#vm) は、[HIR](/internals/ir/) から生成した[バイトコード](/internals/components/#bytecode)を実行します。計算途中の値をスタックに積み、次の命令が必要な値を取り出します。`run-vm` で VM を、`run` で HIR 実行器を、`run-mir` で MIR 実行器を使えます。
 
 ## HIRからVMへの経路
 

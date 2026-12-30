@@ -3,7 +3,7 @@ title: MIR
 description: CeruneのMIRにおける基本ブロック、型付き値、所有操作、検証と実行。
 ---
 
-**MIR**は、型と名前が解決された[Cerune IR（HIR）](/internals/ir/)から変換する、ターゲット非依存の中間表現です。HIRの構造化された制御を、**基本ブロック・明示的な分岐・型付き局所値と一時値**として表します。
+Cerune は [HIR](/internals/ir/) の文や式を命令に展開し、[MIR](/internals/components/#mir) を作ります。命令を[基本ブロック](/internals/components/#basic-block)にまとめ、どこで分岐するか、どの変数や一時値に結果を入れるかを明示します。
 
 ## HIRからMIRへの変換
 

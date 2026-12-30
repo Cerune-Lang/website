@@ -61,11 +61,33 @@ body {
   letter-spacing: -0.025em;
 }
 
+/* Keep Ion’s quiet labels with Starlight’s collapsible groups. */
+#starlight__sidebar summary .large {
+  font-family: 'Space Mono', monospace;
+  font-weight: 400;
+  color: var(--sl-color-gray-2);
+}
+
+#starlight__sidebar details details .large {
+  font-family: inherit;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-1);
+}
+
+#starlight__sidebar a[aria-current='page'] {
+  color: var(--sl-color-white);
+  background: transparent;
+}
+
 #starlight__sidebar a span {
   text-wrap: balance;
 }
 
-/* Keep each chapter title above its description on narrow screens. */
+main:has(.implementation-index, .lesson-outline) h1 {
+  text-wrap: balance;
+}
+
+/* Keep each topic above its description on narrow screens. */
 .lesson-outline > div {
   display: grid;
   gap: .25rem 1.25rem;
@@ -75,8 +97,8 @@ body {
 }
 
 .lesson-outline dt {
-  font-weight: 650;
-  color: var(--sl-color-white);
+  font-weight: 400;
+  color: var(--sl-color-gray-1);
   text-wrap: balance;
 }
 

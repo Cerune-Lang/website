@@ -7,7 +7,7 @@ description: Follow a price calculation into x86-64 instructions, compare how tw
 
 The base charge is 2 and each item costs 3. Four items cost 14 in total. How can a CPU evaluate the expression `2 + units * 3` from [Optimization](/en/how/optimization/)?
 
-The **back end** is the part of a compiler that translates an intermediate representation into code for a target CPU or virtual machine. This translation is called **code generation**.
+The **back end** is the part of a compiler that translates an intermediate representation into code for a target CPU or virtual machine. This translation is called [code generation](/en/internals/components/#codegen).
 
 During [instruction selection](https://llvm.org/docs/CodeGenerator.html), the compiler chooses instructions for each calculation. For example, it can use a multiply instruction for `units * 3` and an add instruction to add `2` to the product. If the language requires execution to stop on integer overflow, the generated code must handle that case too.
 

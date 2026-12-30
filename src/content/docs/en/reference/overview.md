@@ -11,6 +11,8 @@ Try type aliases, `filter`, `any` and `all` on arrays, and parentheses around co
 
 When a code block has a filename, save it under that name. For example, save the [label printing program](/en/reference/constants/) as `labels.ceru` and run `cerune run labels.ceru` in the same directory to see the number of labels on each sheet.
 
+Use the [Language Implementation Index](/en/internals/components/) to see where Cerune applies these rules during [name resolution](/en/internals/components/#name-resolution) and [type checking](/en/internals/components/#type-checker).
+
 ## Types
 
 The [Types](/en/reference/types/) page summarizes integer and floating-point types, booleans, strings, arrays, user-defined types, and their basic rules.

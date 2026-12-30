@@ -5,9 +5,9 @@ description: Why does the price stay the same when you remove spaces? Follow how
 
 ## How it works
 
-The previous chapter looked at [evaluation order and short-circuiting](/en/how/evaluation/). Now we'll follow how a compiler reads an expression. The part of the compiler that reads source code and checks the language's grammar and type rules is called the **front end**.
+[Evaluation order and short-circuiting](/en/how/evaluation/) determine which parts of an expression run and when. How does a compiler read that expression in the first place? The part of the compiler that reads source code and checks the language's grammar and type rules is called the **front end**.
 
-In `units*3`, where does the name end? During **lexical analysis**, a compiler reads the source one character at a time, grouping characters into names, numbers and symbols. Each group gets a classification. We call each of these units a **token**.
+In `units*3`, where does the name end? During [lexical analysis](/en/internals/components/#lexer), a compiler reads the source one character at a time, grouping characters into names, numbers and symbols. Each group gets a classification. We call each of these units a [token](/en/internals/components/#token).
 
 All five letters in `units` can be part of a name. The multiplication sign `*` ends the name. The three tokens are `units`, `*` and `3`, in that order. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html) shows how a lexer reads a whole name before checking whether it's a keyword.
 

@@ -5,7 +5,7 @@ description: Compare a unit price the compiler can compute in advance with expre
 
 ## How it works
 
-Suppose the unit price of 3 consists of 1 for materials and 2 for labor. The quantity varies with each order, but `1 + 2` always gives `3`. A compiler can evaluate this expression ahead of time and replace it with the result. This is **constant folding**. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl04.html#trivial-constant-folding) shows another example.
+Suppose the unit price of 3 consists of 1 for materials and 2 for labor. The quantity varies with each order, but `1 + 2` always gives `3`. A compiler can evaluate this expression ahead of time and replace it with the result. This [optimization](/en/internals/components/#optimization) is called **constant folding**. The [LLVM tutorial](https://llvm.org/docs/tutorial/MyFirstLanguageFrontend/LangImpl04.html#trivial-constant-folding) shows another example.
 
 An optimization must preserve the behavior the language promises. Imagine adding a fee calculation to the [discount branch](/en/how/flow/) that runs only for discounted orders. If that calculation can fail, moving it ahead of the test could make full-price orders fail too. To check that a transformation preserves meaning, compare what each path prints and where execution stops.
 
