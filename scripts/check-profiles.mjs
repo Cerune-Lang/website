@@ -19,6 +19,7 @@ const check = ['project', 'check', ...access];
 const runReview = ['project', 'run', 'review', ...access];
 const expected = '(3, 1)\nreview\n';
 const rowsFile = 'sum_rows.ceru';
+const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
 const cargo = args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n';
 
@@ -49,12 +50,14 @@ function example(locale) {
     toml: block(`toml title="${manifest}"`),
     scalar: listing('scalar_positions.ceru'),
     rows: listing(rowsFile),
+    stock: listing('stock.ceru'),
+    validation: block('cerune title="is_valid"'),
   };
 }
 
 const examples = example('');
 assert.deepEqual(example('en/'), examples, 'The development examples differ between Japanese and English');
-const { source, toml, scalar, rows } = examples;
+const { source, toml, scalar, rows, stock, validation } = examples;
 assert.match(toml, /^\[syntax\]$/m);
 const base = toml.slice(0, toml.indexOf('[syntax]'));
 const words = ['optional', 'required', 'forbidden'];
@@ -88,6 +91,35 @@ for (mut i: i64 = -1; i <= byte_len(label) + 1; i = i + 1) {
     return { offset: i - 1, result };
   });
   assert.deepEqual(scalarOffsets().flatMap(group => group.bytes), actual, 'ScalarReader differs from s::next');
+}
+
+function checkVariants(file, variants) {
+  for (const [program, output] of variants) {
+    writeFileSync(join(work, file), program);
+    for (const [command, ...flags] of routes) {
+      assert.equal(run(command, file, ...flags), output, `${file} ${command} ${flags.join(' ')}\n${program}`);
+    }
+  }
+}
+
+function checkStock() {
+  const edited = stock.source.replace('[2, -2]', '[2, -1]');
+  const changed = stock.output.replaceAll('(2, 0)', '(2, 1)');
+  assert.notEqual(edited, stock.source, 'Missing stock movement to edit');
+  assert.notEqual(changed, stock.output, 'Missing net change in stock output');
+  const file = 'stock.ceru';
+  checkVariants(file, [
+    [stock.source, stock.output],
+    [edited, changed],
+    [stock.source + validation, stock.output + '[12, 12]\nfalse\ntrue\n'],
+  ]);
+
+  writeFileSync(join(work, file), stock.source);
+  for (const [command, ...flags] of routes) {
+    assert.throws(() => run(command, file, ...flags, '--array-heap-limit', '0'), error =>
+      error.status === 1 && error.stdout === '' &&
+      /allocation-limit-exceeded.*std:collections::map:/.test(error.stderr));
+  }
 }
 
 function checkRows() {
@@ -135,12 +167,7 @@ function checkIndentation() {
     [original.replace('print(count);', '    print(count);'), '0\n1\n2\n2\n3\n'],
     [original.replace('grams > 500', 'grams >= 500'), '4\n'],
   ];
-  for (const [program, output] of variants) {
-    writeFileSync(join(work, file), program);
-    for (const [command, ...flags] of [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']]) {
-      assert.equal(run(command, file, ...flags), output, program);
-    }
-  }
+  checkVariants(file, variants);
 }
 
 function checkLetRule() {
@@ -175,6 +202,7 @@ function checkProject() {
 try {
   checkScalars();
   checkRows();
+  checkStock();
   checkIndentation();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
   checkLetRule();
@@ -193,4 +221,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 81 settings (24 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else and scalar offsets -1 through 17');
+console.log('Verified 81 settings (24 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, scalar offsets -1 through 17 and stock lookups and limits on four routes');

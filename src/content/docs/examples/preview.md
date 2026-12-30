@@ -18,6 +18,7 @@ description: 荷物をループと関数で集計し、型に別名を付け、�
 | ジェネリック | [配列と関数の型に `Batch<T>`、`Predicate<T>` という別名を付ける](/reference/development/#型に名前を付ける) |
 | 文字列を順に読む | [月の位置を探し、`fold` で文字を数える](/reference/development/#店名の中で月の印を探す) |
 | 比較関数を使った検索 | [名前を指定して行番号を探す](#名前から行番号を探す) |
+| 辞書と集合 | [倉庫番号ごとに入出庫を集計する](#倉庫の登録順を調べる) |
 | 値から操作を続けて書く | [点を `start.move_right(5)` で動かす](#ドットの前に最初の引数を書く) |
 
 [条件の括弧](/reference/development/#条件の括弧を選ぶ)や[ブロックの書き方](#波括弧とインデントを切り替える)は、どの方法を使うときも選べます。
@@ -29,7 +30,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 2e00aa1836cba738333ec38d936367afd253a0c3
+git switch --detach 3d2d7a01926715961c94643545800eca9b9d3bea
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks` と `--conditions` の両方がある版を使います。
@@ -40,7 +41,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の 2e00aa18](https://github.com/Cerune-Lang/Cerune/tree/2e00aa1836cba738333ec38d936367afd253a0c3) です。この時点では開発版の `--version` も `0.13.0` と表示されるので、上のオプションを目印にしてください。
+作例の確認に使ったのは [Cerune の 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea) です。この開発版も `--version` には `0.13.0` と表示します。辞書と集合を試すときは `examples/inventory_map.ceru` があることを確かめます。
 
 ## 荷物の重さを2通りに集計する
 
@@ -270,6 +271,28 @@ cargo run --locked --bin cerune -- run examples/point_path.ceru
 cargo run --locked --bin cerune -- run examples/packet_log.ceru
 cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 ```
+
+### 倉庫の登録順を調べる
+
+[公開版の配列の例](/reference/collections/#倉庫ごとに入出庫を数える)では倉庫番号を昇順に並べて検索しました。[開発版の辞書と集合](/reference/development/#倉庫番号で在庫を調べる)を使う[在庫の例](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/inventory_map.ceru)は、入出庫を 1 件ずつ読んで、倉庫ごとに集計を更新します。
+
+```sh
+cargo run --locked --bin cerune -- run examples/inventory_map.ceru
+```
+
+```text
+[10, 4, 12]
+(10, true, Some{value: (3, 9)})
+(11, false, None{})
+(12, true, Some{value: (2, 0)})
+```
+
+倉庫番号は `10, 4, 12, 10, 12, 10` の順に登場します。集合 `seen` には、それぞれが最初に登場した順に `[10, 4, 12]` が残ります。10 番の集計は `(1, 4)`、`(2, 1)`、`(3, 9)` と変わります。11 番は記録がないので `None`、12 番は 2 件の増減が打ち消し合うので `Some` の中に `(2, 0)` が入っています。
+
+- `print(seen);` の直後に `print(set::remove(borrow seen, 4u64));` と `print(seen);` を追加します。4 番を取り除いた結果は `[10, 12]`、元の集合は `[10, 4, 12]` です。
+- `collect(3)` を `collect(2)` に変えてみましょう。3 番目の倉庫 12 を登録しようとしたとき、`try_insert` が `Err` を返します。[`?`](/reference/results/) で呼び出し元に戻り、`main` が理由の `Full{}` を表示します。
+
+[配列と辞書・集合の計測](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/experiments/timing/README.md#在庫の記録を追加して倉庫番号で引く)では、同じ 6 件を倉庫番号の昇順で渡します。登録のたびに合計を更新する方法と、検索したときに足す方法で、登録時間、検索時間、配列に使う容量を比べられます。
 
 ### 名前から行番号を探す
 

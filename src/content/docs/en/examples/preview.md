@@ -18,6 +18,7 @@ For one shipment you might need only a total. For another, you might also keep a
 | Generic | [Name array and function types with `Batch<T>` and `Predicate<T>`](/en/reference/development/#name-existing-types) |
 | Walk through text | [Find the moon and count Unicode scalars with `fold`](/en/reference/development/#find-the-moon-in-a-shop-name) |
 | Search with a comparison function | [Look up line numbers by name](#look-up-line-numbers-by-name) |
+| Maps and sets | [Count stock movements by warehouse](#check-warehouse-insertion-order) |
 | Chaining operations on a value | [Move a point with `start.move_right(5)`](#put-the-first-argument-before-the-dot) |
 
 You can choose [parentheses around conditions](/en/reference/development/#choose-parentheses-for-conditions) and [braces or indentation](#switch-between-braces-and-indentation) with any of these approaches.
@@ -29,7 +30,7 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 2e00aa1836cba738333ec38d936367afd253a0c3
+git switch --detach 3d2d7a01926715961c94643545800eca9b9d3bea
 ```
 
 From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists both `--blocks` and `--conditions`.
@@ -40,7 +41,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at 2e00aa18](https://github.com/Cerune-Lang/Cerune/tree/2e00aa1836cba738333ec38d936367afd253a0c3). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
+The examples were checked with [Cerune at 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea). This build also prints `0.13.0` for `--version`. To try maps and sets, check that the checkout includes `examples/inventory_map.ceru`.
 
 ## Weigh a shipment two ways
 
@@ -270,6 +271,28 @@ cargo run --locked --bin cerune -- run examples/point_path.ceru
 cargo run --locked --bin cerune -- run examples/packet_log.ceru
 cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 ```
+
+### Check warehouse insertion order
+
+The [array example for v0.13.0](/en/reference/collections/#count-stock-movements-by-warehouse) searches warehouse IDs in ascending order. The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/inventory_map.ceru) uses [a map and a set in the development build](/en/reference/development/#look-up-stock-by-warehouse-id) to update totals as each record arrives.
+
+```sh
+cargo run --locked --bin cerune -- run examples/inventory_map.ceru
+```
+
+```text
+[10, 4, 12]
+(10, true, Some{value: (3, 9)})
+(11, false, None{})
+(12, true, Some{value: (2, 0)})
+```
+
+The records arrive in the order `10, 4, 12, 10, 12, 10`. The set `seen` lists each ID once, in order of first appearance, giving `[10, 4, 12]`. The running totals for warehouse 10 go from `(1, 4)` to `(2, 1)` to `(3, 9)`. ID 11 has no records, so the lookup returns `None`. The two movements for ID 12 cancel out, so `Some` holds `(2, 0)`.
+
+- After `print(seen);`, add `print(set::remove(borrow seen, 4u64));` and `print(seen);`. Removing ID 4 gives `[10, 12]` and the original set still holds `[10, 4, 12]`.
+- Change `collect(3)` to `collect(2)`. Inserting 12 as the third ID makes `try_insert` return `Err`. The [`?` operator](/en/reference/results/) returns the error to `main`, which prints the reason, `Full{}`.
+
+The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
 
 ### Look up line numbers by name
 

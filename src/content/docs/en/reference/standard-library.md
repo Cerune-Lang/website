@@ -81,6 +81,11 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 | [`std:collections::sort`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_sort.ceru) | Sort indices while preserving the order of ties |
 | [`std:collections::fifo`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_fifo.ceru) | Plan the next write or read in a bounded queue |
 
+### Examples for the v0.14.0 development build
+
+- In `std:collections::transform`, [use `map` and `fold` to total weights](/en/examples/preview/#weigh-a-shipment-two-ways) or [select parcels with `filter`, `any` and `all`](/en/reference/development/#select-parcels-by-weight).
+- [Check stock with `std:collections::map` and `std:collections::set`](/en/reference/development/#look-up-stock-by-warehouse-id). A map holds the number of stock movements per warehouse. A set lists the warehouses with records.
+
 ## Results, checks and timing
 
 [Check values and elapsed time](/en/guide/testing/) · [Handle a failure](/en/reference/results/)
@@ -135,5 +140,3 @@ Run `cerune emit-sources label.ceru` to see the text and origin of the standard 
 | [`std:draw::batch`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/draw_batch.ceru) | Submit an array of shapes together |
 | [`std:gui`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui.ceru) | Display controls and read the next action with `next_event` |
 | [`std:gui::drag`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui_drag.ceru) | Track a drag from pickup through movement, drop or cancellation |
-
-Try `std:collections::transform` in the v0.14.0 development build. [Use `map` and `fold` to total weights](/en/examples/preview/#weigh-a-shipment-two-ways) or [select parcels with `filter`, `any` and `all`](/en/reference/development/#select-parcels-by-weight).

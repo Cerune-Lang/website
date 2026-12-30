@@ -81,6 +81,11 @@ shelf=007
 | [`std:collections::sort`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_sort.ceru) | 等しい要素の順序を保って添字を並べる |
 | [`std:collections::fifo`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_fifo.ceru) | 待ち行列の次の書込み位置や読取り位置を計算する |
 
+### v0.14.0 開発版の例
+
+- `std:collections::transform` の [`map` と `fold` で重さを集計する](/examples/preview/#荷物の重さを2通りに集計する)。[`filter`・`any`・`all`](/reference/development/#条件に合う荷物を選ぶ)で条件に合う荷物を選ぶ。
+- [`std:collections::map` と `std:collections::set` で在庫を調べる](/reference/development/#倉庫番号で在庫を調べる)。辞書で倉庫ごとの入出庫の件数を読み、集合で記録のある倉庫を一覧にする。
+
 ## 結果・検査・計測
 
 [出力と経過時間を確かめる](/guide/testing/) · [失敗を値で受け取る](/reference/results/)
@@ -135,5 +140,3 @@ shelf=007
 | [`std:draw::batch`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/draw_batch.ceru) | 図形を配列にまとめて渡す |
 | [`std:gui`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui.ceru) | 部品を表示し、`next_event` で次の操作を読む |
 | [`std:gui::drag`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/gui_drag.ceru) | ドラッグの開始、移動、ドロップ、取消を追う |
-
-v0.14.0 開発版で `std:collections::transform` を使う例は、[重さを集計する `map` と `fold`](/examples/preview/#荷物の重さを2通りに集計する)と、[条件に合う荷物を選ぶ `filter`・`any`・`all`](/reference/development/#条件に合う荷物を選ぶ)で試せます。
