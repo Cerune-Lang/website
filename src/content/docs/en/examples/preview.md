@@ -29,7 +29,7 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 3c5f3869f6838f72fb4d4ad224f4113ff7f15ead
+git switch --detach e2f1a984c18a24fbc005785b9ca29e79559a49d4
 ```
 
 From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists both `--blocks` and `--conditions`.
@@ -40,7 +40,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at 3c5f3869](https://github.com/Cerune-Lang/Cerune/tree/3c5f3869f6838f72fb4d4ad224f4113ff7f15ead). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
+The examples were checked with [Cerune at e2f1a984](https://github.com/Cerune-Lang/Cerune/tree/e2f1a984c18a24fbc005785b9ca29e79559a49d4). This build also prints `0.13.0` for `--version`, so look for the two options in the help text.
 
 ## Weigh a shipment two ways
 

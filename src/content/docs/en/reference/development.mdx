@@ -82,7 +82,11 @@ cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
 
 Find `Mass` in the `type_aliases` list in `weights.json`. The `definition` points to the name, `target` to `i64` and `uses` to the five references above. Each location identifies a `file` and counts UTF-8 bytes from `start` up to but excluding `end`. Review the JSON before sharing it because it contains the source text too.
 
-In [Tint* in the browser](https://tint.hokutaka.dev/), paste the example into the editor, open **Modules** and press **Emit**. Select the name or its target in `Mass → i64` to jump to it. Expand **5 uses** to visit the references. In editors running `cerune lsp`, the document symbol list also takes you to type and function declarations.
+In [Tint* in the browser](https://tint.hokutaka.dev/), paste the example into the editor, open **Modules** and press **Emit**. Select the name or its target in `Mass → i64` to jump to it. Expand **5 uses** to visit the references.
+
+In your [LSP client](/en/guide/projects/#check-imports-in-an-editor), set the working directory to the folder containing `Cargo.toml` in the development checkout. Set its launch command to `cargo run --locked --bin cerune -- lsp` to find type and function declarations with the development build while keeping the release installed. In VS Code, you need an LSP client even if you already have the syntax highlighting extension.
+
+In `weights.ceru`, place the cursor on `Batch` in `weights: Batch<Mass>`, choose **Go to Definition**, then **Find All References** to visit the uses in `weights` and `empty`. For each use of `Batch`, `emit-sources` records the full type `Batch<Mass>` and the language server selects just the name `Batch`.
 
 ## Find the moon in a shop name
 

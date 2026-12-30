@@ -82,7 +82,11 @@ cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
 
 `weights.json` の `type_aliases` から `Mass` を選びます。`definition` が名前、`target` が `i64` の位置です。`uses` に先ほどの 5 か所が並びます。各位置の `file` でファイルを選び、`start` から `end` の直前までを UTF-8 のバイト数で読みます。`weights.json` にはソース本文も入るので、共有する際は内容を確認してください。
 
-[ブラウザ版 Tint*](https://tint.hokutaka.dev/) では、上の例をエディタに貼り、**Modules** で **Emit** を押すと `Mass → i64` と表示されます。名前や右辺を押すと、その箇所に移動します。**5 uses** を開けば、同じ名前をどこで使ったか確認できます。エディタから `cerune lsp` を使う場合も、文書内のシンボル一覧から型と関数の宣言を探せます。
+[ブラウザ版 Tint*](https://tint.hokutaka.dev/) では、上の例をエディタに貼り、**Modules** で **Emit** を押すと `Mass → i64` と表示されます。名前や右辺を押すと、その箇所に移動します。**5 uses** を開けば、同じ名前をどこで使ったか確認できます。
+
+[LSP クライアント](/guide/projects/#エディタで依存ファイルも検査する)の作業ディレクトリに、開発版の `Cargo.toml` があるフォルダーを指定します。起動コマンドを `cargo run --locked --bin cerune -- lsp` にすると、公開版をインストールしたまま開発版で型や関数の宣言を探せます。VS Code では色分け用の拡張機能に加えて LSP クライアントが必要です。
+
+`weights.ceru` の `weights: Batch<Mass>` で `Batch` にカーソルを置き、**定義へ移動** で宣言を開いてから **すべての参照を検索** で `weights` と `empty` の使用箇所をたどってみましょう。`emit-sources` は `Batch` の使用箇所として `Batch<Mass>` 全体を記録し、LSP は `Batch` の名前だけを示します。
 
 ## 店名の中で月の印を探す
 
