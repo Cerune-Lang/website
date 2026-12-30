@@ -1,6 +1,6 @@
 ---
 title: How Programming Languages Work
-description: Follow a five-line pricing function from the rules of the language through compilation and execution, then check the results.
+description: Follow a five-line program from the rules of the language through compilation and execution, then check the results.
 sidebar:
   label: Guide overview
 ---
@@ -11,33 +11,33 @@ An order costs 2 plus 3 per item. For four items, the total is `2 + 4 × 3 = 14`
 
 A **programming language** defines rules for writing expressions and evaluating them. A **language implementation** is software that reads programs and follows those rules to run them or translate them into another form. We’ll follow one expression to see how an implementation puts those rules into practice.
 
-## Six chapters, one calculation
+## What you’ll learn
 
-Each section introduces a general idea under “How it works”, then uses **Cerune v0.13.0** to try it out. Implementations can use different intermediate representations and perform checks at different stages.
+Each section introduces a general idea under “How it works”, then uses Cerune v0.13.0 to try it out. Implementations can use different intermediate representations and perform checks at different stages.
 
 <dl class="lesson-outline">
   <div>
-    <dt>1. Language design and semantics</dt>
+    <dt>Language design and semantics</dt>
     <dd>Explore [what expressions and statements mean](/en/how/semantics/), the [types](/en/how/types/) allowed for a quantity and the [order of calls](/en/how/evaluation/).</dd>
   </div>
   <div>
-    <dt>2. Front end</dt>
+    <dt>Front end</dt>
     <dd>See [lexical analysis](/en/how/lexing/) recognize `units` as one name, [parsing](/en/how/parsing/) group the operands and [semantic analysis](/en/how/meaning/) resolve names and check types.</dd>
   </div>
   <div>
-    <dt>3. Middle end</dt>
+    <dt>Middle end</dt>
     <dd>Find the multiplication in an [intermediate representation](/en/how/ir/). Follow a discounted price through [control flow and SSA](/en/how/flow/) and compare results after [optimization](/en/how/optimization/).</dd>
   </div>
   <div>
-    <dt>4. Back end</dt>
+    <dt>Back end</dt>
     <dd>See [code generation](/en/how/code-generation/) turn arithmetic into CPU instructions and [linking](/en/how/linking/) produce an executable.</dd>
   </div>
   <div>
-    <dt>5. Execution models and runtimes</dt>
+    <dt>Execution models and runtimes</dt>
     <dd>Compare [ways to run the function](/en/how/execution/) and see how the [runtime](/en/how/runtime/) accounts for memory used to store a receipt.</dd>
   </div>
   <div>
-    <dt>6. Observability and verification</dt>
+    <dt>Observability and verification</dt>
     <dd>Find a call site in an [execution trace](/en/how/observation/). [Check the results](/en/how/verification/), including where execution stopped and what the program printed first.</dd>
   </div>
 </dl>
@@ -77,6 +77,6 @@ cerune run-vm price.ceru
 
 `run` evaluates an intermediate representation that retains the shape of the expression. `run-vm` translates that representation into instructions for the VM to execute. Both should give the same price for the same expression and quantity.
 
-Restore the original expression and start with [Chapter 1, Language design and semantics](/en/how/semantics/). If you already know the terminology, the [compiler route diagram](/en/internals/overview/) links to individual instructions.
+Restore the original expression and explore [how language rules give programs meaning](/en/how/semantics/). If you already know the terminology, the [compiler route diagram](/en/internals/overview/) links to individual instructions.
 
 For more programming styles, compare [a loop, recursion and a closure in a stock search](/en/examples/recipes/) or browse the [v0.14.0 development examples by paradigm](/en/examples/preview/#choose-a-programming-style).

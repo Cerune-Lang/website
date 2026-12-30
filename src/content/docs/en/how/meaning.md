@@ -14,7 +14,7 @@ During **semantic analysis**, the compiler checks the expressions and statements
 
 A compiler can keep a table of the names in scope and their declared types. When it looks up a name, it can also find its type. This is a **symbol table**. [Cornell's compiler notes](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/semantic/) show how the table changes with scope.
 
-The reassignment check you saw when you removed `mut` in [Chapter 1’s `cart.ceru`](/en/how/semantics/) is also part of semantic analysis.
+In [the shopping cart example](/en/how/semantics/), removing `mut` from `cart.ceru` caused an error at the assignment. Semantic analysis checks whether the variable can be reassigned.
 
 ## Semantic analysis in Cerune
 
@@ -55,4 +55,4 @@ Try each replacement for line 5 of the original program and run `cerune run pric
 
 In the first example, insert `units: i64 = 4;` just before `print(price(units));`. The caller's `units` now refers to the new declaration. The `units` on line 2 still refers to the parameter. The call passes the value `4`, and the program prints `14` again.
 
-Restore the original program. In the next chapter on [intermediate representations](/en/how/ir/), look for the parameter `units` and its type `i64` in the multiplication.
+Restore the original program. Use the [intermediate representations](/en/how/ir/) to find the parameter `units` and its type `i64` in the multiplication.

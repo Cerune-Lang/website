@@ -14,7 +14,7 @@ description: 明細を作るプログラムを 4 通りの方法で実行し、�
 
 ## Cerune の 4 経路による差分テスト
 
-[ランタイムの章](/how/runtime/)で使った `receipt.ceru` を UTF-8、改行 LF で保存します。Cerune v0.13.0 で、注文の個数と料金を出力する例です。
+[ランタイムの役割](/how/runtime/)で使った `receipt.ceru` を UTF-8、改行 LF で保存します。Cerune v0.13.0 で、注文の個数と料金を出力する例です。
 
 ```cerune title="receipt.ceru"
 import "std:env" as env;
@@ -93,4 +93,4 @@ cerune run receipt.ceru --array-heap-limit 15 --trace receipt.jsonl --diagnostic
 
 実際に注文を送信する処理を扱うときは、手元で繰り返し試せるように、架空の注文と保存したテスト用の応答を使います。外部への送信を伴う実行を調べるには、まず[保存済みの記録](/how/observation/)を確認します。
 
-[全 6 章の案内](/how/overview/)に戻るか、[プロジェクトの自動テスト](/guide/testing/)で期待する出力と停止理由をテストに残してみましょう。
+[このガイドの目次](/how/overview/)に戻るか、[プロジェクトの自動テスト](/guide/testing/)で期待する出力と停止理由をテストに残してみましょう。
