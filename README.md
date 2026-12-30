@@ -10,16 +10,16 @@ Use the [getting started guide](https://cerune.hokutaka.dev/en/guide/getting-sta
 
 ## Explore the guides
 
-Try the examples with Cerune v0.13.0 or look up a compiler term.
+The guides cover Cerune v0.13.0 and identify features that require the development compiler.
 
-| Try this | English | 日本語 |
+| Topic | English | 日本語 |
 | --- | --- | --- |
-| Follow one price calculation from language rules to machine instructions and verify the result. | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
-| Check types and spot mixed-up parcel IDs. | [Type system](https://cerune.hokutaka.dev/en/types/overview/) | [型システム](https://cerune.hokutaka.dev/types/overview/) |
-| Compare ways to count parcels and see how much storage each needs. | [Programming paradigms](https://cerune.hokutaka.dev/en/paradigms/overview/) | [プログラミングパラダイム](https://cerune.hokutaka.dev/paradigms/overview/) |
-| Choose a spelling, apply it to a project and compare results. | [Syntax profiles](https://cerune.hokutaka.dev/en/syntax/overview/) | [構文プロファイル](https://cerune.hokutaka.dev/syntax/overview/) |
-| Find a compiler component, its inputs and outputs, and its implementation. | [Language Implementation Index](https://cerune.hokutaka.dev/en/internals/components/) | [言語処理系の構成要素索引](https://cerune.hokutaka.dev/internals/components/) |
-| Read a shelf number in `label.ceru` and find the 51 bundled modules by task. | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
+| Language rules, compilation, execution and verification | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
+| Types, inference and type checking | [Type system](https://cerune.hokutaka.dev/en/types/overview/) | [型システム](https://cerune.hokutaka.dev/types/overview/) |
+| Programming styles and their effects on execution and memory use | [Programming paradigms](https://cerune.hokutaka.dev/en/paradigms/overview/) | [プログラミングパラダイム](https://cerune.hokutaka.dev/paradigms/overview/) |
+| Source notation, project rules and formatting | [Syntax profiles](https://cerune.hokutaka.dev/en/syntax/overview/) | [構文プロファイル](https://cerune.hokutaka.dev/syntax/overview/) |
+| Compiler components, inputs, outputs and source files | [Language Implementation Index](https://cerune.hokutaka.dev/en/internals/components/) | [言語処理系の構成要素索引](https://cerune.hokutaka.dev/internals/components/) |
+| The 51 bundled modules by purpose and their source code | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
 
 The [v0.14.0 preview](https://cerune.hokutaka.dev/en/examples/preview/) explains how to build the development compiler to try indented blocks, `array_empty` and other upcoming features.
 
