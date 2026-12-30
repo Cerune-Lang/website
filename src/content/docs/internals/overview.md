@@ -3,6 +3,8 @@ title: コンパイラ内部
 description: 足し算の命令と、桁あふれで停止した式をソースまで追います。
 ---
 
+[プログラミング言語の仕組み](/how/overview/)では、`price.ceru` の料金計算を例に、ソースコードを読んで実行するまでを追います。[中間表現の入門](/how/ir/)で足し算と掛け算を見たら、ここでは `hello.ceru` の足し算がどの命令になるかを確かめましょう。
+
 型と名前を解決した Cerune IR（HIR）から、次のように実行・生成が進みます。
 
 ```text
@@ -47,7 +49,7 @@ HIR の `#5` はこのコンパイルでの加算式の番号です。VM は2つ
 cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu --ssa --lir -o hello-observation
 ```
 
-新しいディレクトリを指定します。`program.mir.txt` で変換前、`program.ssa.txt` で SSA 変換後、`program.ssa-map.txt` で対応を確認できます。`observe` は実行前に生成物を保存します。`sources.json` にソース本文が入るため、共有前に確認してください。
+新しいディレクトリを指定します。`program.mir.txt` で変換前、`program.ssa.txt` で SSA 変換後、`program.ssa-map.txt` で対応を確認できます。`observe` は[コンパイル結果を保存して終了](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/main.rs#L223-L251)します。`sources.json` にソース本文が入るため、共有前に確認してください。
 
 ## どの式で停止したか
 

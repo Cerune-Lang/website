@@ -8,12 +8,23 @@ This repository builds the documentation site for [Cerune](https://github.com/Ce
 
 Use the [getting started guide](https://cerune.hokutaka.dev/en/guide/getting-started/) for the Windows x64 installer or the Linux x64, Linux ARM64 and Apple Silicon kits. It covers checksums, `PATH`, running a program, creating a project and upgrading from v0.12.0. [Release downloads](https://github.com/Cerune-Lang/Cerune/releases/tag/v0.13.0) · [Release notes](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/distribution/v0.13.0-notes.en.md)
 
+## Explore the guides
+
+Save a short program from either guide under the filename shown and run it with Cerune v0.13.0.
+
+| Try this | English | 日本語 |
+| --- | --- | --- |
+| Trace the calculation in `price.ceru` from source text to machine code. | [How Programming Languages Work](https://cerune.hokutaka.dev/en/how/overview/) | [プログラミング言語の仕組み](https://cerune.hokutaka.dev/how/overview/) |
+| Read a shelf number in `label.ceru` and find the 51 bundled modules by task. | [Standard modules](https://cerune.hokutaka.dev/en/reference/standard-library/) | [標準モジュール一覧](https://cerune.hokutaka.dev/reference/standard-library/) |
+
+The [v0.14.0 preview](https://cerune.hokutaka.dev/en/examples/preview/) explains how to build the development compiler to try indented blocks, `array_empty` and other upcoming features.
+
 ## Work on the website
 
 - Built with Astro, Starlight, and the Ion theme.
 - Japanese at `/`, English at `/en/`.
-- Language specifications and implementation limitations stay **only** in the [Cerune repository](https://github.com/Cerune-Lang/Cerune/tree/master/docs).
-- Canonical runnable code lives in [Cerune/examples](https://github.com/Cerune-Lang/Cerune/tree/master/examples).
+- See the [v0.13.0 language reference](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/reference/language.en.md) for the rules behind the examples.
+- Larger programs and their supporting files live in [Cerune/examples](https://github.com/Cerune-Lang/Cerune/tree/v0.13.0/examples).
 - [Tint*](https://tint.hokutaka.dev/) runs Cerune in the browser.
 
 ### Run locally
@@ -26,7 +37,29 @@ npm run dev
 npm run verify
 ```
 
-Stop the development server with Ctrl+C before running `npm run verify` in the same terminal. This checks Astro, builds `dist/`, then checks the Japanese and English pages and internal links. PRs run the same command. On `main`, Pages publishes the verified files from a single build.
+Stop the development server with Ctrl+C before running `npm run verify` in the same terminal. Pull requests run the same checks. On `main`, Pages publishes the verified files from a single build.
+
+### What the site checks
+
+`npm run verify` runs `astro check`, builds `dist/` and runs two scripts.
+
+- [Page checks](scripts/check-pages.mjs) cover translation pairs, internal links and anchors, and the published v0.10.0 release manifest. They compare named Cerune files between translations and check lines starting with the `cerune` command outside the `how/` series.
+- In `how/`, the page checks compare `price.ceru` across chapters. They also compare `sh` and `powershell` commands and the `text` output blocks that follow them between languages. You can translate full-line shell comments and the prose between output excerpts.
+- [Gallery checks](scripts/check-gallery.mjs) run the bundled Bloom WebAssembly program for all 13 slider positions.
+
+### Check examples with Cerune
+
+The page checks compare source text. To verify behavior, save `price.ceru` and `label.ceru` from the guides above in the same directory and run these commands there.
+
+```sh
+cerune --version
+cerune run price.ceru
+cerune run label.ceru
+```
+
+With `cerune 0.13.0`, the first program prints `14`. The second prints `shelf=007` and then `7`. Try the edits in each guide too. Changing the calculation to `(2 + units) * 3` gives `18`. Replacing `007` with `A07` prints `shelf=A07` and then `bad label`.
+
+For compiler walkthroughs, compare the excerpts with the actual command output. When an example stops with an error, check where Cerune points in the source and what the program printed before it stopped.
 
 ## Updating the build dependencies
 
@@ -38,12 +71,10 @@ When Ion or SVGO changes, try removing the corresponding override. Regenerate th
 
 ## Editorial rules
 
-1. Do not copy full specifications from the primary repository.
-2. Keep explanations short, beginner-friendly, and link to the relevant authoritative documents.
-3. Do not claim unsupported features work. Check the Cerune version and source before writing.
-4. Prefer links to canonical examples over maintaining duplicate code blocks.
-5. Maintain Japanese and English versions of the same topic.
-6. A future CI improvement can check tracked upstream files for changes and flag potentially stale explanations.
+1. Keep explanations short and beginner-friendly. Link to the full specification for the Cerune version you describe.
+2. Give small runnable examples a filename in the opening fence, such as `cerune title="price.ceru"`. Link to the upstream example when readers need extra files.
+3. Keep Japanese and English pages in sync, including commands and expected output.
+4. Check feature availability against the release or development build used for the example.
 
 ## Deployment
 

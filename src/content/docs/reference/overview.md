@@ -3,7 +3,9 @@ title: 言語リファレンス
 description: Ceruneの型、構文、対応機能の概要。
 ---
 
-ここでは Cerune v0.13.0 の言語機能を扱います。[在庫検索を3通りに書く](/examples/recipes/)では、同じ入力でループ、再帰、クロージャの実行結果を比べられます。
+Cerune v0.13.0 の書き方を調べられます。関数を目的から探すには[標準モジュール一覧](/reference/standard-library/)、式がどう計算されるかを学ぶには[プログラミング言語の仕組み](/how/overview/)をご覧ください。
+
+[在庫検索を3通りに書く](/examples/recipes/)では、同じ入力でループ、再帰、クロージャの実行結果を比べられます。
 
 コード欄にファイル名がある場合はその名前で保存します。例えば[ラベル印刷の例](/reference/constants/)を `labels.ceru` に保存し、同じフォルダーで `cerune run labels.ceru` を実行すると、用紙ごとのラベル数を確認できます。
 

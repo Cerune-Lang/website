@@ -3,7 +3,9 @@ title: Language Reference
 description: Overview of Cerune types, syntax, and supported language features.
 ---
 
-This reference covers Cerune v0.13.0. To run a loop, a recursive function and a closure on the same input, try [Three ways to search stock](/en/examples/recipes/).
+This reference covers Cerune v0.13.0. Find a function by task in [Standard modules](/en/reference/standard-library/) or follow an expression through the compiler in [How Programming Languages Work](/en/how/overview/).
+
+To run a loop, a recursive function and a closure on the same input, try [Three ways to search stock](/en/examples/recipes/).
 
 When a code block has a filename, save it under that name. For example, save the [label printing program](/en/reference/constants/) as `labels.ceru` and run `cerune run labels.ceru` in the same directory to see the number of labels on each sheet.
 

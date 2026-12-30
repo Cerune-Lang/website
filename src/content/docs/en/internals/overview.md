@@ -3,6 +3,8 @@ title: Compiler internals
 description: Trace an addition and a failing expression back to source.
 ---
 
+[How Programming Languages Work](/en/how/overview/) follows the price calculation in `price.ceru` from source code to execution. After exploring addition and multiplication in the [introduction to intermediate representations](/en/how/ir/), trace the addition in `hello.ceru` to the instructions that perform it.
+
 After name and type resolution, Cerune IR (HIR) feeds these execution and generation routes.
 
 ```text
@@ -47,7 +49,7 @@ HIR node `#5` identifies the addition in this compilation. The VM loads both val
 cerune observe examples/hello.ceru --target x86_64-unknown-linux-gnu --ssa --lir -o hello-observation
 ```
 
-Choose a new directory. Compare `program.mir.txt` with `program.ssa.txt` and use `program.ssa-map.txt` to match their values. `observe` saves compiler output without running the program. Review the source text in `sources.json` before sharing it.
+Choose a new directory. Compare `program.mir.txt` with `program.ssa.txt` and use `program.ssa-map.txt` to match their values. `observe` [saves the compiler output and exits](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/main.rs#L223-L251). Review the source text in `sources.json` before sharing it.
 
 ## Identify the failing expression
 
