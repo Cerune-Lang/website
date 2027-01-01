@@ -15,7 +15,9 @@ The type `fn(i64) -> bool` describes a function that accepts one `i64` and retur
 | `test(x)` | Call a function by name. |
 | `invoke(f, x)` | Call the function held by a variable or parameter `f`. |
 
-The expression `fn test` requires a Cerune function with concrete types and by-value parameters. The entry point `main` is excluded. For a generic function, a function that borrows an argument or an external function, define a wrapper with concrete, by-value parameters and pass the wrapper.
+The expression `fn test` requires a Cerune function with concrete types and by-value parameters. The entry point `main` is excluded. For a function that borrows an argument or an external function, define a wrapper with concrete, by-value parameters and pass the wrapper.
+
+In v0.13.0 you can use the same approach for a generic function. In the v0.14.0 development build, you can [specify its type and length arguments](/en/reference/development/#generic-function-values) and pass the resulting function directly.
 
 ## Type parameters and type arguments
 

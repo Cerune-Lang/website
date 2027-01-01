@@ -94,6 +94,8 @@ print(invoke(check, 2));
 print(invoke(check, 3));
 ```
 
+In the v0.14.0 development build, `invoke` also calls [generic functions with explicit type and length arguments](/en/reference/development/#generic-function-values). For example, `fn column::<u8, 4>` gives you a function that takes a `u8` index and returns its column in a four-column table.
+
 To choose the threshold later, create a closure and specify what to save with a typed capture such as `[limit: i64]`. The closure reads the value it saved at creation. [Search inventory with three thresholds](/en/examples/recipes/)
 
 In [thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/thresholds.ceru), `above(18)` returns a function that remembers 18. The counting function receives it as `keep: fn(i64) -> bool` and tests each reading with `invoke(keep, value)`.

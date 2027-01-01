@@ -234,4 +234,4 @@ None{}
 - 各キーは自分自身と等しく、比較の左右を入れ替えても結果が同じになるようにします。`a` と `b`、`b` と `c` が等しければ、`a` と `c` も等しいと判定します。登録時に `same(a, a)` が `false` なら `InvalidKey` が返ります。
 - 文字列には `hash::string_keys()` を使えます。この開発版では UTF-8 の全バイトから 32 ビットの FNV-1a でハッシュ値を求め、文字列の `==` で照合します。
 
-番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/docs/design/collection-hash.ja.md)
+番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/docs/design/collection-hash.ja.md)

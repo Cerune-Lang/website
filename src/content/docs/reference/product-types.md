@@ -86,7 +86,7 @@ print(current.done); // true
 
 ## 名前付き積型の借用
 
-**v0.14.0 開発版**　[測定値の例](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/borrowed_record.ceru)では、`Batch<T>` に時間帯の名前と測定値の配列を保存します。`first` の引数は `borrow batch: Batch<T>` です。`first(borrow report.batch)` と呼ぶと、関数は呼び出し中だけ元の配列から先頭の値を読みます。
+**v0.14.0 開発版**　[測定値の例](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/borrowed_record.ceru)では、`Batch<T>` に時間帯の名前と測定値の配列を保存します。`first` の引数は `borrow batch: Batch<T>` です。`first(borrow report.batch)` と呼ぶと、関数は呼び出し中だけ元の配列から先頭の値を読みます。
 
 `saved: = snapshot(borrow report.batch);` では、`snapshot` の `return batch;` が配列を含めて値をコピーします。`report` を夕方の記録 `[9]` に置き換えても、`saved.readings` には朝の `[12, 17]` が残ります。
 
