@@ -15,9 +15,23 @@ The type `fn(i64) -> bool` describes a function that accepts one `i64` and retur
 | `test(x)` | Call a function by name. |
 | `invoke(f, x)` | Call the function held by a variable or parameter `f`. |
 
-The expression `fn test` requires a Cerune function with concrete types and by-value parameters. The entry point `main` is excluded. For a function that borrows an argument or an external function, define a wrapper with concrete, by-value parameters and pass the wrapper.
+In v0.13.0, the expression `fn test` requires a Cerune function with concrete types and by-value parameters. The entry point `main` is excluded. For a generic function, a function that borrows an argument or an external function, define a wrapper with concrete, by-value parameters and pass the wrapper.
 
-In v0.13.0 you can use the same approach for a generic function. In the v0.14.0 development build, you can [specify its type and length arguments](/en/reference/development/#generic-function-values) and pass the resulting function directly.
+## Parameter passing and function types
+
+In the v0.14.0 development build, you can [supply type and length arguments](/en/reference/development/#generic-function-values) to pass a generic function directly. You can also [pass a function that borrows arguments](/en/reference/development/#function-values-that-borrow-arguments). The function type records which parameters use `borrow`.
+
+Suppose `type Parcel { weights: [i64] }` records the weights of the items in a parcel. The type of `f` tells you how to pass the parcel or its weights.
+
+| Type of `f` | Call | What the function receives |
+| --- | --- | --- |
+| `fn(Parcel) -> i64` | `invoke(f, parcel)` | A copy of the parcel, including its array. |
+| `fn(borrow Parcel) -> i64` | `invoke(f, borrow parcel)` | Read access to the original parcel during the call. |
+| `fn(borrow [i64]) -> i64` | `invoke(f, borrow parcel.weights[1 .. 3])` | The elements at indices 1 and 2 of the original array. |
+
+For example, a field of type `fn(borrow Parcel) -> i64` accepts a function whose parameter is declared as `borrow parcel: Parcel`. If you supply a function that declares `parcel: Parcel`, the compiler reports the type mismatch at that field.
+
+When a function borrows rows from a two-dimensional array, the type tells you what to expect in each row. With `fn(borrow [[i64; 2]]) -> i64`, every row contains two integers. With `fn(borrow [[i64]]) -> i64`, each row is a dynamic array and lengths can vary. To borrow an array of function values, call the receiving function directly by name.
 
 ## Type parameters and type arguments
 
@@ -25,7 +39,7 @@ A **type parameter** such as `T` stands for a type in a declaration. The type su
 
 - Every occurrence of `T` in a single call must agree on one type. The compiler can infer it from the data arguments and from the parameter and return types of functions passed as arguments.
 - To supply type arguments explicitly, list them in declaration order inside `::<...>`. The compiler [specializes the function](/en/internals/components/#generics) and checks its body for each combination of types in use.
-- [Type constraints](/en/reference/generics/) apply to inferred and explicit types alike. Use `T: Integer` for integers, `T: Float` for floating-point types or `T: Number` for either.
+- [Type constraints](/en/reference/generics/) apply to inferred and explicit types alike. Use `T: Integer` for integers, `T: Float` for floating-point types or `T: Number` for either. In the v0.14.0 development build, [`T: Record`](/en/reference/generics/#the-record-constraint) accepts named product types.
 
 ## Predicates and type argument inference
 

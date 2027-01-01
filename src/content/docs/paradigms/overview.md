@@ -63,6 +63,7 @@ cerune run style_count.ceru
 | --- | --- |
 | 同じ手順で判定だけを変えるには | [関数型と式指向](/paradigms/functions/)で、判定を関数として渡し、その結果から足す値を選ぶ |
 | 一つの対象について、どの値と操作を用意するか | [オブジェクト指向](/paradigms/objects/)の考え方を使い、型とその型を受け取る関数をまとめる |
+| 記録の形式が変わっても同じ手順で配送伝票を作るには | v0.14.0 開発版で、[記録を借りて箱の数と総重量を求める二つの関数](/paradigms/objects/#型に合わせた操作の組)を選んで渡す |
 | 多くの行から必要な値を取り出すには | [データ指向と問い合わせ](/paradigms/data/)で、列の並べ方や選択条件、結果の順序を決める |
 | 待ち時間に進められる仕事や、同時に計算できる部分はどこか | [並行処理と並列処理](/paradigms/concurrency/)で、通信の進み具合を調べたり、独立した計算を複数のワーカーに任せたりする |
 | 入力があらかじめ決まっているとき、どこまで計算できるか | ラベルの枚数から、必要な用紙の枚数を[コンパイル時に計算する](/reference/constants/) |
@@ -70,14 +71,14 @@ cerune run style_count.ceru
 
 ## 在庫の増減を 5 通りに集計する
 
-入庫を正、出庫を負として、倉庫ごとに件数と増減の合計を求めます。[共通の入力](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/stock.ceru)では、10 番の倉庫に 4 個入庫し、3 個出庫した後、8 個入庫しました。
+入庫を正、出庫を負として、倉庫ごとに件数と増減の合計を求めます。[共通の入力](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory/stock.ceru)では、10 番の倉庫に 4 個入庫し、3 個出庫した後、8 個入庫しました。
 
 | 記録の順番 | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 倉庫番号 | 10 | 4 | 12 | 10 | 12 | 10 |
 | 増減 | +4 | +1 | +2 | −3 | −2 | +8 |
 
-**v0.14.0 開発版**で、[在庫のプロジェクト](https://github.com/Cerune-Lang/Cerune/tree/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory)を含む Cerune のソースを使います。`Cargo.toml` のある場所で、最初に `fold` を試しましょう。各行を読みながら、ここまでの件数と合計を次の計算へ渡します。
+**v0.14.0 開発版**で、[在庫のプロジェクト](https://github.com/Cerune-Lang/Cerune/tree/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory)を含む Cerune のソースを使います。`Cargo.toml` のある場所で、最初に `fold` を試しましょう。各行を読みながら、ここまでの件数と合計を次の計算へ渡します。
 
 ```sh
 cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-heap-limit 0
@@ -94,11 +95,11 @@ cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-h
 
 | 作例 | 10 番の合計 9 を求める手順 |
 | --- | --- |
-| [ループ](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/loop.ceru) | 1、4、6 行目で `stock::record(total, row.change)` を呼び、合計が 4、1、9 と変わる |
-| [値から始める呼出し](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/receiver.ceru) | `total.stock::record(row.change)` で同じ関数の第 1 引数に `total` を渡す |
-| [関数を渡す `fold`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/fold.ceru) | 10 番を覚えた `step` を 6 回呼び、一致した行で加算する |
-| [列ごとの配列](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/columns.ceru) | 倉庫番号の列を調べ、増減の列は添字 0、3、5 だけを読む |
-| [条件を指定する `filter`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/filter.ceru) | 6 行を判定し終えてから、選んだ 3 行を順に加算する |
+| [ループ](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory/loop.ceru) | 1、4、6 行目で `stock::record(total, row.change)` を呼び、合計が 4、1、9 と変わる |
+| [値から始める呼出し](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory/receiver.ceru) | `total.stock::record(row.change)` で同じ関数の第 1 引数に `total` を渡す |
+| [関数を渡す `fold`](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory/fold.ceru) | 10 番を覚えた `step` を 6 回呼び、一致した行で加算する |
+| [列ごとの配列](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory/columns.ceru) | 倉庫番号の列を調べ、増減の列は添字 0、3、5 だけを読む |
+| [条件を指定する `filter`](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory/filter.ceru) | 6 行を判定し終えてから、選んだ 3 行を順に加算する |
 
 次のコマンドで、5 本を 4 種類の実行器で動かし、同じ 4 行が出ることを確認できます。
 
@@ -106,7 +107,7 @@ cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-h
 cargo run --locked --bin cerune -- project test --manifest examples/inventory/Cerune.toml --tests examples/inventory/Cerune.test.toml --allow-read examples/inventory
 ```
 
-`fold` は固定長配列を借りるので、動的配列の上限が 0 バイトでも集計できます。選んだ行を後から表示するなら、`filter` で配列に残せます。10 番では作業用の 3 行と戻り値の 3 行に 1 行 16 バイトずつ、計 96 バイトが必要です。[5 本の実行記録と計測結果](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/docs/design/inventory-paradigms.ja.md)で、4 回の問い合わせを通じて `filter` が 6 行を配列に入れ、返すときに 6 行をコピーしたことを確認できます。
+`fold` は固定長配列を借りるので、動的配列の上限が 0 バイトでも集計できます。選んだ行を後から表示するなら、`filter` で配列に残せます。10 番では作業用の 3 行と戻り値の 3 行に 1 行 16 バイトずつ、計 96 バイトが必要です。[5 本の実行記録と計測結果](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/docs/design/inventory-paradigms.ja.md)で、4 回の問い合わせを通じて `filter` が 6 行を配列に入れ、返すときに 6 行をコピーしたことを確認できます。
 
 ## 型と表記の規則
 

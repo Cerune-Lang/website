@@ -1,6 +1,6 @@
 ---
 title: Search, sorting and queues
-description: Learn about array search, sorting and queues in Cerune v0.13.0 and use a hash index in the v0.14.0 development build to look up inventory counts.
+description: Learn about array search, sorting and queues in Cerune v0.13.0 and explore borrowed rows and hash indexes in the v0.14.0 development build.
 ---
 
 The `std:collections` modules let you search arrays and choose a reading order while keeping the input in place. Choose a function based on whether you need a value, an index or a range.
@@ -154,6 +154,57 @@ Popping an empty queue returns `Empty`. Pushing to a full one returns `Full`. Th
 
 [Standard library guide and examples](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.en.md)
 
+## Borrowing and copying rows during a search
+
+In the **v0.14.0 development build**, [a function value that borrows its argument](/en/reference/development/#function-values-that-borrow-arguments) lets the caller choose a test that reads the original array in each row.
+
+Find the first parcel containing at least three items. The `find` function below passes one row at a time to the test. Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and save `search_rows.ceru` next to `Cargo.toml`.
+
+```cerune title="search_rows.ceru"
+type Parcel { weights: [i64] }
+
+fn at_least_three(borrow part: [Parcel]) -> bool {
+    return array_len(part[0].weights) >= 3;
+}
+
+fn find<T: Record>(borrow rows: [T], test: fn(borrow [T]) -> bool) -> i64 {
+    mut i: i64 = 0;
+    while i < array_len(rows) {
+        if invoke(test, borrow rows[i .. i + 1]) { return i; }
+        i = i + 1;
+    }
+    return -1;
+}
+
+parcels: = [
+    Parcel { weights: array_copy([500]) },
+    Parcel { weights: array_copy([300, 200, 400]) },
+];
+print(find(borrow parcels, fn at_least_three));
+```
+
+```sh
+cargo run --locked --bin cerune -- run search_rows.ceru
+```
+
+```text
+1
+```
+
+The range `rows[i .. i + 1]` contains just the row at index `i`. Inside `at_least_three`, that row is always `part[0]`. The second parcel matches, so `find` returns its index in the original array, `1`. It returns `-1` if no parcel matches.
+
+### Array storage during the search
+
+Append `--array-heap-limit 32` to the command. The 32 bytes that hold the four weights are enough for the search. Make these three changes together to copy each row before testing it.
+
+| Location | Replacement |
+| --- | --- |
+| Parameter and expression in `at_least_three` | `borrow parcel: Parcel` and `array_len(parcel.weights) >= 3` |
+| Type of `test` in `find` | `fn(borrow T) -> bool` |
+| The `if` statement in the loop | `row: = rows[i];` followed by `if invoke(test, borrow row) { return i; }` |
+
+Now reading the second parcel at `rows[i]` copies three weights. These take 24 bytes in addition to the original 32. A limit of 55 stops execution at that expression. A limit of 56 prints the same result, `1`.
+
 ## Hash indexes and key equality
 
 :::caution[v0.14.0 development example]
@@ -234,4 +285,4 @@ The call `hash::keys(fn hash_id, fn same)` pairs a function that computes a `u64
 - Each key must equal itself, and reversing the two arguments must give the same answer. If `a` equals `b` and `b` equals `c`, then `a` must equal `c`. Insertion returns `InvalidKey` if `same(a, a)` is `false`.
 - For strings, use `hash::string_keys()`. This development build computes 32-bit FNV-1a over all UTF-8 bytes and compares strings with `==`.
 
-For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/docs/design/collection-hash.en.md).
+For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/docs/design/collection-hash.en.md).

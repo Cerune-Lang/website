@@ -69,3 +69,25 @@ cerune run style_parcel.ceru
 | `original.pack(50).is_heavy()` | `is_heavy(pack(original, 50))` を実行して `true` を返す |
 
 関数名は通常の呼び出しと同じ規則で探します。例えば箱に別の判定を使う場合は、`box_is_heavy` のように関数名を変えて呼び先を指定します。受け取る値の型に応じて同名のメソッドを選ぶ機能は検討段階です。
+
+## 型に合わせた操作の組
+
+**v0.14.0 開発版**の[配送伝票の例](/examples/preview/#配送伝票の個数と総重量)では、箱ごとに重さを記録した便と、同じ重さの箱をまとめて記録した便を扱います。どちらの伝票にも、箱の個数と総重量を書きます。便ごとに計算方法を選べるように、二つの関数を `BatchOps` のフィールドに入れます。
+
+```cerune
+type BatchOps<T: Record> {
+    count: fn(borrow T) -> i64,
+    grams: fn(borrow T) -> i64,
+}
+
+fn manifest<T: Record>(borrow batch: T, ops: BatchOps<T>) -> (i64, i64) {
+    return (invoke(ops.count, borrow batch), invoke(ops.grams, borrow batch));
+}
+```
+
+`manifest` を呼ぶ側で、その便の記録に合わせて `ops` を用意します。[`T: Record`](/reference/generics/#名前付き積型を受け取る制約) の `T` には便の記録を表す型が入ります。`BatchOps<T>` の二つの関数は、どちらも同じ型の値を借ります。
+
+- `Batch<i64>` は 1 箱に 1 行です。`count` には、配列の長さを返す `fn count::<i64>` を入れます。
+- `GroupedBatch` は 1 行に複数の箱を記録できます。`count` には、各行の `boxes` を足す `fn count_boxes` を入れます。
+
+新しい記録形式を追加するときも、個数と重さを求める関数を用意すれば、`manifest` で同じ順に伝票を作れます。例えば `GroupedBatch` 用の `count` に `fn count::<i64>` を入れると、コンパイラが借りる型の違いをその欄で指摘します。

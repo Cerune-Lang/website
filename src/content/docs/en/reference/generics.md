@@ -41,6 +41,18 @@ The volume of `120` exceeds the upper limit, so the first line reads `false`. Th
 
 In the v0.14.0 development build, `check: = fn accepts::<u8>;` gives `check` the type `fn(u8, Limits<u8>) -> bool`. Calling `invoke(check, 120u8, volume)` also returns `false`. The compiler checks `T: Number` when you [take the function as a value](/en/reference/development/#generic-function-values), so replacing the expression with `fn accepts::<bool>` produces a type error there.
 
+## The Record constraint
+
+In the **v0.14.0 development build**, write `T: Record` to accept named product types such as `Limits<u8>` above. For an alias, the compiler checks the type it names.
+
+| Type supplied for `T` | How the compiler checks `T: Record` |
+| --- | --- |
+| `Limits<u8>` | Accepted because `type Limits<T: Number> { … }` declares a named product. |
+| `Volume` in `type Volume = Limits<u8>;` | Accepted because the alias names `Limits<u8>`. |
+| `u8`, `(u8, u8)`, `[u8]`, `fn(u8) -> bool` or a type declared with `enum` | A number, tuple, array, function or sum type fails the constraint. |
+
+With `T: Record`, a function can borrow a value using `borrow item: T` and pass it to a function of type `fn(borrow T) -> i64`. Each product declaration determines the available fields, such as `low` and `high`. In the [parcel weight example](/en/reference/development/#function-values-that-borrow-arguments), `packed` reads the `weights` field of a `Parcel`. The generic `weigh` procedure calls `packed`.
+
 ## Operations supplied as functions
 
 A type constraint such as `Integer` determines which types a function accepts. When a record has several useful orderings, the caller can pass a function that specifies the order for this call. In the [development key lookup](/en/reference/development/#matching-and-extracting-keys), the compiler checks the parameters and return type of that function. The caller still needs to ensure the search order matches the order of the data.

@@ -15,6 +15,8 @@ A **higher-order function** takes a function as an argument or returns one. In C
 
 A **closure** is an anonymous function that saves the values you specify when you create it. Writing `[limit: i64]` captures the current value of `limit`. You can capture numbers, `bool` values and strings. Those values are read-only inside the closure and stay the same if the original variable changes later.
 
+In the v0.14.0 development build, a closure can also [borrow arguments](/en/reference/development/#function-values-that-borrow-arguments). With `fn [limit: i64](borrow grams: [i64]) -> bool`, the closure saves `limit` when you create it. You choose the range of weights `grams` on each call. The function type is `fn(borrow [i64]) -> bool`.
+
 ## Combining a predicate with a loop
 
 A function that tests a condition and returns a Boolean is called a predicate. Here `above` returns a predicate that remembers a weight limit. The `count` function applies it to one parcel at a time. Try the same five parcels with limits of 500 g and 550 g.

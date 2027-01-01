@@ -69,3 +69,25 @@ With [dot notation in the v0.14.0 development build](/en/examples/preview/#dot-n
 | `original.pack(50).is_heavy()` | Evaluate `is_heavy(pack(original, 50))` to get `true`. |
 
 Cerune looks up the function name using the rules for an ordinary call. If boxes need a different test, give that function a name such as `box_is_heavy` to specify which one to call. Selecting among methods of the same name by the type of the first argument is still under consideration.
+
+## Operations for each record type
+
+The [shipping manifest example](/en/examples/preview/#box-count-and-total-weight) in the **v0.14.0 development build** records individual box weights for one shipment and groups boxes of equal weight for another. Each manifest needs a box count and a total weight. Put two functions in the fields of `BatchOps` to choose the calculations for each shipment.
+
+```cerune
+type BatchOps<T: Record> {
+    count: fn(borrow T) -> i64,
+    grams: fn(borrow T) -> i64,
+}
+
+fn manifest<T: Record>(borrow batch: T, ops: BatchOps<T>) -> (i64, i64) {
+    return (invoke(ops.count, borrow batch), invoke(ops.grams, borrow batch));
+}
+```
+
+The caller supplies `ops` to match the shipment record. In [`T: Record`](/en/reference/generics/#the-record-constraint), `T` stands for the type of that record. Both functions in `BatchOps<T>` borrow a value of that type.
+
+- `Batch<i64>` has one row per box. Set `count` to `fn count::<i64>`, which returns the array length.
+- `GroupedBatch` can have several boxes per row. Set `count` to `fn count_boxes`, which adds the `boxes` field from each row.
+
+To support another record format, supply its count and weight functions. The same `manifest` procedure can then fill out the form in the same order. Try setting `count` for `GroupedBatch` to `fn count::<i64>`. The compiler points to the field where the function expects to borrow the wrong type.
