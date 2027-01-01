@@ -24,6 +24,7 @@ Cerune → AST → HIR
 | --- | --- |
 | `PushInteger` / `PushString` | 値を評価スタックへ置く |
 | `Load` / `Store` / `Assign` | 局所スロットからの読み取り、初期化、再代入 |
+| `Construct` / `FieldGet` | 名前付き積型などの値を作る、フィールドを取り出す |
 | `Call` / `Return` | 関数を呼び出し、呼び出し元へ戻る |
 | `JumpIfFalse` / `Jump` | 条件分岐とループの移動先を選ぶ |
 | `Add` / `Divide` など | 元の数値型を保って演算し、必要な失敗条件を検査 |
@@ -40,6 +41,38 @@ VM は現在の**命令番号（PC）**、式の値を置く**評価スタック
 関数を呼ぶと、引数と局所値を保持するフレームが用意されます。引数は対応するスロットに入り、`Return` で戻り値が呼び出し元に渡されます。各スロットには型と変更の可否が記録されます。初期化前の読み取りや不正な再代入はエラーになります。
 
 プログラムの入口にはトップレベルの実行文か、引数のない `main` を使います。明示的な `main` の呼び出しと最後の `Halt` はコンパイラが補います。
+
+## フィールドの参照と更新式
+
+[名前付き積型の更新式](/reference/product-types/#式の評価順)では、元の値を先に評価し、続いて変更するフィールドの式を記述順に評価します。[荷物の例](/paradigms/objects/#値の更新とコピー)を `style_parcel.ceru` として保存し、`pack` が 500 g の荷物に梱包材 50 g を加えるときの命令を確認します。
+
+```sh
+cerune emit-bytecode style_parcel.ceru
+cerune run-vm style_parcel.ceru --array-heap-limit 0
+```
+
+`pack` の式は `Parcel { ..parcel, grams: parcel.grams + extra }` です。v0.13.0 で `pack` の命令列を見ると、冒頭に `load 0` が 2 回並びます。
+
+```text title="pack"
+0000  load 0        ; parcel
+0001  load 0        ; parcel
+0002  field.get %Parcel@0.%grams@1
+0003  load 1        ; extra
+0004  add.i64
+0005  construct.from_base %Parcel@0 [%grams@1:explicit]
+0006  return.value
+```
+
+| 命令番号 | 評価スタックでの処理 |
+| --- | --- |
+| `0000` | `..parcel` の元の値を積みます。荷物の番号は 42、重さは 500 g です。 |
+| `0001` ～ `0002` | 同じ荷物をもう一度読み、そこから `grams` の値 500 を取り出します。最初に積んだ値は下に残ります。 |
+| `0003` ～ `0004` | `extra` の値 50 を積み、500 と足して 550 を得ます。 |
+| `0005` ～ `0006` | 元の値から番号 42 を引き継ぎ、重さを 550 g にした値を作って返します。 |
+
+`run-vm` の出力は順に `(42, 500, false)` と `(42, 550, true)` です。元の重さは保たれ、梱包後の荷物だけが 500 g を超えます。この例は動的配列を使わないので、配列の上限が 0 バイトでも実行できます。
+
+**v0.14.0 開発版**　[VM の実装](https://github.com/Cerune-Lang/Cerune/blob/0be012d568488021551c621a399e43f9e74e9f8b/src/vm/aggregate.rs)では、2 回の `load` で同じ荷物のフィールドを参照できます。更新する時点で元の値が残っていれば、新しい荷物のためにフィールドをコピーします。[伝票を 1,600 回読む計測例](https://github.com/Cerune-Lang/Cerune/blob/0be012d568488021551c621a399e43f9e74e9f8b/experiments/timing/calls.ja.md#レコードの読み取りと更新)で、VM が実行中にメモリを確保する回数の変化を確認できます。
 
 ## 分岐と短絡評価
 

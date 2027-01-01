@@ -42,6 +42,7 @@ const receipt = [
   { event: 'call', function: 'module_1_price', node: 29, file: 1, start: 166, end: 178 },
   { event: 'return', function: 'module_1_price', node: 0, file: 1, start: 60, end: 81 },
 ];
+const packed = '(42, 500, false)\n(42, 550, true)\n';
 const cases = [
   { name: 'price.ceru', stdout: '14\n', trace: [
     { event: 'call', function: 'price', node: 7, file: 0, start: 65, end: 73 },
@@ -87,7 +88,8 @@ const cases = [
   },
   { name: 'style_count.ceru', stdout: '3\n' },
   { name: 'style_functions.ceru', stdout: '3\n1\n' },
-  { name: 'style_parcel.ceru', stdout: '(42, 500, false)\n(42, 550, true)\n' },
+  { name: 'style_parcel.ceru', stdout: packed },
+  { name: 'style_parcel.ceru', stdout: packed, args: ['--array-heap-limit', '0'] },
   { name: 'style_columns.ceru', stdout: '[1, 2, 4]\n3\n23\n71\n15\n' },
   { name: workerSource, stdout: '3\n' },
   { name: 'syntax_count.ceru', stdout: '3\n' },
@@ -177,6 +179,26 @@ function check({ name, stdout = '', args = [], stop, trace, fold, edit, error = 
   }
 }
 
+function checkParcelBytecode() {
+  const file = join(work, 'style_parcel.ceru');
+  writeFileSync(file, listing('style_parcel.ceru'), { flag: 'wx' });
+  try {
+    const { status, stdout, stderr } = run(['emit-bytecode', file]);
+    assert.equal(status, 0, stderr);
+    assert.equal(stderr, '');
+    const instructions = stdout.match(/^\.function \d+ pack\([^\n]+\n(?:\.slot [^\n]+\n)+([\s\S]+?)^\.end$/m);
+    assert.ok(instructions, 'Missing pack function in bytecode');
+    for (const locale of ['', 'en/']) {
+      const page = new URL(`../src/content/docs/${locale}internals/vm.md`, import.meta.url);
+      const text = readFileSync(page, 'utf8').replaceAll('\r\n', '\n');
+      const excerpt = text.match(/^```text title="pack"\n([\s\S]+?)^```$/m);
+      assert.equal(excerpt?.[1], instructions[1], `${locale}internals/vm.md pack instructions`);
+    }
+  } finally {
+    rmSync(file);
+  }
+}
+
 function checkProject() {
   const page = new URL('../src/content/docs/syntax/projects.md', import.meta.url);
   const manifest = readFileSync(page, 'utf8').replaceAll('\r\n', '\n').match(/^```toml\n([\s\S]+?)^```$/m)[1];
@@ -224,6 +246,7 @@ function checkWorkers() {
 try {
   assert.deepEqual(run(['--version']), { status: 0, stdout: 'cerune 0.13.0\n', stderr: '' });
   for (const lesson of cases) check(lesson);
+  checkParcelBytecode();
   checkWorkers();
   checkProject();
   console.log(`Checked ${cases.length} lesson cases on ${routes.length} routes with Cerune v0.13.0 including project formatting and CPU compute with 1 and 2 workers`);

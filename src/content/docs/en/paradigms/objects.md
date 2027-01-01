@@ -42,7 +42,7 @@ cerune run style_parcel.ceru
 (42, 550, true)
 ```
 
-The update expression in `pack` uses `..parcel` to copy the original value and replaces only `grams`. Both `original` and `packed` describe parcel 42. Keeping both values lets you compare the weight before packing, 500 g, with the weight after packing, 550 g.
+The update expression in `pack` uses `..parcel` to copy the original value and replaces only `grams`. Both `original` and `packed` describe parcel 42. Keeping both values lets you compare the weight before packing, 500 g, with the weight after packing, 550 g. Follow the [VM instructions](/en/internals/vm/#field-access-and-update-expressions) to see how `pack` keeps the ID and computes the new weight.
 
 If label printing and pricing both call `is_heavy`, you can change the cutoff in one place. Packing the first parcel in the [counting example](/en/paradigms/overview/) raises the number over the limit from three to four.
 

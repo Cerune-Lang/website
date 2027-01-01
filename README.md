@@ -77,7 +77,7 @@ To run the [lesson checks](scripts/check-lessons.mjs), pass the path to the **v0
 node scripts/check-lessons.mjs /path/to/cerune
 ```
 
-The check reads the Japanese and English listings and runs the selected v0.13.0 examples on HIR, MIR, SSA and the bytecode VM. It tests type errors, project rules, formatting and CPU computation with one and two workers. It checks output and exit status, the locations and causes of stops, selected traces and the two examples of constant folding. The [receipt exercise](https://cerune.hokutaka.dev/en/how/verification/) compares an allocation that fits exactly with one that exceeds the limit by one byte.
+The check reads the Japanese and English listings and runs the selected v0.13.0 examples on HIR, MIR, SSA and the bytecode VM. It tests type errors, project rules, formatting and CPU computation with one and two workers. It checks output and exit status, the locations and causes of stops, selected traces and the two examples of constant folding. It also compares the [VM walkthrough](src/content/docs/en/internals/vm.md#field-access-and-update-expressions) in both languages with the bytecode for `pack` and runs the parcel example with a zero-byte array limit. The [receipt exercise](https://cerune.hokutaka.dev/en/how/verification/) compares an allocation that fits exactly with one that exceeds the limit by one byte.
 
 After editing a compiler excerpt, compare it with the corresponding `emit-` command. The native link example needs the target toolchain described in [Object files and linking](https://cerune.hokutaka.dev/en/how/linking/).
 
