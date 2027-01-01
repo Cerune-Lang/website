@@ -1,6 +1,9 @@
-[
-  {"from": 0, "filled": 0, "checks": 2, "stop": "array_reserve", "line": 33, "stdout": "3\n"},
-  {"from": 8, "filled": 1, "checks": 3, "stop": "array_reserve", "line": 33, "stdout": "3\n"},
-  {"from": 24, "filled": 3, "checks": 5, "stop": "return results", "line": 38, "stdout": "3\n"},
-  {"from": 48, "filled": 6, "checks": 5, "stop": null, "line": null, "stdout": "3\n[550, 700, 550]\n3\n"}
-]
+{
+  "lines": {"array_reserve": 66, "return results": 71},
+  "runs": [
+    {"from": 0, "filled": 0, "checks": 2, "stop": "array_reserve", "stdout": "3\n"},
+    {"from": 8, "filled": 1, "checks": 3, "stop": "array_reserve", "stdout": "3\n"},
+    {"from": 24, "filled": 3, "checks": 5, "stop": "return results", "stdout": "3\n"},
+    {"from": 48, "filled": 6, "checks": 5, "stop": null, "stdout": "3\n[550, 700, 550]\n3\n"}
+  ]
+}

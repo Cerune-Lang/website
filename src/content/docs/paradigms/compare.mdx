@@ -26,11 +26,11 @@ Cerune では、どちらにも同じ判定関数を渡せます。ここでは�
 
 `--array-heap-limit` は、同時に使える動的配列の要素領域をバイト単位で指定します。予約した空きも使用量に含まれます。固定長配列を借りて個数を求める `count_heavy` は、上限が 0 バイトでも `3` と表示できます。続いて `filter` が動的配列に重さを保存します。
 
-次の図は[開発版の実行例](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/parcel_types.ceru)の出力と停止位置から、重さをどこまで保存できたかを示します。上限を 47 バイトと 48 バイトに切り替えてください。図の「—」はまだ確保していない枠です。
+次の図は[開発版の実行例](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/parcel_types.ceru)の出力と停止位置から、重さをどこまで保存できたかを示します。上限を 47 バイトと 48 バイトに切り替えてください。図の「—」はまだ確保していない枠です。
 
 <ParcelLimits />
 
-この例では `i64` が 1 個 8 バイトです。[この版の `filter`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L24-L39) は最初に 1 枠を予約し、次の重さを追加するときに 3 枠まで広げます。関数から返すときは作業用の 3 枠とコピー先の 3 枠が同時に必要です。合計は `(3 + 3) × 8 = 48` バイトです。
+この例では `i64` が 1 個 8 バイトです。[この版の `filter`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_transform.ceru#L57-L72) は最初に 1 枠を予約し、次の重さを追加するときに 3 枠まで広げます。関数から返すときは作業用の 3 枠とコピー先の 3 枠が同時に必要です。合計は `(3 + 3) × 8 = 48` バイトです。
 
 48 バイトの図はコピー直後の様子です。関数から戻ると作業用の配列を解放し、`selected` に 24 バイト分の要素が残ります。
 
@@ -91,4 +91,38 @@ cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 48
 cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 47 --diagnostic-format runtime-v1
 ```
 
-標準出力に最初の `3` が残り、診断の `code=allocation-limit-exceeded` が確保できなかった理由を示します。上限を 23 バイトにすると停止理由は同じでも、位置は `return results` から `array_reserve` に移ります。実行時間も比較するには、[同じ荷物を使った計測結果](/examples/preview/#ループによる件数の集計と-filter-による抽出)を参照してください。
+標準出力に最初の `3` が残り、診断の `code=allocation-limit-exceeded` が確保できなかった理由を示します。上限を 23 バイトにすると停止理由は同じでも、位置は `return results` から `array_reserve` に移ります。図の行番号と照らし合わせるには、`--diagnostic-format runtime-v1` を外して再実行します。標準モジュール名と行・列が診断に表示されます。
+
+実行時間も比較するには、[同じ荷物を使った計測結果](/examples/preview/#ループによる件数の集計と-filter-による抽出)を参照してください。
+
+## 行と列から重さを求める
+
+v0.14.0 開発版の [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/parcel_columns.ceru) では、5 箱の荷物を 3 組にまとめます。外箱の重さ 100 g を初期値にして、各組の重さを足してみましょう。
+
+| 組 | 1 箱ずつ記録した重さ（g） | 箱数 `u8` | 1 箱の重さ `i64`（g） | 外箱を含む合計（g） |
+| --- | --- | --- | --- | --- |
+| 1 | `[250, 250]` | 2 | 250 | 100 + 2 × 250 = 600 |
+| 2 | `[550]` | 1 | 550 | 600 + 1 × 550 = 1150 |
+| 3 | `[250, 250]` | 2 | 250 | 1150 + 2 × 250 = 1650 |
+
+`Cargo.toml` のある場所で実行します。
+
+```sh
+cargo run --locked --bin cerune -- run-vm examples/parcel_columns.ceru --array-heap-limit 40
+```
+
+```text
+1650
+Ok{value: 1650}
+Err{error: {left_len: 3, right_len: 2}}
+```
+
+1 行目は `fold_rows` の合計です。`weigh_batch` は `Batch` を 1 行ずつ借りて、動的配列 `batch.weights` を読みます。重さ 5 件を `i64` で保存する `5 × 8 = 40` バイトで集計できます。
+
+2 行目では `try_zip_fold` が箱数と 1 箱の重さを `weigh_group` に渡し、合計を `Ok` に入れて返します。3 行目は重さを `borrow weights[0 .. 2]` に絞った結果です。箱数が 3 件、重さが 2 件なので、[`try_zip_fold` の戻り値](/reference/collections/#行と列の集計)の `Err` でそれぞれの長さを確認できます。
+
+次に、作例を `Cargo.toml` と同じ場所に `parcel_value.ceru` としてコピーし、行を値で渡してみましょう。`fold_rows` を `fold` に、`weigh_batch` の `borrow batch: Batch` を `batch: Batch` に変えます。配列全体は引き続き `borrow batches` で借ります。1 組目と 3 組目では呼び出し中に重さ 2 件をコピーするので、上限を `40 + 2 × 8 = 56` バイトにすると同じ合計が得られます。
+
+```sh
+cargo run --locked --bin cerune -- run-vm parcel_value.ceru --array-heap-limit 56
+```

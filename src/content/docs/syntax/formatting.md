@@ -172,3 +172,21 @@ fn exceeds(grams: i64) -> bool:
 ```
 
 `--function-bodies block` で `=>` を展開するとき、`--blocks` を省くか `braces` を指定すると波括弧を使います。`--blocks` だけを指定すると、`=>` はそのままです。最初の例の `weigh` は `print` と `return` の 2 文を実行するため、`--function-bodies expression` を選んでもブロックを使います。
+
+## 配列リテラルの改行
+
+v0.14.0 開発版で配列の要素を 1 行に 1 つずつ並べるには、`[` と最初の要素の間で改行します。`cerune fmt` と `cerune project fmt` はこの改行を見て整形するので、`[syntax]` の設定は 5 項目のままです。[箱の重さを集計する例](/paradigms/compare/#行と列から重さを求める)で `batches` の整形結果を見てみましょう。
+
+```sh
+cargo run --locked --bin cerune -- fmt examples/parcel_columns.ceru
+```
+
+```cerune
+batches: = [
+    Batch { weights: array_copy([250, 250]) },
+    Batch { weights: array_copy([550]) },
+    Batch { weights: array_copy([250, 250]) },
+];
+```
+
+入れ子の配列では、それぞれの `[` で改行を決めます。外側は `Batch` が 1 行ずつ並び、内側の `[250, 250]` は `[` と最初の `250` が同じ行なので 1 行に収まります。添字 `weights[0]`、型 `[i64]`、クロージャに値を取り込む `[limit: i64]` も従来どおり 1 行に整います。
