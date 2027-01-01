@@ -242,7 +242,57 @@ None{}
 
 3 個以上入った荷物は添字 `1` の 1 件です。1 個以上なら両方が条件に合うので、先頭から探すと `0`、末尾から探すと `1` です。4 個以上の荷物はなく、結果は `None{}` です。この 4 回の検索も `--array-heap-limit 32` で実行できます。
 
-条件に動的配列を含めた場合、判定関数を呼ぶたびにその配列をコピーします。たとえば `i64` を 1 個持つ動的配列を変数に保存し、検索条件として渡すと、呼び出し元、検索関数、判定関数の 3 か所で合計 24 バイトを使います。[実行試験](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/tests/dynamic_arrays.rs)では、上限を 23 バイトにすると、判定関数に条件を渡す箇所で停止することも確認しています。
+条件に動的配列を含めた場合、判定関数を呼ぶたびにその配列をコピーします。たとえば `i64` を 1 個持つ動的配列を変数に保存し、検索条件として渡すと、呼び出し元、検索関数、判定関数の 3 か所で合計 24 バイトを使います。[実行試験](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/tests/dynamic_arrays.rs)では、上限を 23 バイトにすると、判定関数に条件を渡す箇所で停止することも確認しています。
+
+### 行と検索条件を借りる
+
+回収対象の商品が一つでも入っている箱のうち、最初と最後の箱を探します。`std:collections::search` の `position_with` と `rposition_with` は、行 `T` と検索条件 `Q` がどちらもレコードのときに使えます。判定関数の型は `fn(borrow T, borrow Q) -> bool` です。[`recall.ceru`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/recall.ceru) の `needs_inspection` は、箱 `Parcel` を一つずつ借りて、毎回同じ回収リスト `Recall` と商品番号を照合します。
+
+```cerune title="recall.ceru"
+import "std:collections" as items;
+import "std:collections::search" as search;
+import "std:option" as opt;
+
+type Parcel {
+    products: [i64]
+}
+type Recall {
+    affected: [i64]
+}
+
+fn needs_inspection(borrow parcel: Parcel, borrow recall: Recall) -> bool {
+    for (code: i64 in borrow parcel.products) {
+        found: = items::position(borrow recall.affected, code);
+        if found != opt::Option::<i64>::None {} {
+            return true;
+        }
+    }
+    return false;
+}
+
+parcels: = [Parcel { products: array_copy([101]) }, Parcel { products: array_copy([203, 110]) }, Parcel { products: array_copy([101, 305]) }];
+recall: = Recall { affected: array_copy([110, 305]) };
+
+print(search::position_with(borrow parcels, borrow recall, fn needs_inspection));
+print(search::rposition_with(borrow parcels, borrow recall, fn needs_inspection));
+```
+
+```sh
+cargo run --locked --bin cerune -- run recall.ceru
+```
+
+```text
+Some{value: 1}
+Some{value: 2}
+```
+
+先頭から探す `position_with` は商品番号 `110` を含む箱の添字 `1` を、末尾から探す `rposition_with` は `305` を含む箱の添字 `2` を返します。
+
+実行コマンドの末尾に `--array-heap-limit 56` を付けてみましょう。箱の中の商品番号 5 件と回収リストの 2 件を `i64` で保存するので、`(5 + 2) × 8 = 56` バイトで両方の検索ができます。
+
+値渡しで試すには、`position_with` と `rposition_with` を `position_by` と `rposition_by` に変えます。両方の呼び出しと `needs_inspection` の引数で、`recall` の前の `borrow` を外します。検索関数と判定関数がそれぞれ 16 バイトの回収リストをコピーします。上限を `56 + 16 × 2 = 88` バイトにすると、同じ添字 `1` と `2` が得られます。
+
+元の例で回収リストを `[501, 502]` に変えると、該当する箱がなくなり、どちらの検索も `None{}` を返します。
 
 ## ハッシュ索引とキーの照合
 
@@ -324,4 +374,4 @@ None{}
 - 各キーは自分自身と等しく、比較の左右を入れ替えても結果が同じになるようにします。`a` と `b`、`b` と `c` が等しければ、`a` と `c` も等しいと判定します。登録時に `same(a, a)` が `false` なら `InvalidKey` が返ります。
 - 文字列には `hash::string_keys()` を使えます。この開発版では UTF-8 の全バイトから 32 ビットの FNV-1a でハッシュ値を求め、文字列の `==` で照合します。
 
-番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/docs/design/collection-hash.ja.md)
+番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/docs/design/collection-hash.ja.md)
