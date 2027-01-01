@@ -11,24 +11,39 @@ const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const table = new URL('../src/components/parcel-limits.json', import.meta.url);
 const { lines, runs } = JSON.parse(readFileSync(table, 'utf8'));
 const transform = 'std:collections::transform';
+const checkFile = 'parcel_check.ceru';
 
 function example(locale) {
   const url = new URL(`../src/content/docs/${locale}paradigms/compare.mdx`, import.meta.url);
   const page = readFileSync(url, 'utf8').replaceAll('\r\n', '\n');
   const blocks = [...page.matchAll(/^```([^\n]*)\n([\s\S]*?)^```$/gm)];
-  const filters = blocks.filter(([, info]) => info === 'cerune title="parcel_types.ceru"');
-  assert.equal(filters.length, 1, url.pathname);
+  function listing(file) {
+    const matches = blocks.filter(([, info]) => info === `cerune title="${file}"`);
+    assert.equal(matches.length, 1, `Expected one ${file} in ${url.pathname}`);
+    return matches[0];
+  }
+  const checked = listing(checkFile);
   const command = tail => blocks.findIndex(([, info, text]) =>
     info === 'sh' && text === `cargo run --locked --bin cerune -- run-vm ${tail}\n`);
+  const checkCommand = command(`${checkFile} --array-heap-limit 0`);
+  assert.equal(checkCommand, blocks.indexOf(checked) + 1, `Expected command after ${checkFile} in ${url.pathname}`);
+  const output = blocks[checkCommand + 1];
+  assert.equal(output?.[1], 'text', `Expected output after the command in ${url.pathname}`);
   const index = command('examples/parcel_columns.ceru --array-heap-limit 40');
   assert.ok(index >= 0, url.pathname);
   assert.equal(blocks[index + 1]?.[1], 'text', url.pathname);
   assert.ok(command('parcel_value.ceru --array-heap-limit 56') >= 0, url.pathname);
-  return { filter: filters[0][2], columns: blocks[index + 1][2] };
+  return {
+    filter: listing('parcel_types.ceru')[2],
+    columns: blocks[index + 1][2],
+    checked: { source: checked[2], stdout: output[2] },
+  };
 }
 
-const { filter, columns } = example('');
-assert.deepEqual(example('en/'), { filter, columns });
+const examples = example('');
+assert.deepEqual(example('en/'), examples, 'The parcel examples differ between Japanese and English');
+const { filter, columns, checked } = examples;
+assert.equal(checked.stdout, '500\n550\n-20\nErr{error: -20}\nOk{value: 100}\n', checkFile);
 assert.deepEqual(runs.map(r => r.from), [0, 8, 24, 48]);
 assert.deepEqual(runs.map(r => r.filled), [0, 1, 3, 6]);
 const cwd = mkdtempSync(join(tmpdir(), 'cerune-parcels-'));
@@ -100,8 +115,12 @@ function checkFilter(route, files, limit) {
   assert.equal(predicates(calls.slice(split + 1)), row.checks, label);
 }
 
+function fromCheckout(path) {
+  return readFileSync(join(sourceDir, path), 'utf8').replaceAll('\r\n', '\n');
+}
+
 function checkFolds() {
-  const input = readFileSync(join(sourceDir, 'examples/parcel_columns.ceru'), 'utf8').replaceAll('\r\n', '\n');
+  const input = fromCheckout('examples/parcel_columns.ceru');
   const byValue = input.replace('fold_rows', 'fold').replace('borrow batch: Batch', 'batch: Batch');
   for (const [file, text, limit, name, expression] of [
     ['parcel_columns.ceru', input, 40, 'parcel_columns.ceru', 'array_copy([250, 250])'],
@@ -136,14 +155,71 @@ function checkFolds() {
   }
 }
 
+function checkTryFoldExamples() {
+  const shape = 'shape_product.ceru';
+  const chain = 'layer_chain.ceru';
+  writeFileSync(join(cwd, shape), fromCheckout(`examples/${shape}`));
+  const files = sources(chain, fromCheckout(`examples/${chain}`));
+  const counts = fromCheckout('tests/fixtures/dynamic-arrays/shape-product.stdout');
+  const connections = fromCheckout('tests/fixtures/dynamic-arrays/layer-chain.stdout');
+  for (const route of routes) {
+    const shapeArgs = argsFor(route, shape, 0);
+    const calls = traceCalls(shapeArgs, { status: 0, stdout: counts, stderr: '' });
+    // Count inspected axes and multiplications for each call to element_count.
+    const visits = [];
+    for (const name of calls) {
+      if (name.endsWith('_element_count')) visits.push([0, 0]);
+      if (name.endsWith('_inspect')) visits.at(-1)[0]++;
+      if (name.endsWith('_multiply')) visits.at(-1)[1]++;
+    }
+    assert.deepEqual(visits, [[2, 2], [0, 0], [3, 0], [4, 0], [4, 3]], shapeArgs.join(' '));
+
+    // Borrowed layers use all 216 bytes for the 27 input parameters.
+    const args = argsFor(route, chain, 216);
+    const layers = traceCalls(args, { status: 0, stdout: connections, stderr: '' });
+    assert.equal(layers.filter(fn => fn.endsWith('_connect')).length, 4, args.join(' '));
+    const low = argsFor(route, chain, 215);
+    const stop = run(low);
+    assert.equal(stop.stdout, '', low.join(' '));
+    checkStop(stop, files, chain, 'array_repeat::<f64>(0.0, 3 * 1 + 1)', low.join(' '));
+  }
+}
+
+function checkParcelTotals() {
+  const corrected = checked.source.replace('-20', '20');
+  assert.notEqual(corrected, checked.source, checkFile);
+  for (const [source, stdout, visits] of [
+    [checked.source, checked.stdout, 3],
+    [corrected, '500\n550\n20\n480\nOk{value: 1650}\nOk{value: 100}\n', 4],
+  ]) {
+    writeFileSync(join(cwd, checkFile), source);
+    for (const route of routes) {
+      const args = argsFor(route, checkFile, 0);
+      const expected = { status: 0, stdout, stderr: '' };
+      assert.deepEqual(run(args), expected, args.join(' '));
+      const calls = traceCalls(args, expected);
+      assert.equal(calls.filter(fn => fn.endsWith('_try_fold')).length, 2, args.join(' '));
+      assert.equal(calls.filter(fn => fn.endsWith('_add_mass')).length, visits, args.join(' '));
+    }
+  }
+}
+
 try {
+  checkParcelTotals();
   const files = sources('parcel_types.ceru', filter);
   for (const route of routes) {
     for (let limit = 0; limit <= 48; limit++) checkFilter(route, files, limit);
   }
-  if (sourceDir) checkFolds();
+  if (sourceDir) {
+    checkFolds();
+    checkTryFoldExamples();
+  }
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }
 console.log('Verified 49 array limits on four routes and the predicate calls in all four diagram states.');
-if (sourceDir) console.log('Verified borrowed and by-value rows at 39, 40, 55 and 56 bytes, equal columns and a length mismatch on four routes.');
+console.log('Verified the first error, corrected weight and empty slice in parcel_check.ceru on four routes.');
+if (sourceDir) {
+  console.log('Verified borrowed and by-value rows at 39, 40, 55 and 56 bytes, equal columns and a length mismatch on four routes.');
+  console.log('Verified shape_product.ceru at 0 bytes and layer_chain.ceru at 215 and 216 bytes on four routes.');
+}

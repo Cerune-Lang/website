@@ -26,11 +26,11 @@ Both approaches call the predicate `heavy` five times when they finish all five 
 
 The `--array-heap-limit` option sets a byte limit on storage in use at the same time for dynamic array elements. This includes reserved slots. The `count_heavy` function borrows a fixed array, so it prints `3` even with a limit of zero. Next, `filter` starts storing weights in a dynamic array.
 
-The diagram uses the output and stop locations from [the parcel example on the development build](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/parcel_types.ceru) to show which weights the program could store. Switch between 47 and 48 bytes. A dash means the slot has yet to be allocated.
+The diagram uses the output and stop locations from [the parcel example on the development build](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/parcel_types.ceru) to show which weights the program could store. Switch between 47 and 48 bytes. A dash means the slot has yet to be allocated.
 
 <ParcelLimits en />
 
-Each `i64` takes 8 bytes here. [This version of `filter`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_transform.ceru#L57-L72) reserves one slot for the first match and grows the work array to three slots for the next one. During the copy, the three slots in the work array and three in the return value must coexist. That takes `(3 + 3) × 8 = 48` bytes.
+Each `i64` takes 8 bytes here. [This version of `filter`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/src/standard/collections_transform.ceru#L57-L72) reserves one slot for the first match and grows the work array to three slots for the next one. During the copy, the three slots in the work array and three in the return value must coexist. That takes `(3 + 3) × 8 = 48` bytes.
 
 The 48-byte diagram shows the arrays just after the copy. When the function returns, it frees the work array, leaving 24 bytes of elements in `selected`.
 
@@ -97,7 +97,7 @@ To compare execution times, see the [measurements for the same parcels](/en/exam
 
 ## Weighing boxes by row and by column
 
-In [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/parcel_columns.ceru) from the v0.14.0 development build, five boxes are packed in three groups. Start with 100 g for the outer crate and add the weight of each group.
+In [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/parcel_columns.ceru) from the v0.14.0 development build, five boxes are packed in three groups. Start with 100 g for the outer crate and add the weight of each group.
 
 | Group | Individual weights (g) | Box count `u8` | Weight per box `i64` (g) | Total with crate (g) |
 | --- | --- | --- | --- | --- |
@@ -126,3 +126,44 @@ To pass each row by value, copy the example to `parcel_value.ceru` next to `Carg
 ```sh
 cargo run --locked --bin cerune -- run-vm parcel_value.ceru --array-heap-limit 56
 ```
+
+## Early exit from a fold
+
+Suppose the first negative weight should end the tally and tell you which value was invalid. In the v0.14.0 development build, [`try_fold`](/en/reference/collections/#returning-the-first-error) lets the step function return either the next total in `Ok` or the offending value in `Err`.
+
+Start with 100 g for the outer box. Each call to `add_mass` prints the weight it examines, so you can see exactly how far the tally gets.
+
+```cerune title="parcel_check.ceru"
+import "std:collections::transform" as transform;
+import "std:result" as res;
+
+type Total = res::Result<i64, i64>;
+
+fn add_mass(total: i64, grams: i64) -> Total {
+    print(grams);
+    if grams < 0 {
+        return Total::Err { error: grams };
+    }
+    return Total::Ok { value: total + grams };
+}
+
+weights: = [500, 550, -20, 480];
+print(transform::try_fold(borrow weights, 100, fn add_mass));
+print(transform::try_fold(borrow weights[0 .. 0], 100, fn add_mass));
+```
+
+```sh
+cargo run --locked --bin cerune -- run-vm parcel_check.ceru --array-heap-limit 0
+```
+
+```text
+500
+550
+-20
+Err{error: -20}
+Ok{value: 100}
+```
+
+The first fold returns `Err` at `-20`, before reaching `480`. The caller continues with a second fold. Its slice is empty, so the result is `Ok` with the initial value of `100`.
+
+Change `-20` to `20`. The step now prints all four weights, and the total is `1650` g. For rows that contain arrays of weights, see [how to borrow a row in a step function](/en/types/functions/#inferring-the-error-type-from-the-return-type).

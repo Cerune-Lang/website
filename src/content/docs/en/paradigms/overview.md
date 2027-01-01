@@ -71,14 +71,14 @@ This procedure uses an imperative loop. To vary the test from one call to the ne
 
 ## Five ways to total stock movements
 
-Count the movements and add the changes for each warehouse. A receipt adds stock and a shipment removes it. In the [shared input](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/inventory/stock.ceru), warehouse 10 received four items, shipped three and then received eight.
+Count the movements and add the changes for each warehouse. A receipt adds stock and a shipment removes it. In the [shared input](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/inventory/stock.ceru), warehouse 10 received four items, shipped three and then received eight.
 
 | Movement number | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Warehouse | 10 | 4 | 12 | 10 | 12 | 10 |
 | Change | +4 | +1 | +2 | −3 | −2 | +8 |
 
-Use the **v0.14.0 development source** that includes the [inventory project](https://github.com/Cerune-Lang/Cerune/tree/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/inventory). From the directory containing `Cargo.toml`, try `fold` first. It passes the count and running total from one row to the next.
+Use the **v0.14.0 development source** that includes the [inventory project](https://github.com/Cerune-Lang/Cerune/tree/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/inventory). From the directory containing `Cargo.toml`, try `fold` first. It passes the count and running total from one row to the next.
 
 ```sh
 cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-heap-limit 0
@@ -95,11 +95,11 @@ Each line shows the warehouse number, whether it appears in the records and the 
 
 | Example | How it gets a total of 9 for warehouse 10 |
 | --- | --- |
-| [Loop](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/inventory/loop.ceru) | Call `stock::record(total, row.change)` on rows 1, 4 and 6 to bring the total to 4, 1 and 9. |
-| [Value-first calls](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/inventory/receiver.ceru) | Use `total.stock::record(row.change)` to pass `total` as the first argument to the same function. |
-| [Pass a function to `fold`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/inventory/fold.ceru) | Call `step` six times. It captures warehouse number 10 and adds each matching change. |
-| [One array per column](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/inventory/columns.ceru) | Scan the warehouse column and read only indices 0, 3 and 5 from the changes. |
-| [Select rows with `filter`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/inventory/filter.ceru) | Test all six rows before adding the three matching changes in order. |
+| [Loop](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/inventory/loop.ceru) | Call `stock::record(total, row.change)` on rows 1, 4 and 6 to bring the total to 4, 1 and 9. |
+| [Value-first calls](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/inventory/receiver.ceru) | Use `total.stock::record(row.change)` to pass `total` as the first argument to the same function. |
+| [Pass a function to `fold`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/inventory/fold.ceru) | Call `step` six times. It captures warehouse number 10 and adds each matching change. |
+| [One array per column](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/inventory/columns.ceru) | Scan the warehouse column and read only indices 0, 3 and 5 from the changes. |
+| [Select rows with `filter`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/inventory/filter.ceru) | Test all six rows before adding the three matching changes in order. |
 
 Run the five programs on four executors to check that each prints the same four lines.
 
@@ -107,17 +107,21 @@ Run the five programs on four executors to check that each prints the same four 
 cargo run --locked --bin cerune -- project test --manifest examples/inventory/Cerune.toml --tests examples/inventory/Cerune.test.toml --allow-read examples/inventory
 ```
 
-`fold` borrows a fixed array, so it can compute the total with a dynamic array limit of zero bytes. Use `filter` if you want to display the selected rows later. For warehouse 10, the three working rows and three return rows take 16 bytes each, or 96 bytes together. The [traces and measurements for all five examples](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/docs/design/inventory-paradigms.en.md) show that across the four queries `filter` stores six rows and copies six rows on return.
+`fold` borrows a fixed array, so it can compute the total with a dynamic array limit of zero bytes. Use `filter` if you want to display the selected rows later. For warehouse 10, the three working rows and three return rows take 16 bytes each, or 96 bytes together. The [traces and measurements for all five examples](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/docs/design/inventory-paradigms.en.md) show that across the four queries `filter` stores six rows and copies six rows on return.
 
 ## Compilation and execution time
 
-The four warehouse queries give the same answers whether you build from source each time or reuse a prepared program. Which costs matter depends on how you plan to run them.
+The four warehouse queries give the same answers whether you build from source each time or reuse a compiled program. Which costs matter depends on how you plan to run them.
+
+The `measure` and `summary` modes use these labels in their CSV files.
 
 | Question | Measurements |
 | --- | --- |
 | How does preparation vary across the five programs? | `build` reports loading, type checking and generation of intermediate representations. |
-| How long does a prepared program take to run? | `run` includes the executor’s checks and the time to produce the output string. |
+| How long does the compiled program take to run? | `run` includes the executor’s checks and the time to produce the output string. |
 | How long does it take to build the program and run all four queries once? | `total` adds the build steps for the selected route to its execution time. The VM uses bytecode generated directly from HIR. |
+
+When you pass the output of `measure` to `summary`, the `total` rows include the time to prepare and run each program in the same trial.
 
 In the development checkout, run this command to verify the SSA transformation records and the output for programs written with braces and with indentation.
 
@@ -125,7 +129,22 @@ In the development checkout, run this command to verify the SSA transformation r
 cargo run --locked --release --example inventory_stages -- check
 ```
 
-For example, the `copies` column reports how many copy instructions the optimizer removed. For `loop` it removes 183. Before execution, the SSA executor checks the mapping to the original instructions by replaying the transformation. The [benchmark instructions and sample measurements](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/experiments/timing/inventory_stages/README.en.md) show how to time validation on its own and execution including validation.
+In the output of `check`, the `copies` column counts the copy instructions the optimizer removes. For `loop`, it removes 183 of 527 instructions. Do fewer instructions make this program faster?
+
+The SSA executor replays copy elimination to verify the transformed program. For repeated runs of the same SSA, the Rust API lets you validate it once with `ssa_executor::prepare`. The benchmark’s `validation` mode times three operations independently. It measures validation alone, a run that includes validation and a new run of an already validated program.
+
+```sh
+cargo run --locked --release --example inventory_stages -- validation | cargo run --locked --release --example inventory_stages -- summary
+```
+
+The three columns use the `validate`, `run` and `prepared` rows in the `phase` column, in that order. We ran the pipeline three times, took the middle of the three `median_ns` values for each cell and divided by one million to convert nanoseconds to milliseconds.
+
+| Sample timings for `loop` | Validation only | Validate and run | Run after validation |
+| --- | ---: | ---: | ---: |
+| Original SSA | 0.629 ms | 1.010 ms | 0.393 ms |
+| After copy elimination | 0.892 ms | 1.240 ms | 0.314 ms |
+
+In this example, removing copies made repeated execution faster and checking the transformation took longer. The CLI validates on every `run-mir --ssa` invocation. See the [inventory benchmark](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/experiments/timing/inventory_stages/README.en.md#validation-and-repeated-execution-measurements) for the test environment and how the results were summarized.
 
 ## Rules for types and syntax
 
