@@ -156,21 +156,19 @@ Full{}
 
 ## 検索時の行の借用とコピー
 
-**v0.14.0 開発版**で[引数を借りる関数値](/reference/development/#引数を借りる関数値)を使うと、検索条件を呼び出し側で選び、各行の配列を元の場所で読めます。
+**v0.14.0 開発版**で、品物が 3 個以上入った最初の荷物を探します。荷物 1 件を `Parcel` の 1 行で表し、品物ごとの重さを `weights` に入れます。[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って、`find_parcel.ceru` を `Cargo.toml` と同じ場所に保存します。
 
-品物が 3 個以上入った最初の荷物を探します。ここで定義する `find` は、条件を判定する関数に 1 行ずつ渡します。[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って、`search_rows.ceru` を `Cargo.toml` と同じ場所に保存します。
-
-```cerune title="search_rows.ceru"
+```cerune title="find_parcel.ceru"
 type Parcel { weights: [i64] }
 
-fn at_least_three(borrow part: [Parcel]) -> bool {
-    return array_len(part[0].weights) >= 3;
+fn at_least_three(borrow parcel: Parcel) -> bool {
+    return array_len(parcel.weights) >= 3;
 }
 
-fn find<T: Record>(borrow rows: [T], test: fn(borrow [T]) -> bool) -> i64 {
+fn find<T: Record>(borrow rows: [T], test: fn(borrow T) -> bool) -> i64 {
     mut i: i64 = 0;
     while i < array_len(rows) {
-        if invoke(test, borrow rows[i .. i + 1]) { return i; }
+        if invoke(test, borrow rows[i]) { return i; }
         i = i + 1;
     }
     return -1;
@@ -184,26 +182,67 @@ print(find(borrow parcels, fn at_least_three));
 ```
 
 ```sh
-cargo run --locked --bin cerune -- run search_rows.ceru
+cargo run --locked --bin cerune -- run find_parcel.ceru
 ```
 
 ```text
 1
 ```
 
-`rows[i .. i + 1]` に含まれるのは添字 `i` の行だけです。`at_least_three` から見ると毎回 `part[0]` です。2 件目が条件に合うので、`find` は元の配列での添字 `1` を返します。一致する荷物がなければ `-1` を返します。
+`find` の引数 `test` は、[1 行を借りて判定する関数値](/reference/development/#引数を借りる関数値)です。ここでは `T` が `Parcel` なので、`borrow rows[i]` で `at_least_three` に荷物を 1 件ずつ渡せます。2 件目の `weights` に重さが 3 件あるので、`find` は添字 `1` を返します。条件を `>= 4` に変えると、該当する荷物がなくなり、`-1` が返ります。
+
+判定する関数がスライスを受け取る場合は、`test` の型を `fn(borrow [T]) -> bool` にして、`borrow rows[i .. i + 1]` で 1 行分を渡せます。引数を `borrow part: [Parcel]` とすると、`part[0].weights` で同じ荷物の重さを読めます。
 
 ### 配列に必要な容量
 
-実行コマンドの末尾に `--array-heap-limit 32` を付けてみましょう。重さ 4 件の保存に使う 32 バイトで検索できます。次の 3 か所をまとめて書き換えると、1 行をコピーしてから判定する例になります。
+実行コマンドの末尾に `--array-heap-limit 32` を付けてみましょう。`borrow rows[i]` で元の配列を読めるので、重さ 4 件を保存する `4 × 8 = 32` バイトで検索できます。`while` の中の `if` 文を次の 2 行に書き換えてみましょう。
 
-| 変更する箇所 | 書き換え後 |
-| --- | --- |
-| `at_least_three` の引数と式 | `borrow parcel: Parcel` と `array_len(parcel.weights) >= 3` |
-| `find` の引数 `test` の型 | `fn(borrow T) -> bool` |
-| `while` の中の `if` 文 | `row: = rows[i];` の次に `if invoke(test, borrow row) { return i; }` |
+```cerune title="find"
+row: = rows[i];
+if invoke(test, borrow row) { return i; }
+```
 
-この書き方では、2 件目を `rows[i]` で取り出すときに重さ 3 件をコピーします。元の 32 バイトに 24 バイトが加わり、上限が 55 ならこの式で停止し、56 なら同じ `1` を表示します。
+`row: = rows[i];` で重さの配列もコピーし、`borrow row` でそのコピーを借ります。1 件目のコピーはその回の繰り返しが終わると解放されます。2 件目を取り出すときは元の 32 バイトに `3 × 8 = 24` バイトが加わります。上限が 55 なら `rows[i]` で停止し、56 なら同じ `1` を表示します。
+
+### 判定関数と検索の向き
+
+`std:collections::search` では、`position_by` は先頭から、`rposition_by` は末尾から調べます。最初に条件に合った行の添字を `Some` に入れて返します。どちらも、借りた範囲の先頭が添字 `0` です。
+
+判定関数の型は `fn(borrow T, Q) -> bool` です。行 `T` を借り、検索条件 `Q` を値で受け取ります。条件を表す式は探索の前に 1 回評価します。空の範囲では判定関数を呼ぶ回数は 0 回で、結果は `None{}` です。次の例では、荷物に入っている品物の最小個数を検索条件にします。以下を `search_rows.ceru` に保存します。
+
+```cerune title="search_rows.ceru"
+import "std:collections::search" as search;
+
+type Parcel {
+    weights: [i64]
+}
+
+fn contains_at_least(borrow parcel: Parcel, count: i64) -> bool {
+    return array_len(parcel.weights) >= count;
+}
+
+parcels: = [Parcel { weights: array_copy([500]) }, Parcel { weights: array_copy([300, 200, 400]) }];
+
+print(search::position_by(borrow parcels, 3, fn contains_at_least));
+print(search::position_by(borrow parcels, 1, fn contains_at_least));
+print(search::rposition_by(borrow parcels, 1, fn contains_at_least));
+print(search::position_by(borrow parcels, 4, fn contains_at_least));
+```
+
+```sh
+cargo run --locked --bin cerune -- run search_rows.ceru
+```
+
+```text
+Some{value: 1}
+Some{value: 0}
+Some{value: 1}
+None{}
+```
+
+3 個以上入った荷物は添字 `1` の 1 件です。1 個以上なら両方が条件に合うので、先頭から探すと `0`、末尾から探すと `1` です。4 個以上の荷物はなく、結果は `None{}` です。この 4 回の検索も `--array-heap-limit 32` で実行できます。
+
+条件に動的配列を含めた場合、判定関数を呼ぶたびにその配列をコピーします。たとえば `i64` を 1 個持つ動的配列を変数に保存し、検索条件として渡すと、呼び出し元、検索関数、判定関数の 3 か所で合計 24 バイトを使います。[実行試験](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/tests/dynamic_arrays.rs)では、上限を 23 バイトにすると、判定関数に条件を渡す箇所で停止することも確認しています。
 
 ## ハッシュ索引とキーの照合
 
@@ -285,4 +324,4 @@ None{}
 - 各キーは自分自身と等しく、比較の左右を入れ替えても結果が同じになるようにします。`a` と `b`、`b` と `c` が等しければ、`a` と `c` も等しいと判定します。登録時に `same(a, a)` が `false` なら `InvalidKey` が返ります。
 - 文字列には `hash::string_keys()` を使えます。この開発版では UTF-8 の全バイトから 32 ビットの FNV-1a でハッシュ値を求め、文字列の `==` で照合します。
 
-番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/docs/design/collection-hash.ja.md)
+番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/docs/design/collection-hash.ja.md)
