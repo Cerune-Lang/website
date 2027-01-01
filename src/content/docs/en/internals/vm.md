@@ -24,6 +24,7 @@ Bytecode holds the entry and function instruction sequences, type and slot infor
 | --- | --- |
 | `PushInteger` / `PushString` | Place values on the evaluation stack |
 | `Load` / `Store` / `Assign` | Read, initialize, or reassign a local slot |
+| `Construct` / `FieldGet` | Build a value such as a named product or extract one of its fields |
 | `Call` / `Return` | Invoke a function and return to the caller |
 | `JumpIfFalse` / `Jump` | Select control-flow destinations for branches and loops |
 | `Add` / `Divide` etc. | Perform typed arithmetic with the required checks |
@@ -40,6 +41,38 @@ The VM maintains a **program counter (PC)**, an **evaluation stack** for express
 Calling a function creates a frame containing its parameters and local values. Arguments go into the parameter slots and `Return` passes the result back to the caller. Slot definitions retain type and mutability information. Invalid assignments and reads before initialization are errors.
 
 A program starts with top-level executable statements or an explicit parameterless `main`. The compiler inserts the call to an explicit `main` and the final `Halt` as synthetic instructions.
+
+## Field access and update expressions
+
+An [update expression](/en/reference/product-types/#expression-evaluation-order) evaluates the base value first, then evaluates the replacement expressions in source order. Save the [parcel example](/en/paradigms/objects/#value-updates-and-copies) as `style_parcel.ceru` to see how `pack` adds 50 g of packaging to a 500 g parcel.
+
+```sh
+cerune emit-bytecode style_parcel.ceru
+cerune run-vm style_parcel.ceru --array-heap-limit 0
+```
+
+The expression in `pack` is `Parcel { ..parcel, grams: parcel.grams + extra }`. In v0.13.0, the instruction listing for `pack` starts with two consecutive `load 0` instructions.
+
+```text title="pack"
+0000  load 0        ; parcel
+0001  load 0        ; parcel
+0002  field.get %Parcel@0.%grams@1
+0003  load 1        ; extra
+0004  add.i64
+0005  construct.from_base %Parcel@0 [%grams@1:explicit]
+0006  return.value
+```
+
+| Instructions | What happens on the evaluation stack |
+| --- | --- |
+| `0000` | Push the base value for `..parcel`. The parcel has ID 42 and weighs 500 g. |
+| `0001` to `0002` | Load the same parcel again and extract 500 from its `grams` field. The base value remains below it. |
+| `0003` to `0004` | Push 50 from `extra` and add it to 500 to get 550. |
+| `0005` to `0006` | Build and return a parcel that keeps ID 42 from the base and weighs 550 g. |
+
+The `run-vm` command prints `(42, 500, false)` followed by `(42, 550, true)`. The original weight stays intact. Only the packed parcel exceeds 500 g. The program uses no dynamic arrays, so it runs with a zero-byte array limit.
+
+**v0.14.0 development build**  The [VM](https://github.com/Cerune-Lang/Cerune/blob/0be012d568488021551c621a399e43f9e74e9f8b/src/vm/aggregate.rs) can share the fields of a value across reads. When an update needs to preserve the original, the VM copies the fields for the new value. A [benchmark that reads a shipping manifest 1,600 times](https://github.com/Cerune-Lang/Cerune/blob/0be012d568488021551c621a399e43f9e74e9f8b/experiments/timing/calls.en.md#reading-and-updating-records) shows how sharing affects the number of allocations during execution.
 
 ## Branches and short-circuit evaluation
 
