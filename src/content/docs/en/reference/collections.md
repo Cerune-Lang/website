@@ -242,11 +242,11 @@ None{}
 
 Only the parcel at index `1` has at least three items. Both have at least one item, so searching from the front gives `0` and searching from the back gives `1`. Neither has four items, so the last call returns `None{}`. All four searches fit within `--array-heap-limit 32`.
 
-If the query contains a dynamic array, the predicate receives a copy at every call. A query variable with one `i64` in its dynamic array needs 24 bytes across the caller, the search and the active predicate. The [execution tests](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/tests/dynamic_arrays.rs) also check that a limit of 23 bytes stops execution as the search passes the query to the predicate.
+If the query contains a dynamic array, the predicate receives a copy at every call. A query variable with one `i64` in its dynamic array needs 24 bytes across the caller, the search and the active predicate. The [execution tests](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/tests/dynamic_arrays.rs) also check that a limit of 23 bytes stops execution as the search passes the query to the predicate.
 
 ### Borrowing both the row and the query
 
-Find the first and last parcels that contain at least one recalled product. In `std:collections::search`, use `position_with` and `rposition_with` when both the row `T` and the query `Q` are records. The predicate has type `fn(borrow T, borrow Q) -> bool`. In [`recall.ceru`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/recall.ceru), `needs_inspection` borrows one `Parcel` at a time and checks its product codes against the same `Recall` list.
+Find the first and last parcels that contain at least one recalled product. In `std:collections::search`, use `position_with` and `rposition_with` when both the row `T` and the query `Q` are records. The predicate has type `fn(borrow T, borrow Q) -> bool`. In [`recall.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/recall.ceru), `needs_inspection` borrows one `Parcel` at a time and checks its product codes against the same `Recall` list.
 
 ```cerune title="recall.ceru"
 import "std:collections" as items;
@@ -293,6 +293,23 @@ Append `--array-heap-limit 56` to the command. The parcels hold five product cod
 To pass the query by value, change `position_with` and `rposition_with` to `position_by` and `rposition_by`. Remove `borrow` before `recall` in both calls and in the parameter list of `needs_inspection`. The search and the predicate each make a 16-byte copy of the recall list. Raise the limit to `56 + 16 × 2 = 88` bytes to get the same indices, `1` and `2`.
 
 In the original example, change the recall list to `[501, 502]`. Neither code appears in the parcels, so both searches return `None{}`.
+
+## Aggregating rows and columns
+
+In the v0.14.0 development build, the folds in [`std:collections::transform`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_transform.ceru) start with `initial` and call `step` in input order. The return value of each call becomes the first argument of the next. `A` is the type of this running value.
+
+| Function | Type of `step` | Return value |
+| --- | --- | --- |
+| `fold<T, A>` | `fn(A, T) -> A` | Final value of type `A` |
+| `fold_rows<T: Record, A>` | `fn(A, borrow T) -> A` | Final value of type `A` |
+| `try_zip_fold<L, R, A>` | `fn(A, L, R) -> A` | `Result<A, LengthMismatch>` |
+
+Both `fold` and `fold_rows` borrow the input array. With `fold`, `step` receives each element by value. With `fold_rows`, it borrows one record at a time. Both return the initial value for an empty slice. The [box weight example](/en/paradigms/compare/#weighing-boxes-by-row-and-by-column) shows how much space a copy takes when a row contains a dynamic array.
+
+`try_zip_fold` borrows two columns and passes elements at matching indices by value. The columns can have [different element types](/en/types/functions/#type-parameters-and-type-arguments). Import `std:result` as `res` and `std:collections::transform` as `transform` to name the [`Result`](/en/reference/results/) type in the box weight example as `res::Result<i64, transform::LengthMismatch>`.
+
+- For equal lengths, `Ok` holds the final value in `value`. If both slices are empty, this is the initial value.
+- For unequal lengths, `Err` holds a `LengthMismatch` in `error`. Its `left_len` and `right_len` fields give the two slice lengths as `i64` values. Cerune evaluates the argument expressions, including the slice bounds and initial value, before the call. The fold makes zero calls to `step`.
 
 ## Hash indexes and key equality
 
@@ -374,4 +391,4 @@ The call `hash::keys(fn hash_id, fn same)` pairs a function that computes a `u64
 - Each key must equal itself, and reversing the two arguments must give the same answer. If `a` equals `b` and `b` equals `c`, then `a` must equal `c`. Insertion returns `InvalidKey` if `same(a, a)` is `false`.
 - For strings, use `hash::string_keys()`. This development build computes 32-bit FNV-1a over all UTF-8 bytes and compares strings with `==`.
 
-For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/docs/design/collection-hash.en.md).
+For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/docs/design/collection-hash.en.md).

@@ -96,6 +96,6 @@ Replace the function body in `fail.ceru` with these four lines and repeat both `
 | `price(4)` | The condition is false. Execution reaches the final `return`. | Prints `14`. |
 | `price(0)` | The condition is true. Execution reaches the division inside the `if`. | Stops with `code=division-by-zero node=5 bytes=65..70`. |
 
-The division instruction is present for both inputs. Only `price(0)` reaches it and stops. We have checked which calculation was eliminated and whether the output and failure locations stayed the same. To find out whether the program runs faster, measure execution time with the same input and under the same conditions.
+The division instruction is present for both inputs. Only `price(0)` reaches it and stops. We have checked which calculation was eliminated and whether the output and failure locations stayed the same. To compare timings, keep the inputs and conditions the same. The [inventory benchmark](/en/paradigms/overview/#compilation-and-execution-time) measures the cost of pre-execution checks alongside the number of instructions removed.
 
 Next, use [code generation](/en/how/code-generation/) to compare assembly for two targets using the original `price.ceru`.

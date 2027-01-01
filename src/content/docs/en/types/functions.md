@@ -41,6 +41,8 @@ A **type parameter** such as `T` stands for a type in a declaration. The type su
 - To supply type arguments explicitly, list them in declaration order inside `::<...>`. The compiler [specializes the function](/en/internals/components/#generics) and checks its body for each combination of types in use.
 - [Type constraints](/en/reference/generics/) apply to inferred and explicit types alike. Use `T: Integer` for integers, `T: Float` for floating-point types or `T: Number` for either. In the v0.14.0 development build, [`T: Record`](/en/reference/generics/#the-record-constraint) accepts named product types.
 
+In the v0.14.0 development build, [`try_zip_fold<L, R, A>`](/en/reference/collections/#aggregating-rows-and-columns) can infer `L` and `R` from the two columns and `A` from the initial value. In the [box weight example](/en/paradigms/compare/#weighing-boxes-by-row-and-by-column), the box count is a `u8`, while the weight per box and the running total are both `i64`. The function `weigh_group` takes the running total first, then the count and weight per box. Its type `fn(A, L, R) -> A` becomes `fn(i64, u8, i64) -> i64`.
+
 ## Predicates and type argument inference
 
 The function `both` checks whether two values pass the same test. The types of `first` and `second` must match the input type of the predicate `test`. All three positions use `T`. Save the code as `types_functions.ceru` and run it with Cerune v0.13.0.

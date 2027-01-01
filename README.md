@@ -83,11 +83,11 @@ After editing a compiler excerpt, compare it with the corresponding `emit-` comm
 
 ### Check the development examples
 
-The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler at the [commit used for the development examples](src/content/docs/en/examples/preview.md#run-the-development-compiler-from-source). Check that the checkout contains `examples/recall.ceru` and that `cerune --help` lists `repl syntax show`. From the website root, pass the executable to both checks.
+The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler at the [commit used for the development examples](src/content/docs/en/examples/preview.md#run-the-development-compiler-from-source). Check that the checkout contains `examples/parcel_columns.ceru` and that `cerune --help` lists `repl syntax show`. From the website root, pass the executable to both checks.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
-node scripts/check-parcels.mjs /path/to/cerune
+node scripts/check-parcels.mjs /path/to/cerune /path/to/Cerune-source
 ```
 
 [Profile checks](scripts/check-profiles.mjs) verify that the listings match and `fmt` agrees with `project fmt`. For all 243 combinations, the checks format each result again and run the program. This example yields 48 distinct versions of the source. They also apply the settings from the project walkthrough and run `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
@@ -105,7 +105,7 @@ The profile script also runs the following examples.
 - It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#maps-and-sets) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
 - It runs [`warehouse_counts.ceru`](https://cerune.hokutaka.dev/en/reference/collections/#hash-indexes-and-key-equality) on the same four routes, checking insertion order, search slots, hash collisions, a full table and rejection of a key that fails its own equality test.
 
-[Parcel checks](scripts/check-parcels.mjs) run the [memory comparison](https://cerune.hokutaka.dev/en/paradigms/compare/) at every array limit from 0 through 48 bytes on all four routes. They compare output and stop locations with the [diagram data](src/components/parcel-limits.json) and use a trace for each state to verify the number of predicate calls. Recheck the linked lines in `collections_transform.ceru` when updating the compiler revision.
+[Parcel checks](scripts/check-parcels.mjs) run the [memory comparison](https://cerune.hokutaka.dev/en/paradigms/compare/) at every array limit from 0 through 48 bytes on all four routes. They compare output and stop locations with the [diagram data](src/components/parcel-limits.json) and use a trace for each state to verify the number of predicate calls. The script uses `emit-sources` to locate the expression that stopped in the compiler’s copy of `collections_transform.ceru`. With the optional second argument, it also reads `examples/parcel_columns.ceru` from that checkout, compares the borrowed and by-value versions at 39, 40, 55 and 56 bytes, and checks that a length mismatch returns both lengths before the first call to the combining function.
 
 The site build itself only needs Node.js and npm.
 

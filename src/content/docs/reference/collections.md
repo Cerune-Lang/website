@@ -242,11 +242,11 @@ None{}
 
 3 個以上入った荷物は添字 `1` の 1 件です。1 個以上なら両方が条件に合うので、先頭から探すと `0`、末尾から探すと `1` です。4 個以上の荷物はなく、結果は `None{}` です。この 4 回の検索も `--array-heap-limit 32` で実行できます。
 
-条件に動的配列を含めた場合、判定関数を呼ぶたびにその配列をコピーします。たとえば `i64` を 1 個持つ動的配列を変数に保存し、検索条件として渡すと、呼び出し元、検索関数、判定関数の 3 か所で合計 24 バイトを使います。[実行試験](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/tests/dynamic_arrays.rs)では、上限を 23 バイトにすると、判定関数に条件を渡す箇所で停止することも確認しています。
+条件に動的配列を含めた場合、判定関数を呼ぶたびにその配列をコピーします。たとえば `i64` を 1 個持つ動的配列を変数に保存し、検索条件として渡すと、呼び出し元、検索関数、判定関数の 3 か所で合計 24 バイトを使います。[実行試験](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/tests/dynamic_arrays.rs)では、上限を 23 バイトにすると、判定関数に条件を渡す箇所で停止することも確認しています。
 
 ### 行と検索条件を借りる
 
-回収対象の商品が一つでも入っている箱のうち、最初と最後の箱を探します。`std:collections::search` の `position_with` と `rposition_with` は、行 `T` と検索条件 `Q` がどちらもレコードのときに使えます。判定関数の型は `fn(borrow T, borrow Q) -> bool` です。[`recall.ceru`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/recall.ceru) の `needs_inspection` は、箱 `Parcel` を一つずつ借りて、毎回同じ回収リスト `Recall` と商品番号を照合します。
+回収対象の商品が一つでも入っている箱のうち、最初と最後の箱を探します。`std:collections::search` の `position_with` と `rposition_with` は、行 `T` と検索条件 `Q` がどちらもレコードのときに使えます。判定関数の型は `fn(borrow T, borrow Q) -> bool` です。[`recall.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/recall.ceru) の `needs_inspection` は、箱 `Parcel` を一つずつ借りて、毎回同じ回収リスト `Recall` と商品番号を照合します。
 
 ```cerune title="recall.ceru"
 import "std:collections" as items;
@@ -293,6 +293,23 @@ Some{value: 2}
 値渡しで試すには、`position_with` と `rposition_with` を `position_by` と `rposition_by` に変えます。両方の呼び出しと `needs_inspection` の引数で、`recall` の前の `borrow` を外します。検索関数と判定関数がそれぞれ 16 バイトの回収リストをコピーします。上限を `56 + 16 × 2 = 88` バイトにすると、同じ添字 `1` と `2` が得られます。
 
 元の例で回収リストを `[501, 502]` に変えると、該当する箱がなくなり、どちらの検索も `None{}` を返します。
+
+## 行と列の集計
+
+v0.14.0 開発版の [`std:collections::transform`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_transform.ceru) では、初期値 `initial` から始め、先頭から順に `step` を呼んで集計します。`step` が返す値が、次の呼び出しの第 1 引数になります。`A` はこの値の型です。
+
+| 関数 | `step` の型 | 戻り値 |
+| --- | --- | --- |
+| `fold<T, A>` | `fn(A, T) -> A` | 集計値 `A` |
+| `fold_rows<T: Record, A>` | `fn(A, borrow T) -> A` | 集計値 `A` |
+| `try_zip_fold<L, R, A>` | `fn(A, L, R) -> A` | `Result<A, LengthMismatch>` |
+
+`fold` と `fold_rows` はどちらも入力の配列を借ります。`fold` では `step` が要素を値で受け取り、`fold_rows` ではレコードを 1 行ずつ借ります。空の範囲を渡すと、どちらも初期値を返します。[箱の重さを集計する例](/paradigms/compare/#行と列から重さを求める)で、行に動的配列があるときのコピーに必要な容量を比較できます。
+
+`try_zip_fold` は 2 列を借り、同じ添字の要素を値で渡します。左右の列には[異なる型](/types/functions/#型パラメーターと型引数)を使えます。`std:result` を `res`、`std:collections::transform` を `transform` として読み込むと、箱の重さを集計した [`Result`](/reference/results/) の型は `res::Result<i64, transform::LengthMismatch>` です。
+
+- 長さがそろうと、`Ok` の `value` に集計値が入ります。両方とも空なら初期値です。
+- 長さが違うと、`Err` の `error` に `LengthMismatch` が入ります。`left_len` と `right_len` は左右の範囲の長さを表す `i64` です。範囲や初期値を求める式を含め、引数の式は `try_zip_fold` の呼び出し前に評価されます。`step` の呼び出しは 0 回です。
 
 ## ハッシュ索引とキーの照合
 
@@ -374,4 +391,4 @@ None{}
 - 各キーは自分自身と等しく、比較の左右を入れ替えても結果が同じになるようにします。`a` と `b`、`b` と `c` が等しければ、`a` と `c` も等しいと判定します。登録時に `same(a, a)` が `false` なら `InvalidKey` が返ります。
 - 文字列には `hash::string_keys()` を使えます。この開発版では UTF-8 の全バイトから 32 ビットの FNV-1a でハッシュ値を求め、文字列の `==` で照合します。
 
-番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/docs/design/collection-hash.ja.md)
+番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/docs/design/collection-hash.ja.md)

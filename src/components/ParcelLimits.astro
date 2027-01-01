@@ -1,10 +1,13 @@
 ---
-import runs from './parcel-limits.json';
+import limits from './parcel-limits.json';
+
+const runs = limits.runs;
+const lines: Record<string, number> = limits.lines;
 
 interface Props { en?: boolean }
 const { en = false } = Astro.props;
 const t = (ja: string, english: string) => en ? english : ja;
-const source = 'https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru';
+const source = 'https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_transform.ceru';
 const steps = [
   t('最初の 550 g を入れるには 8 バイト必要です。', 'The first 550 g parcel needs an 8-byte slot.'),
   t('700 g も対象です。作業用の配列を 1 枠から 3 枠に広げるには、合計 24 バイト必要です。', 'The 700 g parcel qualifies too. Growing the work array from one slot to three requires 24 bytes in total.'),
@@ -36,7 +39,7 @@ const steps = [
       <div data-from={run.from} data-filled={run.filled} hidden>
         <p>{t(`filter で判定した荷物　${run.checks} / 5 個`, `Parcels tested by filter · ${run.checks} of 5`)}</p>
         <p>{steps[i]}</p>
-        {run.stop && <p>{t('停止した箇所', 'Stopped at')} <a href={source + '#L' + run.line}><code>{run.stop}</code></a></p>}
+        {run.stop && <p>{t('停止した箇所', 'Stopped at')} <a href={source + '#L' + lines[run.stop]}><code>{run.stop}</code></a></p>}
         <p>{t('標準出力', 'Standard output')}</p>
         <pre><code>{run.stdout.trimEnd()}</code></pre>
       </div>

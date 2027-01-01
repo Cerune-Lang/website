@@ -26,11 +26,11 @@ Both approaches call the predicate `heavy` five times when they finish all five 
 
 The `--array-heap-limit` option sets a byte limit on storage in use at the same time for dynamic array elements. This includes reserved slots. The `count_heavy` function borrows a fixed array, so it prints `3` even with a limit of zero. Next, `filter` starts storing weights in a dynamic array.
 
-The diagram uses the output and stop locations from [the parcel example on the development build](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/examples/parcel_types.ceru) to show which weights the program could store. Switch between 47 and 48 bytes. A dash means the slot has yet to be allocated.
+The diagram uses the output and stop locations from [the parcel example on the development build](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/parcel_types.ceru) to show which weights the program could store. Switch between 47 and 48 bytes. A dash means the slot has yet to be allocated.
 
 <ParcelLimits en />
 
-Each `i64` takes 8 bytes here. [This version of `filter`](https://github.com/Cerune-Lang/Cerune/blob/2e00aa1836cba738333ec38d936367afd253a0c3/src/standard/collections_transform.ceru#L24-L39) reserves one slot for the first match and grows the work array to three slots for the next one. During the copy, the three slots in the work array and three in the return value must coexist. That takes `(3 + 3) × 8 = 48` bytes.
+Each `i64` takes 8 bytes here. [This version of `filter`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_transform.ceru#L57-L72) reserves one slot for the first match and grows the work array to three slots for the next one. During the copy, the three slots in the work array and three in the return value must coexist. That takes `(3 + 3) × 8 = 48` bytes.
 
 The 48-byte diagram shows the arrays just after the copy. When the function returns, it frees the work array, leaving 24 bytes of elements in `selected`.
 
@@ -91,4 +91,38 @@ Now lower the limit to 47 bytes.
 cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 47 --diagnostic-format runtime-v1
 ```
 
-The first `3` stays on standard output. The diagnostic reports `code=allocation-limit-exceeded`. At 23 bytes, the reason is the same, but the location moves from `return results` to `array_reserve`. To compare execution times too, see the [measurements for the same parcels](/en/examples/preview/#counting-in-a-loop-and-collecting-matches-with-filter).
+The first `3` stays on standard output. The diagnostic reports `code=allocation-limit-exceeded`. At 23 bytes, the reason is the same, but the location moves from `return results` to `array_reserve`. To find the corresponding line in the diagram, run the command again without `--diagnostic-format runtime-v1`. The default diagnostic shows the standard module name, line and column.
+
+To compare execution times, see the [measurements for the same parcels](/en/examples/preview/#counting-in-a-loop-and-collecting-matches-with-filter).
+
+## Weighing boxes by row and by column
+
+In [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/parcel_columns.ceru) from the v0.14.0 development build, five boxes are packed in three groups. Start with 100 g for the outer crate and add the weight of each group.
+
+| Group | Individual weights (g) | Box count `u8` | Weight per box `i64` (g) | Total with crate (g) |
+| --- | --- | --- | --- | --- |
+| 1 | `[250, 250]` | 2 | 250 | 100 + 2 × 250 = 600 |
+| 2 | `[550]` | 1 | 550 | 600 + 1 × 550 = 1150 |
+| 3 | `[250, 250]` | 2 | 250 | 1150 + 2 × 250 = 1650 |
+
+Run the example from the directory containing `Cargo.toml`.
+
+```sh
+cargo run --locked --bin cerune -- run-vm examples/parcel_columns.ceru --array-heap-limit 40
+```
+
+```text
+1650
+Ok{value: 1650}
+Err{error: {left_len: 3, right_len: 2}}
+```
+
+The first line gives the total from `fold_rows`. The function `weigh_batch` borrows one `Batch` at a time to read its dynamic array, `batch.weights`. The five `i64` weights fit in `5 × 8 = 40` bytes.
+
+On the second line, `try_zip_fold` passes each count and weight per box to `weigh_group` and returns the total in `Ok`. For the third output line, the example keeps all three counts and passes only the first two weights with `borrow weights[0 .. 2]`. With three counts and two weights, [`try_zip_fold` returns an `Err`](/en/reference/collections/#aggregating-rows-and-columns) with both lengths.
+
+To pass each row by value, copy the example to `parcel_value.ceru` next to `Cargo.toml` and change `fold_rows` to `fold`. In `weigh_batch`, change `borrow batch: Batch` to `batch: Batch`. Keep `borrow batches` to borrow the whole array. The first and third groups each need a copy of two weights during the call. Raise the limit to `40 + 2 × 8 = 56` bytes to get the same total.
+
+```sh
+cargo run --locked --bin cerune -- run-vm parcel_value.ceru --array-heap-limit 56
+```

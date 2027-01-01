@@ -172,3 +172,21 @@ fn exceeds(grams: i64) -> bool:
 ```
 
 When `--function-bodies block` expands `=>`, omitting `--blocks` or choosing `braces` creates a braced body. Using `--blocks` alone leaves `=>` intact. The earlier `weigh` function runs two statements, `print` and `return`, so it keeps a block even with `--function-bodies expression`.
+
+## Line breaks in array literals
+
+In the v0.14.0 development build, put a line break between `[` and the first element to format an array with one element per line. Both `cerune fmt` and `cerune project fmt` use that line break, so the five `[syntax]` settings stay the same. Preview `batches` in the [box weight example](/en/paradigms/compare/#weighing-boxes-by-row-and-by-column).
+
+```sh
+cargo run --locked --bin cerune -- fmt examples/parcel_columns.ceru
+```
+
+```cerune
+batches: = [
+    Batch { weights: array_copy([250, 250]) },
+    Batch { weights: array_copy([550]) },
+    Batch { weights: array_copy([250, 250]) },
+];
+```
+
+The formatter checks each opening bracket independently. Each `Batch` in the outer array gets its own line. The inner `[250, 250]` stays on one line because the first `250` starts on the same line as `[`. Indexing expressions such as `weights[0]`, types such as `[i64]` and closure capture lists such as `[limit: i64]` keep their usual inline format.

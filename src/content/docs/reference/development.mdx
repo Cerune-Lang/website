@@ -192,7 +192,7 @@ cargo run --locked --bin cerune -- run packing_weight.ceru
 
 複数のフィールドをまとめて読むときは、[積型全体を借りる](/reference/product-types/#名前付き積型の借用)方法もあります。配列だけを読む場合と同じく、関数が戻るまで元の値を参照できます。
 
-荷物を拠点 2 から 3 へ直送できるか調べます。[`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/dynamic_arrays/borrowed_fields.ceru) の固定長配列 `graph.edges` の 3 枠には、順に `1 → 2`、`2 → 3`、廃止した `2 → 1` が入っています。この例では登録件数を `graph.length` に記録します。値は `2` なので、`borrow graph.edges[0 .. graph.length]` で先頭 2 件だけを借ります。
+荷物を拠点 2 から 3 へ直送できるか調べます。[`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/dynamic_arrays/borrowed_fields.ceru) の固定長配列 `graph.edges` の 3 枠には、順に `1 → 2`、`2 → 3`、廃止した `2 → 1` が入っています。この例では登録件数を `graph.length` に記録します。値は `2` なので、`borrow graph.edges[0 .. graph.length]` で先頭 2 件だけを借ります。
 
 `scan` は `for` で各区間の出発点と到着点を照合します。`search` は同じ条件を調べる判定関数を `std:collections::search` の `position_if` に渡します。
 
@@ -217,7 +217,7 @@ Some{value: 2}
 
 ## 辞書と集合
 
-[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/src/standard/collections_map.ceru) と [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/src/standard/collections_set.ceru) は、どちらも動的配列の[別名](#型別名と型引数)です。辞書にはキーと値の組、集合には要素そのものが並びます。どちらも先頭から `==` で照合し、`for` で最初に登録した順に読めます。配列全体の `==` は順序も比べるため、`[10, 12] == [12, 10]` は `false` です。`try_insert` と `remove` は元の配列を借り、更新後の値を返します。
+[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_map.ceru) と [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_set.ceru) は、どちらも動的配列の[別名](#型別名と型引数)です。辞書にはキーと値の組、集合には要素そのものが並びます。どちらも先頭から `==` で照合し、`for` で最初に登録した順に読めます。配列全体の `==` は順序も比べるため、`[10, 12] == [12, 10]` は `false` です。`try_insert` と `remove` は元の配列を借り、更新後の値を返します。
 
 11 番の倉庫には入出庫の記録がありません。12 番の倉庫には 2 個入庫し、2 個出庫しました。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では、どちらも増減の合計が 0 です。同じ記録を集合と辞書に登録すると、記録がない場合と差し引きが 0 の場合を区別できます。
 
@@ -360,7 +360,7 @@ Ok{value: [{key: "add", value: {name: "add", line: 12}}, {key: "size", value: {n
 | 名前順の配列から一致する範囲を求める | `compare` は順序を負、0、正の `i64` で返す | `equal_range_by` の `(0, 2)` は添字 0 と 1 を指す |
 | 名前をキーとして辞書を作る | `name_of` は各宣言から名前を取り出す | `try_index_by` では最初の登録位置に最後の値が残り、`add` は 12 行目を指す |
 
-ここで指定した上限の 2 は、登録できる名前の数です。宣言は 3 件あっても名前は 2 種類なので、すべて処理できます。`set::try_collect` で宣言そのものを集合にすると、7 行目と 12 行目は異なる要素です。[集合の結果も表示する例](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/symbol_keys.ceru)
+ここで指定した上限の 2 は、登録できる名前の数です。宣言は 3 件あっても名前は 2 種類なので、すべて処理できます。`set::try_collect` で宣言そのものを集合にすると、7 行目と 12 行目は異なる要素です。[集合の結果も表示する例](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/symbol_keys.ceru)
 
 名前を何度も引くときは、[ハッシュ索引](/reference/collections/#ハッシュ索引とキーの照合)も使えます。`std:collections::hash` の `string_keys()` が、文字列のハッシュ値を求める関数と名前を照合する関数をまとめて用意します。
 
@@ -486,7 +486,7 @@ cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
 
 ### 字下げによるブロックと binding-else
 
-`blocks` の指定は、`binding-else` の `else` 節にも使えます。開発版で [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/modules/total.ceru) のループを字下げで書いてみましょう。
+`blocks` の指定は、`binding-else` の `else` 節にも使えます。開発版で [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/modules/total.ceru) のループを字下げで書いてみましょう。
 
 ```cerune title="sum_rows.ceru"
 import "std:num" as num;
