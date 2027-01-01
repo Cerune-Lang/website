@@ -86,7 +86,7 @@ Whole-product `==`, `!=`, and `print` are supported. See [aggregate value rules]
 
 ## Borrowing a named product
 
-**v0.14.0 development build.** In the [readings example](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/borrowed_record.ceru), `Batch<T>` holds a name and an array of readings. The `first` function declares its parameter as `borrow batch: Batch<T>`. Calling `first(borrow report.batch)` lets the function read the first value directly from the original array during the call.
+**v0.14.0 development build.** In the [readings example](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/borrowed_record.ceru), `Batch<T>` holds a name and an array of readings. The `first` function declares its parameter as `borrow batch: Batch<T>`. Calling `first(borrow report.batch)` lets the function read the first value directly from the original array during the call.
 
 Given an array `batches`, `first(borrow batches[i])` evaluates the index `i` once and borrows the `Batch<T>` at that position. With `batch: = batches[i];` followed by `first(borrow batch)`, the assignment copies the readings into the local variable. The [search example](/en/reference/collections/#borrowing-and-copying-rows-during-a-search) compares the storage required by each approach.
 

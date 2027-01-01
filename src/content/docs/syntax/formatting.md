@@ -173,6 +173,14 @@ fn exceeds(grams: i64) -> bool:
 
 `--function-bodies block` で `=>` を展開するとき、`--blocks` を省くか `braces` を指定すると波括弧を使います。`--blocks` だけを指定すると、`=>` はそのままです。最初の例の `weigh` は `print` と `return` の 2 文を実行するため、`--function-bodies expression` を選んでもブロックを使います。
 
+## 構文設定の組み合わせと整形結果の種類
+
+`[syntax]` の 5 項目にはそれぞれ 3 つの選択肢があります。組み合わせは 243 通りですが、複数の設定から同じ表記が得られます。v0.14.0 開発版で [`parcel_weights.ceru`](/paradigms/compare/#行ごとの変換と合計) を `cerune project fmt` で整形し、整形後のファイルを単体で実行して確かめました。
+
+この例では、`let` の有無、`infer` の有無、波括弧と字下げ、`add` の `return` と `=>` がそれぞれ 2 通りです。ループはすべて `for (...)` なので、`conditions` のどの設定でも丸括弧が残ります。整形結果は 2 × 2 × 2 × 2 で **16 種類**になります。
+
+開発版の検証では、243 通りすべてを HIR で実行し、16 種類の整形結果にはそれぞれ `cerune project fmt --check` と MIR・SSA・VM での実行も試しました。`--array-heap-limit 112 --call-depth-limit 2` では、どの表記でも `1650`、`[500, 550, 500]`、`1650` の順に表示されました。呼び出しの深さの上限を 1 にすると、最初の `1650` を表示した後、`map_rows` が `weigh` を呼ぶ `invoke(apply, borrow items[index])` で止まりました。
+
 ## 配列リテラルの改行
 
 v0.14.0 開発版で配列の要素を 1 行に 1 つずつ並べるには、`[` と最初の要素の間で改行します。`cerune fmt` と `cerune project fmt` はこの改行を見て整形するので、`[syntax]` の設定は 5 項目のままです。[箱の重さを集計する例](/paradigms/compare/#行と列から重さを求める)で `batches` の整形結果を見てみましょう。

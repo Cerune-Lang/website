@@ -121,6 +121,8 @@ cerune run-image ir packet-kit/program.ir.json
 `inspect-release` checks the instructions, source, manifest and SHA-256 hashes. Confirm who supplied the files before running them with `run-image`. [Saving and distributing programs](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/owned-routes.en.md)
 
 :::note[Moving to the v0.14.0 development build]
+In the [predicate example](/en/types/functions/#predicate-evaluation-order), the helper for `invoke` passes arguments directly to the target function. For programs that include such a call, `build ir` uses IR 76 and `build vm` uses VM 69. Run `inspect-image` with `--json` to check `format_version`. The development build of `run-image` also reads calls saved in IR 70 and VM 63.
+
 `run-image` checks the version and text of each bundled standard module. For example, when the text of `std:collections::ordered` from v0.13.0 or `std:collections::transform` from an earlier development build has changed, the diagnostic reads `standard module version or text differs`. Run `build ir` or `build vm` with the [development compiler](/en/examples/preview/#run-the-development-compiler-from-source), the original source and a new output name.
 :::
 

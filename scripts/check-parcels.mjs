@@ -29,20 +29,26 @@ function example(locale) {
   assert.equal(checkCommand, blocks.indexOf(checked) + 1, `Expected command after ${checkFile} in ${url.pathname}`);
   const output = blocks[checkCommand + 1];
   assert.equal(output?.[1], 'text', `Expected output after the command in ${url.pathname}`);
-  const index = command('examples/parcel_columns.ceru --array-heap-limit 40');
-  assert.ok(index >= 0, url.pathname);
-  assert.equal(blocks[index + 1]?.[1], 'text', url.pathname);
+  function outputAfter(tail) {
+    const index = command(tail);
+    assert.ok(index >= 0, `Expected ${tail} in ${url.pathname}`);
+    assert.equal(blocks[index + 1]?.[1], 'text', url.pathname);
+    return blocks[index + 1][2];
+  }
   assert.ok(command('parcel_value.ceru --array-heap-limit 56') >= 0, url.pathname);
+  assert.ok(command('parcel_weights_value.ceru --array-heap-limit 120') >= 0, url.pathname);
   return {
     filter: listing('parcel_types.ceru')[2],
-    columns: blocks[index + 1][2],
+    columns: outputAfter('examples/parcel_columns.ceru --array-heap-limit 40'),
+    weights: outputAfter('examples/parcel_weights.ceru --array-heap-limit 112'),
     checked: { source: checked[2], stdout: output[2] },
   };
 }
 
 const examples = example('');
 assert.deepEqual(example('en/'), examples, 'The parcel examples differ between Japanese and English');
-const { filter, columns, checked } = examples;
+const { filter, columns, weights, checked } = examples;
+assert.equal(weights, '1650\n[500, 550, 500]\n1650\n', 'parcel_weights.ceru');
 assert.equal(checked.stdout, '500\n550\n-20\nErr{error: -20}\nOk{value: 100}\n', checkFile);
 assert.deepEqual(runs.map(r => r.from), [0, 8, 24, 48]);
 assert.deepEqual(runs.map(r => r.filled), [0, 1, 3, 6]);
@@ -155,6 +161,34 @@ function checkFolds() {
   }
 }
 
+function checkMappedWeights() {
+  const input = fromCheckout('examples/parcel_weights.ceru');
+  const byValue = input.replace('map_rows(', 'map(').replace('borrow parcel: Parcel', 'parcel: Parcel');
+  for (const [file, text, limit, expression, visits] of [
+    ['parcel_weights.ceru', input, 112, 'results', 3],
+    ['parcel_weights_value.ceru', byValue, 120, 'items[index]', 1],
+  ]) {
+    const files = sources(file, text);
+    for (const route of routes) {
+      // The input takes 64 bytes. Both maps reserve 24 more before the first call.
+      for (const [bytes, site, count] of [[87, 'array_reserve(results, size)', 0], [limit - 1, expression, visits]]) {
+        const args = argsFor(route, file, bytes);
+        const label = args.join(' ');
+        const stop = run(args);
+        assert.equal(stop.stdout, '1650\n', label);
+        checkStop(stop, files, transform, site, label);
+        const calls = traceCalls(args, stop);
+        assert.equal(calls.filter(fn => fn.endsWith('_weigh')).length, count, label);
+      }
+
+      const args = argsFor(route, file, limit);
+      const calls = traceCalls(args, { status: 0, stdout: weights, stderr: '' });
+      const steps = calls.map(fn => fn.match(/_(weigh|add)$/)?.[1]).filter(Boolean);
+      assert.deepEqual(steps, ['weigh', 'weigh', 'weigh', 'add', 'add', 'add'], args.join(' '));
+    }
+  }
+}
+
 function checkTryFoldExamples() {
   const shape = 'shape_product.ceru';
   const chain = 'layer_chain.ceru';
@@ -212,6 +246,7 @@ try {
   }
   if (sourceDir) {
     checkFolds();
+    checkMappedWeights();
     checkTryFoldExamples();
   }
 } finally {
@@ -221,5 +256,6 @@ console.log('Verified 49 array limits on four routes and the predicate calls in 
 console.log('Verified the first error, corrected weight and empty slice in parcel_check.ceru on four routes.');
 if (sourceDir) {
   console.log('Verified borrowed and by-value rows at 39, 40, 55 and 56 bytes, equal columns and a length mismatch on four routes.');
+  console.log('Verified parcel_weights.ceru by borrow and by value at 87, 111, 112, 119 and 120 bytes on four routes.');
   console.log('Verified shape_product.ceru at 0 bytes and layer_chain.ceru at 215 and 216 bytes on four routes.');
 }

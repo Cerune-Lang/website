@@ -119,6 +119,8 @@ cerune run-image ir packet-kit/program.ir.json
 `inspect-release` は命令、ソース、目録、SHA-256 を照合します。配布元も確かめたうえで、`run-image` で実行します。[保存と配布の手順](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/owned-routes.ja.md)
 
 :::note[v0.14.0 開発版へ移るとき]
+[判定関数の例](/types/functions/#判定の評価順)のように、`invoke` の補助関数が引数を呼び出し先に直接渡すプログラムは、`build ir` で IR 76、`build vm` で VM 69 として保存できます。`inspect-image` に `--json` を付けると、`format_version` で番号を確認できます。開発版の `run-image` は従来の IR 70 と VM 63 の呼び出し命令にも対応します。
+
 `run-image` は同梱する標準モジュールの版番号と本文を照合します。例えば v0.13.0 の `std:collections::ordered` や以前の開発版の `std:collections::transform` を含むファイルでは、本文の違いがあると `standard module version or text differs` と表示されます。[開発版のコンパイラ](/examples/preview/#ソースから開発版を実行する)を使い、元のソースから `build ir` または `build vm` で新しいファイルを作ってください。
 :::
 

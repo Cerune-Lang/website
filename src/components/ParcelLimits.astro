@@ -7,7 +7,7 @@ const lines: Record<string, number> = limits.lines;
 interface Props { en?: boolean }
 const { en = false } = Astro.props;
 const t = (ja: string, english: string) => en ? english : ja;
-const source = 'https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/src/standard/collections_transform.ceru';
+const source = 'https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/src/standard/collections_transform.ceru';
 const steps = [
   t('最初の 550 g を入れるには 8 バイト必要です。', 'The first 550 g parcel needs an 8-byte slot.'),
   t('700 g も対象です。作業用の配列を 1 枠から 3 枠に広げるには、合計 24 バイト必要です。', 'The 700 g parcel qualifies too. Growing the work array from one slot to three requires 24 bytes in total.'),
