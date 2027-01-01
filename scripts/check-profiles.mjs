@@ -58,6 +58,7 @@ function example(locale) {
     scalar: listing('scalar_positions.ceru'),
     rows: listing(rowsFile),
     column: listing(columnFile),
+    packing: listing('packing_weight.ceru'),
     stock: listing('stock.ceru'),
     keys: listing('keys.ceru'),
     counts: reference(locale, 'collections.md').listing(countsFile),
@@ -103,11 +104,11 @@ for (mut i: i64 = -1; i <= byte_len(label) + 1; i = i + 1) {
   assert.deepEqual(scalarOffsets().flatMap(group => group.bytes), actual, 'ScalarReader differs from s::next');
 }
 
-function checkVariants(file, variants) {
+function checkVariants(file, variants, extra = []) {
   for (const [program, output] of variants) {
     writeFileSync(join(work, file), program);
     for (const [command, ...flags] of routes) {
-      assert.equal(run(command, file, ...flags), output, `${file} ${command} ${flags.join(' ')}\n${program}`);
+      assert.equal(run(command, file, ...flags, ...extra), output, `${file} ${command} ${flags.join(' ')}\n${program}`);
     }
   }
 }
@@ -143,6 +144,19 @@ function checkColumn() {
   }
 }
 
+function checkBorrowedCalls() {
+  const file = 'packing_weight.ceru';
+  const { source, output } = examples.packing;
+  const edited = source.replace('weights[1 .. 3]', 'weights[0 .. 2]');
+  assert.notEqual(edited, source, 'Missing range in the parcel example');
+  // The three input weights fill the entire array heap.
+  checkVariants(file, [[source, output], [edited, '1000\n500\n']], ['--array-heap-limit', '24']);
+
+  const missing = source.replace('invoke(calculate, borrow item, 100)', 'invoke(calculate, item, 100)');
+  assert.notEqual(missing, source, 'Missing call to calculate');
+  checkDiagnostic(file, missing, 'item, 100', 'requires an explicit borrow');
+}
+
 function checkStock() {
   const edited = stock.source.replace('[2, -2]', '[2, -1]');
   const changed = stock.output.replaceAll('(2, 0)', '(2, 1)');
@@ -163,22 +177,28 @@ function checkStock() {
   }
 }
 
+function checkDiagnostic(file, program, site, message) {
+  const offset = program.lastIndexOf(site);
+  assert.ok(offset >= 0, `Missing ${site} in ${file}`);
+  const lines = program.slice(0, offset).split('\n');
+  const location = `${lines.length}:${lines.at(-1).length + 1}`;
+  writeFileSync(join(work, file), program);
+  for (const [command, ...flags] of routes) {
+    assert.throws(() => run(command, file, ...flags), error =>
+      error.status === 1 && error.stdout === '' &&
+      error.stderr.includes(message) &&
+      (error.stderr.includes(`${file}:${location}`) || error.stderr.trimEnd().endsWith(` at ${location}`)));
+  }
+}
+
 function checkKeys() {
   const file = 'keys.ceru';
   const { source, output } = examples.keys;
   checkVariants(file, [[source, output]]);
   // The predicate works for get_by, but binary search also needs direction.
   const bad = source.replace('fn compare));', 'fn named));');
-  const prefix = bad.slice(0, bad.lastIndexOf('fn named'));
-  const lines = prefix.split('\n');
-  const location = `${file}:${lines.length}:${lines.at(-1).length + 1}`;
-  writeFileSync(join(work, file), bad);
-  for (const [command, ...flags] of routes) {
-    assert.throws(() => run(command, file, ...flags), error =>
-      error.status === 1 && error.stdout === '' &&
-      error.stderr.includes('argument `compare` expects fn(Symbol, string) -> i64, found fn(Symbol, string) -> bool') &&
-      error.stderr.includes(location));
-  }
+  checkDiagnostic(file, bad, 'fn named',
+    'argument `compare` expects fn(Symbol, string) -> i64, found fn(Symbol, string) -> bool');
 }
 
 function checkWarehouseCounts() {
@@ -283,6 +303,7 @@ try {
   checkScalars();
   checkRows();
   checkColumn();
+  checkBorrowedCalls();
   checkStock();
   checkKeys();
   checkWarehouseCounts();
@@ -306,4 +327,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');

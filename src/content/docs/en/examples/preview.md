@@ -18,6 +18,7 @@ Choose array operations based on the result you need. For example, use `fold` to
 | Generic | [Name array and function types with `Batch<T>` and `Predicate<T>`](/en/reference/development/#type-aliases-and-type-arguments) |
 | Unicode scalar iteration | [Find the moon and count Unicode scalars with `fold`](/en/reference/development/#utf-8-byte-offsets-and-unicode-scalar-values) |
 | Generic function values | [Find functions and constants by file number and name](#declaration-lookup-by-file-and-name) |
+| Function values that borrow arguments | [Calculate box counts and total weights for a shipping manifest](#box-count-and-total-weight) |
 | Binary search with a comparison function | [Look up line numbers by name](#binary-search-with-a-comparison-function) |
 | Maps and sets | [Count stock movements by warehouse](#insertion-order-in-maps-and-sets) |
 | Function calls with dot notation | [Move a point with `start.move_right(5)`](#dot-notation-and-the-first-argument) |
@@ -31,7 +32,7 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 2124559a759a6b364a1491d75ef3a982c7bce64e
+git switch --detach 546d25768142c8e950b94739a67d9314b850a6d8
 ```
 
 From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists `--blocks`, `--conditions` and `--function-bodies`.
@@ -42,7 +43,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at 2124559a](https://github.com/Cerune-Lang/Cerune/tree/2124559a759a6b364a1491d75ef3a982c7bce64e). This build also prints `0.13.0` for `--version`. The checkout includes `examples/symbol_index.ceru` for hash tables and `examples/symbol_keys_by_type.ceru` for generic function values.
+The examples were checked with [Cerune at 546d2576](https://github.com/Cerune-Lang/Cerune/tree/546d25768142c8e950b94739a67d9314b850a6d8). This build also prints `0.13.0` for `--version`. The checkout includes `examples/symbol_index.ceru` for hash tables and `examples/symbol_keys_by_type.ceru` for generic function values.
 
 ## Array totals with loops, map and fold
 
@@ -288,11 +289,33 @@ cargo run --locked --bin cerune -- run examples/packet_log.ceru
 cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 ```
 
+### Box count and total weight
+
+The [shipping manifest example](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/borrowed_operations.ceru) records the weight of each box in the first shipment. It groups boxes of equal weight in the second shipment. Each manifest needs the number of boxes and their total weight.
+
+```sh
+cargo run --locked --bin cerune -- run examples/borrowed_operations.ceru --array-heap-limit 56
+```
+
+```text
+(3, 900)
+(5, 1200)
+```
+
+| Record type | Function supplied for `count` | Function supplied for `grams` |
+| --- | --- | --- |
+| `Batch<i64>` | `fn count::<i64>` counts 3 array elements, one per box. | `fn sum_weights` adds 300 + 200 + 400 = 900 g. |
+| `GroupedBatch` | `fn count_boxes` adds the counts on two rows, giving 2 + 3 = 5 boxes. | `fn weigh_lots` computes 2 × 300 + 3 × 200 = 1200 g. |
+
+The `manifest` function receives [a pair of functions](/en/paradigms/objects/#operations-for-each-record-type) in `ops`. Both `invoke(ops.count, borrow batch)` and `invoke(ops.grams, borrow batch)` read the original array. The three weights in the first shipment take 24 bytes of dynamic array storage. The two pairs of counts and weights in the second take 32 bytes. A limit of 56 bytes covers both arrays.
+
+Change `boxes: 3` to `boxes: 4` in the second shipment. It still has two rows, but one extra box adds 200 g. The second line now reads `(6, 1400)`.
+
 ### Insertion order in maps and sets
 
 A map associates each key with a value. A set records each element once. In the [development build’s maps and sets](/en/reference/development/#maps-and-sets), updating a value under an existing key or adding an element again preserves the order of first insertion.
 
-The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
+The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -310,7 +333,7 @@ The records arrive in the order `10, 4, 12, 10, 12, 10`. The set `seen` lists ea
 - After `print(seen);`, add `print(set::remove(borrow seen, 4u64));` and `print(seen);`. Removing ID 4 gives `[10, 12]` and the original set still holds `[10, 4, 12]`.
 - Change `collect(3)` to `collect(2)`. Inserting 12 as the third ID makes `try_insert` return `Err`. The [`?` operator](/en/reference/results/) returns the error to `main`, which prints the reason, `Full{}`.
 
-The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
+The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
 
 ### Binary search with a comparison function
 
@@ -335,7 +358,7 @@ cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
 
 ### Declaration lookup by file and name
 
-Which lines declare `l::tick` and `r::tick`? In this [simplified example of name lookup in Ribune](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/symbol_keys_by_type.ceru), file 0 imports file 1 as `l` and file 2 as `r`. Both declare `tick`. Searching by name alone would send you to line 6 of file 1 for both `l::tick` and `r::tick`.
+Which lines declare `l::tick` and `r::tick`? In this [simplified example of name lookup in Ribune](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/symbol_keys_by_type.ceru), file 0 imports file 1 as `l` and file 2 as `r`. Both declare `tick`. Searching by name alone would send you to line 6 of file 1 for both `l::tick` and `r::tick`.
 
 The `lookup` function returns the first row that matches both the file number and the name. The program looks up an alias to find the number of the imported file, `target`. It then searches that file for the function `tick` followed by the constant `limit`.
 
@@ -360,4 +383,4 @@ Some{value: {source: 2, name: "limit", value: 30}}
 
 The first two lines show the results for `l`. It declares `tick` on line 6 and has no `limit`, so the second lookup returns `None`. The last two lines show the results for `r`. It declares `tick` on line 9 and gives `limit` the value 30.
 
-The `lookup` function borrows the array. Each `invoke` call passes `row` [by value](/en/types/ownership/). If you add a dynamic array to the row, passing that row to the function also copies the array.
+This `lookup` function borrows the array. Each `invoke` call passes `row` [by value](/en/types/ownership/). If you add a dynamic array to the row, passing that row to the function also copies the array. The [shipping manifest example](#box-count-and-total-weight) puts `borrow` in the function type so each call reads the original record.

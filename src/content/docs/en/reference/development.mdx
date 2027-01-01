@@ -8,7 +8,7 @@ import ScalarReader from '../../../../components/ScalarReader.astro';
 This page describes additions under development since v0.13.0. Type aliases give existing types new names. Standard modules add operations on arrays and strings. Syntax profiles let a project choose among equivalent spellings.
 
 :::caution[Development build required]
-Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and check for `examples/symbol_keys_by_type.ceru` in the checkout. Save each example under the file name shown, next to `Cargo.toml`.
+Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and check for `examples/borrowed_operations.ceru` in the checkout. Save each example under the file name shown, next to `Cargo.toml`.
 :::
 
 ## Type aliases and type arguments
@@ -95,7 +95,7 @@ In `weights.ceru`, place the cursor on `Batch` in `weights: Batch<Mass>`, choose
 
 ## Generic function values
 
-To [pass a generic function as a value](/en/types/functions/), write `fn` followed by its name. Supply every type and length argument in declaration order inside `::<...>`. This determines the parameter and return types of the function you pass. Call the function by name if a parameter or the return type is an array, or if a parameter uses `borrow`.
+To [pass a generic function as a value](/en/types/functions/), write `fn` followed by its name. Supply every type and length argument in declaration order inside `::<...>`. This determines the parameter and return types of the function you pass. A [function value can borrow a slice](#function-values-that-borrow-arguments) to read all or part of an array. Call the function by name if it takes an array by value or returns an array.
 
 Number the cells of a four-column table from left to right, starting at the top left. Both cell indices and column numbers start at zero. The remainder when you divide a cell index by the number of columns gives its column number.
 
@@ -132,13 +132,67 @@ cargo run --locked --bin cerune -- emit-ir column.ceru
 
 In the original example, `instantiate column::<u8, 4>` appears once. The `function value` line gives the byte range of the expression that selected the function. The `specified` lines locate `u8` and `4`, and `call` locates the direct call.
 
+## Function values that borrow arguments
+
+Pack three items weighing 300 g, 200 g and 400 g in a 100 g box. First calculate the weight including the box. Then weigh just the second and third items. Both calculations read the same array.
+
+```cerune title="packing_weight.ceru"
+type Parcel { weights: [i64] }
+
+fn sum(borrow grams: [i64]) -> i64 {
+    mut total: i64 = 0;
+    for (n: i64 in borrow grams) {
+        total = total + n;
+    }
+    return total;
+}
+
+fn packed(borrow parcel: Parcel, box_grams: i64) -> i64 {
+    return sum(borrow parcel.weights) + box_grams;
+}
+
+fn weigh<T: Record>(borrow item: T, calculate: fn(borrow T, i64) -> i64) -> i64 {
+    return invoke(calculate, borrow item, 100);
+}
+
+parcel: = Parcel { weights: array_copy([300, 200, 400]) };
+subtotal: fn(borrow [i64]) -> i64 = fn sum;
+print(weigh(borrow parcel, fn packed));
+print(invoke(subtotal, borrow parcel.weights[1 .. 3]));
+```
+
+```sh
+cargo run --locked --bin cerune -- run packing_weight.ceru
+```
+
+```text
+1000
+600
+```
+
+| Call | Function and arguments | Result |
+| --- | --- | --- |
+| `invoke(calculate, borrow item, 100)` | `packed` borrows the entire parcel and takes the box weight by value. | 300 + 200 + 400 + 100 = 1000 g |
+| `invoke(subtotal, borrow parcel.weights[1 .. 3])` | `sum` borrows the elements at indices 1 and 2. Its `grams[0]` is 200 g. | 200 + 400 = 600 g |
+
+The constraint `T: Record` in `weigh` accepts a [named product type](/en/reference/generics/#the-record-constraint). Here the compiler infers `Parcel` for `T`, so `calculate` has type `fn(borrow Parcel, i64) -> i64`. The function `packed` decides which fields to read. The same `weigh` procedure can pass the parcel on by borrowing it again.
+
+Saving `fn sum` leaves the choice of array open. Each `invoke` evaluates the function first, then each argument once from left to right. The borrowed range is available for the duration of the call. In a [closure](/en/paradigms/functions/), list numbers to save at creation in `[]` and parameters to borrow on each call in `()`.
+
+Try each change on the original program.
+
+- Change the last range to `[0 .. 2]`. Adding 300 g and 200 g changes only the second line, which now reads `500`.
+- Omit `borrow` from `invoke(calculate, borrow item, 100)`. The compiler points to `item`. Write `borrow` at the call site to match `borrow T` in the function type.
+
+The [shipping manifest example](/en/examples/preview/#box-count-and-total-weight) passes two functions together to calculate the box count and weight.
+
 ## Borrowing fixed-size array fields and slices
 
 For a fixed-size array field of a named product type, pass `borrow variable.field` to borrow the whole array. Append `[start .. end]` to pass a [read-only slice](/en/types/ownership/) from `start` up to but excluding `end`.
 
 To read several fields at once, [borrow the whole record](/en/reference/product-types/#borrowing-a-named-product). As with an array slice, the function can read the original value until it returns.
 
-For example, can a parcel travel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
+For example, can a parcel travel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
 
 The `for` loop in `scan` checks the origin and destination of each route. `search` passes the same test as a predicate to `position_if` in `std:collections::search`.
 
@@ -163,7 +217,7 @@ To borrow the fixed array from a delivery network selected by index, this develo
 
 ## Maps and sets
 
-[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/src/standard/collections_set.ceru) are [aliases](#type-aliases-and-type-arguments) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
+[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/src/standard/collections_set.ceru) are [aliases](#type-aliases-and-type-arguments) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
 
 Warehouse 11 has no records. Warehouse 12 received two units and shipped two. Both show a net change of zero in the [v0.13.0 array example](/en/reference/collections/#binary-search-and-matching-ranges). A set or map can distinguish a missing record from a recorded zero.
 
@@ -306,7 +360,7 @@ Ok{value: [{key: "add", value: {name: "add", line: 12}}, {key: "size", value: {n
 | Find a range in an array sorted by name | `compare` returns a negative, zero or positive `i64` | The pair `(0, 2)` from `equal_range_by` covers indices 0 and 1 |
 | Build a map keyed by name | `name_of` extracts the name from each declaration | `try_index_by` keeps the first position and last value, so `add` points to line 12 |
 
-The limit of 2 counts distinct names. All three declarations fit because there are only two names. Collecting the declarations themselves with `set::try_collect` treats lines 7 and 12 as distinct elements. [Run the example with set output](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/symbol_keys.ceru).
+The limit of 2 counts distinct names. All three declarations fit because there are only two names. Collecting the declarations themselves with `set::try_collect` treats lines 7 and 12 as distinct elements. [Run the example with set output](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/symbol_keys.ceru).
 
 For repeated lookups by name, consider a [hash index](/en/reference/collections/#hash-indexes-and-key-equality). The `string_keys()` function from `std:collections::hash` supplies both a hash function and an equality test for strings.
 
@@ -431,7 +485,7 @@ The [syntax profile comparison](/en/syntax/playground/) shows the `Cerune.toml` 
 
 ### Indented blocks and binding-else
 
-The `blocks` setting also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/modules/total.ceru) with the development build.
+The `blocks` setting also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/modules/total.ceru) with the development build.
 
 ```cerune title="sum_rows.ceru"
 import "std:num" as num;

@@ -18,6 +18,7 @@ description: 配列の変換と集計、型の別名、関数値、ブロック�
 | ジェネリック | [配列と関数の型に `Batch<T>`、`Predicate<T>` という別名を付ける](/reference/development/#型別名と型引数) |
 | Unicode スカラーの反復 | [月の位置を探し、`fold` で文字を数える](/reference/development/#utf-8-のバイト位置と-unicode-スカラー値) |
 | 型と長さを指定した関数値 | [ファイル番号と名前から関数と定数を探す](#ファイルと名前による宣言の検索) |
+| 引数を借りる関数値 | [配送伝票の個数と総重量を求める](#配送伝票の個数と総重量) |
 | 比較関数と二分探索 | [名前を指定して行番号を探す](#比較関数を使った二分探索) |
 | 辞書と集合 | [倉庫番号ごとに入出庫を集計する](#辞書と集合の登録順) |
 | ドット記法による関数呼び出し | [点を `start.move_right(5)` で動かす](#ドット記法と関数の第-1-引数) |
@@ -31,7 +32,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 2124559a759a6b364a1491d75ef3a982c7bce64e
+git switch --detach 546d25768142c8e950b94739a67d9314b850a6d8
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks`、`--conditions`、`--function-bodies`がある版を使います。
@@ -42,7 +43,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の 2124559a](https://github.com/Cerune-Lang/Cerune/tree/2124559a759a6b364a1491d75ef3a982c7bce64e) です。この開発版も `--version` には `0.13.0` と表示します。ハッシュ表の例は `examples/symbol_index.ceru`、型と長さを指定した関数値を使う例は `examples/symbol_keys_by_type.ceru` です。
+作例の確認に使ったのは [Cerune の 546d2576](https://github.com/Cerune-Lang/Cerune/tree/546d25768142c8e950b94739a67d9314b850a6d8) です。この開発版も `--version` には `0.13.0` と表示します。ハッシュ表の例は `examples/symbol_index.ceru`、型と長さを指定した関数値を使う例は `examples/symbol_keys_by_type.ceru` です。
 
 ## ループと map、fold による配列の集計
 
@@ -288,11 +289,33 @@ cargo run --locked --bin cerune -- run examples/packet_log.ceru
 cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 ```
 
+### 配送伝票の個数と総重量
+
+[配送伝票の例](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/borrowed_operations.ceru)では、1 便目には箱ごとに重さを記録し、2 便目には同じ重さの箱をまとめて記録しています。どちらも箱の個数と総重量を伝票に記入します。
+
+```sh
+cargo run --locked --bin cerune -- run examples/borrowed_operations.ceru --array-heap-limit 56
+```
+
+```text
+(3, 900)
+(5, 1200)
+```
+
+| 記録の型 | `count` に渡す関数 | `grams` に渡す関数 |
+| --- | --- | --- |
+| `Batch<i64>` | `fn count::<i64>` が配列の要素を数えて 3 箱 | `fn sum_weights` が 300 + 200 + 400 = 900 g と集計 |
+| `GroupedBatch` | `fn count_boxes` が 2 行の箱数を足して 2 + 3 = 5 箱 | `fn weigh_lots` が 2 × 300 + 3 × 200 = 1200 g と集計 |
+
+`manifest` は[二つの関数をまとめた値](/paradigms/objects/#型に合わせた操作の組)を `ops` として受け取ります。`invoke(ops.count, borrow batch)` と `invoke(ops.grams, borrow batch)` はどちらも元の配列を読みます。動的配列に使える容量は 1 便目の 3 個の重さに 24 バイト、2 便目の 2 組の箱数と重さに 32 バイト、計 56 バイトで足ります。
+
+2 便目の `boxes: 3` を `boxes: 4` に替えてみましょう。行数は 2 のまま、箱が 1 個増えて 200 g 重くなるので、2 行目は `(6, 1400)` になります。
+
 ### 辞書と集合の登録順
 
 辞書はキーと値を対応付け、集合は同じ要素を一度だけ記録します。[開発版の辞書と集合](/reference/development/#辞書と集合)では、同じキーの値を更新しても、同じ要素を再び追加しても、最初に登録した順番が保たれます。
 
-[在庫の例](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory_map.ceru)では、入出庫を 1 件ずつ読み、倉庫番号を集合 `seen` に、件数と増減の合計を辞書 `stock` に記録します。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では同じ記録を倉庫番号の昇順に並べて検索しています。
+[在庫の例](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/inventory_map.ceru)では、入出庫を 1 件ずつ読み、倉庫番号を集合 `seen` に、件数と増減の合計を辞書 `stock` に記録します。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では同じ記録を倉庫番号の昇順に並べて検索しています。
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -310,7 +333,7 @@ cargo run --locked --bin cerune -- run examples/inventory_map.ceru
 - `print(seen);` の直後に `print(set::remove(borrow seen, 4u64));` と `print(seen);` を追加します。4 番を取り除いた結果は `[10, 12]`、元の集合は `[10, 4, 12]` です。
 - `collect(3)` を `collect(2)` に変えてみましょう。3 番目の倉庫 12 を登録しようとしたとき、`try_insert` が `Err` を返します。[`?`](/reference/results/) で呼び出し元に戻り、`main` が理由の `Full{}` を表示します。
 
-[配列と辞書・集合の計測](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/experiments/timing/README.md#在庫の記録を追加して倉庫番号で引く)では、同じ 6 件を倉庫番号の昇順で渡します。登録のたびに合計を更新する方法と、検索したときに足す方法で、登録時間、検索時間、配列に使う容量を比べられます。
+[配列と辞書・集合の計測](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/experiments/timing/README.md#在庫の記録を追加して倉庫番号で引く)では、同じ 6 件を倉庫番号の昇順で渡します。登録のたびに合計を更新する方法と、検索したときに足す方法で、登録時間、検索時間、配列に使う容量を比べられます。
 
 ### 比較関数を使った二分探索
 
@@ -335,7 +358,7 @@ cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
 
 ### ファイルと名前による宣言の検索
 
-`l::tick` と `r::tick` はどの行で宣言されているでしょうか。Ribune の名前検索を簡略化した[宣言の検索例](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/symbol_keys_by_type.ceru)では、ファイル 0 がファイル 1 を `l`、ファイル 2 を `r` という別名で読み込みます。両方に `tick` があるので、名前だけで先頭から探すと `r::tick` でもファイル 1 の 6 行目が見つかります。
+`l::tick` と `r::tick` はどの行で宣言されているでしょうか。Ribune の名前検索を簡略化した[宣言の検索例](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/symbol_keys_by_type.ceru)では、ファイル 0 がファイル 1 を `l`、ファイル 2 を `r` という別名で読み込みます。両方に `tick` があるので、名前だけで先頭から探すと `r::tick` でもファイル 1 の 6 行目が見つかります。
 
 `lookup` はファイル番号と名前が両方一致した最初の行を返します。まず別名に対応する読み込み先 `target` を調べ、そのファイルで関数 `tick` と定数 `limit` を順に探します。
 
@@ -360,4 +383,4 @@ Some{value: {source: 2, name: "limit", value: 30}}
 
 最初の 2 行は `l` の結果です。`tick` は 6 行目にあり、`limit` は見つからないので `None` です。次の 2 行は `r` の結果です。`tick` は 9 行目にあり、`limit` の値は 30 です。
 
-`lookup` は配列を借りて各行を調べます。`invoke` の引数 `row` は[値渡し](/types/ownership/)です。行に動的配列を追加すると、関数に行を渡すときにその配列もコピーされます。
+この `lookup` は配列を借りて各行を調べます。`invoke` の引数 `row` は[値渡し](/types/ownership/)です。行に動的配列を追加すると、関数に行を渡すときにその配列もコピーされます。[伝票を集計する例](#配送伝票の個数と総重量)では、関数型にも `borrow` を付けて、呼び出し中だけ元の値を読みます。
