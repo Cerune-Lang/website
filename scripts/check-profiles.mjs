@@ -22,13 +22,14 @@ const rowsFile = 'sum_rows.ceru';
 const columnFile = 'column.ceru';
 const findFile = 'find_parcel.ceru';
 const searchFile = 'search_rows.ceru';
+const recallFile = 'recall.ceru';
 const countsFile = 'warehouse_counts.ceru';
 const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
 const cargo = args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n';
 
-function reference(locale, filename) {
-  const page = new URL(`../src/content/docs/${locale}reference/${filename}`, import.meta.url);
+function readPage(locale, filename) {
+  const page = new URL(`../src/content/docs/${locale}${filename}`, import.meta.url);
   const text = readFileSync(page, 'utf8').replaceAll('\r\n', '\n');
   const blocks = [...text.matchAll(/^```([^\n]*)\n([\s\S]*?)^```$/gm)];
   function block(title) {
@@ -49,8 +50,8 @@ function reference(locale, filename) {
 }
 
 function example(locale) {
-  const { page, blocks, block, listing } = reference(locale, 'development.mdx');
-  const collections = reference(locale, 'collections.md');
+  const { page, blocks, block, listing } = readPage(locale, 'reference/development.mdx');
+  const collections = readPage(locale, 'reference/collections.md');
   for (const commands of [[save, check, runReview], [formatRows], [['emit-ir', columnFile]]]) {
     const commandText = commands.map(cargo).join('');
     assert.ok(blocks.some(([, info, body]) => info === 'sh' && body === commandText), page.pathname);
@@ -67,6 +68,7 @@ function example(locale) {
     findParcel: collections.listing(findFile),
     copyRow: collections.block('cerune title="find"'),
     searchRows: collections.listing(searchFile),
+    recall: collections.listing(recallFile),
     counts: collections.listing(countsFile),
     validation: block('cerune title="is_valid"'),
   };
@@ -173,7 +175,11 @@ function checkRowLoans() {
     .replace('borrow rows[i]', 'borrow rows[i .. i + 1]');
   const copy = source.replace('if invoke(test, borrow rows[i]) { return i; }',
     examples.copyRow.trimEnd().replaceAll('\n', '\n        '));
-  const search = examples.searchRows;
+  const { searchRows: search, recall } = examples;
+  const noMatch = recall.source.replace('[110, 305]', '[501, 502]');
+  const byValue = recall.source
+    .replace('borrow recall: Recall', 'recall: Recall')
+    .replaceAll('_with(borrow parcels, borrow recall,', '_by(borrow parcels, recall,');
   const limit = n => ['--array-heap-limit', String(n)];
   for (const edited of [slice, copy]) assert.notEqual(edited, source, findFile);
   assert.equal(output, '1\n');
@@ -181,19 +187,30 @@ function checkRowLoans() {
   checkVariants(findFile, [[source, output], [absent, '-1\n'], [slice, output]], limit(32));
   checkVariants(findFile, [[copy, output]], limit(56));
   checkVariants(searchFile, [[search.source, search.output]], limit(32));
+  assert.equal(recall.output, 'Some{value: 1}\nSome{value: 2}\n');
+  checkVariants(recallFile, [[recall.source, recall.output], [noMatch, 'None{}\nNone{}\n']], limit(56));
+  checkVariants(recallFile, [[byValue, recall.output]], limit(88));
+  // At 87 bytes the predicate cannot receive its own copy of the two recalled codes.
+  for (const [command, ...flags] of routes) {
+    assert.throws(() => run(command, recallFile, ...flags, ...limit(87)), error =>
+      error.status === 1 && error.stdout === '' &&
+      /allocation-limit-exceeded.*std:collections::search:/.test(error.stderr));
+  }
+
   // One byte below the minimum, compare both the failing expression and its node.
   const weights = 'array_copy([300, 200, 400])';
   for (const [file, program, site, bytes] of [
     [findFile, source, weights, 31],
     [findFile, copy, 'rows[i]', 55],
     [searchFile, search.source, weights, 31],
+    [recallFile, recall.source, 'array_copy([110, 305])', 55],
   ]) {
     const index = program.indexOf(site);
     assert.ok(index >= 0, `Missing ${site} in ${file}`);
     const start = Buffer.byteLength(program.slice(0, index));
     const span = `${start}..${start + Buffer.byteLength(site)}`;
     // Importing the search module gives the entry source an explicit file ID.
-    const location = (file === searchFile ? ' file=1' : '') + ` bytes=${span}`;
+    const location = (file === findFile ? '' : ' file=1') + ` bytes=${span}`;
     writeFileSync(join(work, file), program);
     let first;
     for (const [command, ...flags] of routes) {
@@ -302,13 +319,65 @@ function checkProfile(prefix, infer, blocks, conditions, bodies) {
   assert.equal(run('run', entry), expected, rules);
 }
 
+function checkRepl() {
+  const repl = ['repl'];
+  const show = ['repl', 'syntax', 'show'];
+  const set = ['repl', 'syntax', 'set'];
+  const declarations = [...set, '--let', 'required', '--infer', 'required', '--blocks', 'braces'];
+  const functions = [...set, '--conditions', 'parenthesized', '--function-bodies', 'block'];
+  const optional = [...set, '--infer', 'optional'];
+  const reset = ['repl', 'syntax', 'reset'];
+  const steps = [[show], [repl], [declarations, functions, repl], [optional, show], [reset]];
+  const lesson = locale => {
+    const { page, blocks, block } = readPage(locale, 'syntax/overview.md');
+    const commands = blocks.filter(([, type, body]) => type === 'sh' && body.includes(' -- repl'));
+    assert.deepEqual(commands.map(([, , body]) => body), steps.map(group => group.map(cargo).join('')), page.pathname);
+    const inputs = blocks.filter(([, type, body]) => type === 'text' && body.includes(':run\n'));
+    assert.equal(inputs.length, 2, page.pathname);
+    return { defaults: block('toml'), inputs: inputs.map(([, , body]) => body) };
+  };
+  const example = lesson('');
+  assert.deepEqual(lesson('en/'), example, 'The REPL examples differ between Japanese and English');
+  const { defaults, inputs: [indented, braced] } = example;
+
+  const cwd = mkdtempSync(join(work, 'repl-project-'));
+  const config = mkdtempSync(join(work, 'repl-config-'));
+  const env = { ...process.env, LOCALAPPDATA: config, XDG_CONFIG_HOME: config };
+  const invoke = (args, input = '') => execFileSync(cli, args, {
+    cwd, env, input, encoding: 'utf8', stdio: 'pipe', timeout: 10000, windowsHide: true,
+  }).replaceAll('\r\n', '\n');
+  const project = join(cwd, 'Cerune.toml');
+  writeFileSync(project, toml);
+  assert.equal(invoke(show), defaults);
+  assert.equal(invoke(repl, indented), 'ready\n');
+  const outer = indented.replace('    else:\n        label = "ready";', 'else:\n    label = "ready";');
+  assert.equal(invoke(repl, outer), 'pending\n');
+
+  invoke(declarations);
+  invoke(functions);
+  const settings = { let: 'required', infer: 'required', blocks: 'braces', conditions: 'parenthesized', function_bodies: 'block' };
+  assert.equal(invoke(show), syntax(settings));
+  assert.equal(invoke(repl, braced), 'ready\n');
+  const omitted = braced.replace('let grams: infer =', 'let grams: =');
+  const eof = omitted.replace(/:run\n:quit\n$/, '');
+  assert.notEqual(eof, omitted);
+  for (const input of ['print(0);\n:reset\n' + omitted, eof]) {
+    assert.throws(() => invoke(repl, input), error =>
+      error.status === 1 && error.stdout === '' && /REPL requires 'infer'.*2:10/.test(error.stderr));
+  }
+  invoke(optional);
+  assert.equal(invoke(show), syntax({ ...settings, infer: 'optional' }));
+  assert.equal(invoke(repl, omitted), 'ready\n');
+  assert.equal(invoke(repl, braced), 'ready\n');
+  invoke(reset);
+  assert.equal(invoke(show), defaults);
+  assert.equal(invoke(repl, indented), 'ready\n');
+  assert.equal(readFileSync(project, 'utf8'), toml);
+}
+
 function checkIndentation() {
   const file = 'syntax_indent.ceru';
-  const listing = locale => {
-    const url = new URL(`../src/content/docs/${locale}syntax/overview.md`, import.meta.url);
-    const page = readFileSync(url, 'utf8').replaceAll('\r\n', '\n');
-    return page.match(/^```cerune title="syntax_indent\.ceru"\n([\s\S]+?)^```$/m)[1];
-  };
+  const listing = locale => readPage(locale, 'syntax/overview.md').block(`cerune title="${file}"`);
   const original = listing('');
   assert.equal(listing('en/'), original);
   const variants = [
@@ -360,6 +429,7 @@ try {
   checkKeys();
   checkWarehouseCounts();
   checkIndentation();
+  checkRepl();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
   checkLetRule();
   checkProject();
@@ -379,4 +449,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, forward and reverse row searches, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, REPL settings and both parcel spellings, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, forward and reverse row searches with borrowed and by-value queries, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
