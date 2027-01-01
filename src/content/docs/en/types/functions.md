@@ -43,6 +43,24 @@ A **type parameter** such as `T` stands for a type in a declaration. The type su
 
 In the v0.14.0 development build, [`try_zip_fold<L, R, A>`](/en/reference/collections/#aggregating-rows-and-columns) can infer `L` and `R` from the two columns and `A` from the initial value. In the [box weight example](/en/paradigms/compare/#weighing-boxes-by-row-and-by-column), the box count is a `u8`, while the weight per box and the running total are both `i64`. The function `weigh_group` takes the running total first, then the count and weight per box. Its type `fn(A, L, R) -> A` becomes `fn(i64, u8, i64) -> i64`.
 
+### Inferring the error type from the return type
+
+In the v0.14.0 development build, [`try_fold` and `try_fold_rows`](/en/reference/collections/#returning-the-first-error) infer the error type `E` from the return type `Result<A, E>` of the step function. Consider the call `transform::try_fold_rows(borrow layers, start, fn connect)` in the [neural network example](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/layer_chain.ceru).
+
+| Type parameter | Inferred type | Where it comes from |
+| --- | --- | --- |
+| `T` | `Layer` | `connect` borrows one row of `layers` as `borrow layer: Layer`. |
+| `A` | `Chain` | The initial value `start` and the running value that `connect` returns in `Ok` have this type. |
+| `E` | `Mismatch` | The return type of `connect` is `Check`, an alias for `res::Result<Chain, Mismatch>`. |
+
+With `borrow layers[2 .. 4]`, the last two layers connect as `2 → 3 → 1`. The field `parameters: 13` in `Ok` counts the weights and biases across both layers, nine in the first and four in the second. With the full array, the first layer produces three outputs and the next expects four inputs. The `Mismatch` in `Err` has `index: 1`, `expected: 3` and `actual: 4`.
+
+If you drop `borrow` from the row parameter of `connect`, it takes the row by value. Since `try_fold_rows` expects a function that borrows the row, the compiler points to `fn connect` at the call site and shows both types. The name `std:result::Result` in the diagnostic identifies the `Result` declared in the standard module `std:result`.
+
+[Compare a loop and `try_fold_rows`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/experiments/timing/README.en.md#ending-a-scan-of-borrowed-records-at-the-first-error). Both report the first connection error while keeping the parameters for all four layers in 216 bytes of array storage.
+
+See [early exit from a fold](/en/paradigms/compare/#early-exit-from-a-fold) to check exactly which weights a program examines before returning an error.
+
 ## Predicates and type argument inference
 
 The function `both` checks whether two values pass the same test. The types of `first` and `second` must match the input type of the predicate `test`. All three positions use `T`. Save the code as `types_functions.ceru` and run it with Cerune v0.13.0.

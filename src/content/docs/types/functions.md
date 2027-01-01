@@ -43,6 +43,24 @@ v0.14.0 開発版では、ジェネリック関数に[型と長さを指定し�
 
 v0.14.0 開発版の [`try_zip_fold<L, R, A>`](/reference/collections/#行と列の集計) では、左右の列から `L` と `R` を、初期値から `A` を推論できます。[箱の重さの例](/paradigms/compare/#行と列から重さを求める)では、箱数が `u8`、1 箱の重さと合計が `i64` です。集計する関数 `weigh_group` は合計、箱数、1 箱の重さの順に受け取るので、`fn(A, L, R) -> A` は `fn(i64, u8, i64) -> i64` になります。
 
+### 戻り値からエラーの型を推論する
+
+v0.14.0 開発版の [`try_fold` と `try_fold_rows`](/reference/collections/#最初のエラーで集計を終える) では、集計する関数の戻り値 `Result<A, E>` からエラーの型 `E` が分かります。[ニューラルネットワークの層をつなぐ例](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/layer_chain.ceru)で `transform::try_fold_rows(borrow layers, start, fn connect)` の型引数を確認します。
+
+| 型パラメーター | 推論した型 | 手がかり |
+| --- | --- | --- |
+| `T` | `Layer` | 配列 `layers` の 1 行を `connect` が `borrow layer: Layer` で受け取る |
+| `A` | `Chain` | 初期値 `start` と、`connect` が `Ok` に入れて返す集計値 |
+| `E` | `Mismatch` | `connect` の戻り値の型 `Check` は `res::Result<Chain, Mismatch>` の別名 |
+
+後半の 2 層を `borrow layers[2 .. 4]` で渡すと、入力数と出力数が `2 → 3 → 1` とつながります。`Ok` の `parameters: 13` は 2 層の重みとバイアスの個数を足した結果です（9 個 + 4 個）。全体を渡すと、最初の層の出力は 3 個、次の層の入力は 4 個です。`Err` の `Mismatch` には `index: 1`、`expected: 3`、`actual: 4` が入ります。
+
+`fn connect` の引数で `borrow` を省くと、行を値で受け取る関数になります。`try_fold_rows` が求めるのは行を借りる関数なので、コンパイラは渡した `fn connect` を指して両方の型を示します。診断の `std:result::Result` は、標準モジュール `std:result` で宣言した `Result` を表します。
+
+[ループと `try_fold_rows` の計測](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/experiments/timing/README.md#借りた行の検査を途中で終える)では、同じ入力を使って、関数を直接呼ぶ場合と関数値を渡す場合の実行時間を比べます。どちらも 4 層のパラメーターを 216 バイトに収めたまま、接続の誤りを最初の 1 件で返せます。
+
+[荷物の重さを調べる例](/paradigms/compare/#集計を途中で終える条件)では、最初のエラーまでに調べた値を確かめられます。
+
 ## 判定関数と型引数の推論
 
 `both` は二つの値が同じ条件を満たすかを調べます。`first`、`second`、判定関数 `test` が受け取る値はすべて `T` 型です。次のコードを `types_functions.ceru` に保存し、公開版 v0.13.0 で実行します。

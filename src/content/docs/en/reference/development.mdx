@@ -192,7 +192,7 @@ For a fixed-size array field of a named product type, pass `borrow variable.fiel
 
 To read several fields at once, [borrow the whole record](/en/reference/product-types/#borrowing-a-named-product). As with an array slice, the function can read the original value until it returns.
 
-For example, can a parcel travel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
+For example, can a parcel travel directly from depot 2 to depot 3? In [`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/dynamic_arrays/borrowed_fields.ceru), the fixed array `graph.edges` holds `1 → 2`, `2 → 3` and the discontinued route `2 → 1`. The array has three slots. The example stores the active route count, 2, in the field `graph.length`. Passing `borrow graph.edges[0 .. graph.length]` gives the function just the first two routes.
 
 The `for` loop in `scan` checks the origin and destination of each route. `search` passes the same test as a predicate to `position_if` in `std:collections::search`.
 
@@ -217,7 +217,7 @@ A function that borrows an entire delivery network can take `borrow graphs[i]`. 
 
 ## Maps and sets
 
-[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/src/standard/collections_set.ceru) are [aliases](#type-aliases-and-type-arguments) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
+[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/src/standard/collections_map.ceru) and [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/src/standard/collections_set.ceru) are [aliases](#type-aliases-and-type-arguments) for dynamic arrays. A map stores key-value pairs and a set stores the elements themselves. Both search from the front using `==`. A `for` loop visits entries in insertion order. Comparing entire arrays with `==` also checks order, so `[10, 12] == [12, 10]` gives `false`. Both `try_insert` and `remove` borrow the original array and return an updated value.
 
 Warehouse 11 has no records. Warehouse 12 received two units and shipped two. Both show a net change of zero in the [v0.13.0 array example](/en/reference/collections/#binary-search-and-matching-ranges). A set or map can distinguish a missing record from a recorded zero.
 
@@ -360,7 +360,7 @@ Ok{value: [{key: "add", value: {name: "add", line: 12}}, {key: "size", value: {n
 | Find a range in an array sorted by name | `compare` returns a negative, zero or positive `i64` | The pair `(0, 2)` from `equal_range_by` covers indices 0 and 1 |
 | Build a map keyed by name | `name_of` extracts the name from each declaration | `try_index_by` keeps the first position and last value, so `add` points to line 12 |
 
-The limit of 2 counts distinct names. All three declarations fit because there are only two names. Collecting the declarations themselves with `set::try_collect` treats lines 7 and 12 as distinct elements. [Run the example with set output](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/symbol_keys.ceru).
+The limit of 2 counts distinct names. All three declarations fit because there are only two names. Collecting the declarations themselves with `set::try_collect` treats lines 7 and 12 as distinct elements. [Run the example with set output](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/symbol_keys.ceru).
 
 For repeated lookups by name, consider a [hash index](/en/reference/collections/#hash-indexes-and-key-equality). The `string_keys()` function from `std:collections::hash` supplies both a hash function and an equality test for strings.
 
@@ -487,7 +487,7 @@ The [REPL](/en/syntax/overview/#choose-the-spellings-for-your-repl) offers the s
 
 ### Indented blocks and binding-else
 
-The `blocks` setting also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/37b5f053132496b706d355e15bb6476a1bcf8b7d/examples/modules/total.ceru) with the development build.
+The `blocks` setting also applies to the `else` clause in a `binding-else`. Try this indented version of the loop in [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/modules/total.ceru) with the development build.
 
 ```cerune title="sum_rows.ceru"
 import "std:num" as num;
