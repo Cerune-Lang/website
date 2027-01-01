@@ -44,7 +44,9 @@ A `void` function may reach the end of its body or exit using `return;`. Call `v
 
 Argument expressions are evaluated **once each, from left to right**. Cerune does not implicitly convert arguments between numeric types.
 
-Ordinary array and product parameters receive values. Changes inside the function leave the caller’s copy intact. For read-only access, [borrow a range](/en/reference/arrays/).
+Ordinary array and product parameters receive values. Changes inside the function leave the caller’s copy intact.
+
+For read-only access during the call, write `borrow` both in the parameter declaration and at the call site. You can borrow [a range of array elements](/en/reference/arrays/#slices-and-read-only-borrowing) and, in the v0.14.0 development build, [a named product](/en/reference/product-types/#borrowing-a-named-product). Returning a borrowed product gives the caller an independent copy.
 
 Parameters and local bindings are only visible inside their function. Functions cannot directly read top-level runtime bindings.
 

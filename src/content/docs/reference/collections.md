@@ -1,6 +1,6 @@
 ---
 title: 配列の検索・並べ替え・待ち行列
-description: Cerune v0.13.0 の std:collections から、値や添字を探す関数、表の行を読む順番を決める関数、待ち行列に使う関数を選びます。
+description: Cerune v0.13.0 の配列の検索・並べ替え・待ち行列と、v0.14.0 開発版のハッシュ索引を使った在庫検索を説明します。
 ---
 
 `std:collections` とその下のモジュールは、配列の要素を検索したり、元の配列を保ったまま読む順番を決めたりするための関数を提供します。必要な結果が値、添字、範囲のどれかで使う関数を選びます。
@@ -85,7 +85,7 @@ cerune run examples/lookup_field.ceru
 
 倉庫 12 には 2 個届き、2 個出ていきました。出力のうち、倉庫番号を読み取れた 3 行が表に対応します。`invalid format` は「未定」、`out of range` は `u64` に収まらない番号を指します。
 
-[開発版の辞書と集合](/reference/development/#辞書と集合)では、番号ごとに集計を保存して、記録の有無や件数を調べられます。
+[開発版の辞書と集合](/reference/development/#辞書と集合)では、番号ごとに集計を保存して、記録の有無や件数を調べられます。棚卸の結果から最新の在庫を引くには、[ハッシュ索引の例](#ハッシュ索引とキーの照合)を試せます。
 
 [配達時刻の作例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru)では、時刻の列 `[9, 10, 10, 10, 12, 14]` から 10 分に届いた 3 件を選んで重さを合計します。
 
@@ -153,3 +153,85 @@ Full{}
 空のときの取り出しは `Empty`、満杯のときの追加は `Full` です。`Cursor` が記録した容量と渡した範囲の長さが違うときや、先頭位置・件数が範囲外のときは `Invalid` を返します。[パケットの配信例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru)では、満杯になると先頭の 1 件を届けてから追加をやり直します。
 
 [標準ライブラリの使い方と実行例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.ja.md)
+
+## ハッシュ索引とキーの照合
+
+:::caution[v0.14.0 開発版の例]
+[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って準備し、`warehouse_counts.ceru` を `Cargo.toml` と同じ場所に保存します。
+:::
+
+棚卸で倉庫 7 番に 30 個、3 番に 12 個あると記録しました。7 番を数え直すと 29 個でした。倉庫番号を何度も指定して、最後に数えた個数を調べてみましょう。
+
+[辞書 `Map`](/reference/development/#辞書と集合) は、登録順に先頭からキーを比較します。小さな表や検索回数が少ないときに手軽です。`std:collections::hash` の `HashMap` は、キーから検索を始める位置を計算するための**ハッシュ索引**を持ちます。一度作った表を `borrow stock` で渡すと、検索のたびに同じ索引を使えます。
+
+```cerune title="warehouse_counts.ceru"
+import "std:collections" as col;
+import "std:collections::hash" as hash;
+import "std:result" as res;
+
+type Count { warehouse: u64, units: i64 }
+type Stock = res::Result<hash::HashMap<u64, Count>, col::InsertError>;
+
+fn warehouse(row: Count) -> u64 => row.warehouse;
+fn hash_id(id: u64) -> u64 => id;
+fn same(a: u64, b: u64) -> bool => a == b;
+
+fn main() -> void {
+    rows: = [
+        Count { warehouse: 7, units: 30 },
+        Count { warehouse: 3, units: 12 },
+        Count { warehouse: 7, units: 29 },
+    ];
+    ops: = hash::keys(fn hash_id, fn same);
+    match hash::try_index_by(borrow rows, fn warehouse, ops, 2) {
+        Stock::Err { error: reason } => { print(reason); },
+        Stock::Ok { value: stock } => {
+            print(stock.keys.items);
+            print(hash::position(borrow stock.keys, 3u64));
+            print(hash::get(borrow stock, 7u64));
+            print(hash::get(borrow stock, 3u64));
+            print(hash::get(borrow stock, 11u64));
+        },
+    }
+}
+```
+
+```sh
+cargo run --locked --bin cerune -- run warehouse_counts.ceru
+```
+
+```text
+[7, 3]
+Some{value: 1}
+Some{value: {warehouse: 7, units: 29}}
+Some{value: {warehouse: 3, units: 12}}
+None{}
+```
+
+`try_index_by` の最後の引数は、登録できる倉庫番号の数です。2 種類まで入るので、3 行目では 7 番の位置を保って値を更新できます。登録順は `[7, 3]`、7 番の在庫は 29 個です。上限を 1 に変えると、2 行目で 3 番を登録するときに `Full{}` が表示されます。
+
+### 索引の衝突と登録順
+
+この開発版では、行数と上限の小さい方の 2 倍の枠を索引に用意します。この例は 3 行、上限 2 なので 4 枠です。`hash_id` は倉庫番号をそのまま返し、その値を 4 で割った余りが最初に見る枠の番号です。
+
+| 倉庫番号 | 調べる枠 | 結果 |
+| --- | --- | --- |
+| 7 | 3 | 最初の枠で 7 番が見つかる |
+| 3 | 3 → 0 | 枠 3 には 7 番がある。先頭の枠 0 に戻ると 3 番が見つかる |
+| 11 | 3 → 0 → 1 | 7 番、3 番と比べた後に空き枠に着くので `None` が返る |
+
+このように複数のキーで最初の枠が重なることを**衝突**と呼びます。`hash::position` が返すのは登録順の添字です。3 番は 2 件目に登録したので、枠 0 から見つけても添字は 1 です。
+
+`stock.keys.slots` を表示すると `[1, -1, -1, 0]` です。各枠の `i64` は登録順の添字を表し、空き枠には `-1` が入ります。倉庫番号と棚卸の行を保存する領域に加え、この 4 枠の要素に `4 × 8 = 32` バイト使います。
+
+キーが各枠に散らばると、少ない比較で検索できます。すべてのキーが同じ枠から始まると、1 回の検索で全件を比べることがあります。この場合、異なるキーを `n` 件登録すると、先に入ったキーとの比較は合計 `n × (n - 1) / 2` 回です。
+
+### ハッシュ関数と等価判定
+
+`hash::keys(fn hash_id, fn same)` は、キーから `u64` のハッシュ値を計算する関数と、2 個のキーが等しいかを返す関数を組にします。登録時と検索時に同じ入力で同じ結果を返すようにします。
+
+- `same(a, b)` が `true` なら、`hash_id(a)` と `hash_id(b)` も同じ値にします。異なるキーのハッシュ値が同じ場合は、`same` で見分けます。`hash_id` の戻り値を `0u64` に変えても、登録順と検索結果は同じです。検索の開始位置が枠 0 になるため、`stock.keys.slots` は `[0, 1, -1, -1]` に変わります。
+- 各キーは自分自身と等しく、比較の左右を入れ替えても結果が同じになるようにします。`a` と `b`、`b` と `c` が等しければ、`a` と `c` も等しいと判定します。登録時に `same(a, a)` が `false` なら `InvalidKey` が返ります。
+- 文字列には `hash::string_keys()` を使えます。この開発版では UTF-8 の全バイトから 32 ビットの FNV-1a でハッシュ値を求め、文字列の `==` で照合します。
+
+番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/docs/design/collection-hash.ja.md)

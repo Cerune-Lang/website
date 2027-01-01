@@ -89,6 +89,7 @@ The [collection modules](/en/reference/collections/) provide search and sort fun
 
 - In `std:collections::transform`, [`map` and `fold`](/en/examples/preview/#array-totals-with-loops-map-and-fold) transform each element or accumulate a result in order. [`filter`, `any` and `all`](/en/reference/development/#filtering-and-short-circuiting-with-predicates) select matching elements or test whether any or all elements match.
 - [`std:collections::map` and `std:collections::set`](/en/reference/development/#maps-and-sets) provide maps and sets. In the inventory example, a map holds the number of stock movements per warehouse. A set lists the warehouses with records.
+- [`std:collections::hash`](/en/reference/collections/#hash-indexes-and-key-equality) provides `HashMap` and `HashSet`. Each key determines a starting slot for lookup. The inventory example retrieves the latest counts for two warehouse IDs that start at the same slot.
 
 ## Results, checks and timing
 

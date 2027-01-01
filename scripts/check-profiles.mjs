@@ -19,12 +19,13 @@ const check = ['project', 'check', ...access];
 const runReview = ['project', 'run', 'review', ...access];
 const expected = '(3, 1)\nreview\n';
 const rowsFile = 'sum_rows.ceru';
+const countsFile = 'warehouse_counts.ceru';
 const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
 const cargo = args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n';
 
-function example(locale) {
-  const page = new URL(`../src/content/docs/${locale}reference/development.mdx`, import.meta.url);
+function reference(locale, filename) {
+  const page = new URL(`../src/content/docs/${locale}reference/${filename}`, import.meta.url);
   const text = readFileSync(page, 'utf8').replaceAll('\r\n', '\n');
   const blocks = [...text.matchAll(/^```([^\n]*)\n([\s\S]*?)^```$/gm)];
   function block(title) {
@@ -41,6 +42,11 @@ function example(locale) {
     assert.equal(blocks[index + 2]?.[1], 'text', page.pathname);
     return { source, output: blocks[index + 2][2] };
   }
+  return { page, blocks, block, listing };
+}
+
+function example(locale) {
+  const { page, blocks, block, listing } = reference(locale, 'development.mdx');
   for (const commands of [[save, check, runReview], [formatRows]]) {
     const commandText = commands.map(cargo).join('');
     assert.ok(blocks.some(([, info, body]) => info === 'sh' && body === commandText), page.pathname);
@@ -52,6 +58,7 @@ function example(locale) {
     rows: listing(rowsFile),
     stock: listing('stock.ceru'),
     keys: listing('keys.ceru'),
+    counts: reference(locale, 'collections.md').listing(countsFile),
     validation: block('cerune title="is_valid"'),
   };
 }
@@ -141,6 +148,23 @@ function checkKeys() {
   }
 }
 
+function checkWarehouseCounts() {
+  const { source, output } = examples.counts;
+  const slotTrace = source.replace('print(stock.keys.items);', 'print(stock.keys.slots); print(stock.keys.items);');
+  const fromZero = slotTrace.replace('=> id;', '=> 0u64;');
+  const full = source.replace('ops, 2)', 'ops, 1)');
+  const invalid = source.replace('=> a == b;', '=> false;');
+  assert.notEqual(fromZero, slotTrace, countsFile);
+  for (const edited of [slotTrace, full, invalid]) assert.notEqual(edited, source, countsFile);
+  checkVariants(countsFile, [
+    [source, output],
+    [slotTrace, '[1, -1, -1, 0]\n' + output],
+    [fromZero, '[0, 1, -1, -1]\n' + output],
+    [full, 'Full{}\n'],
+    [invalid, 'InvalidKey{}\n'],
+  ]);
+}
+
 function checkRows() {
   const path = join(work, rowsFile);
   writeFileSync(path, rows.source);
@@ -227,6 +251,7 @@ try {
   checkRows();
   checkStock();
   checkKeys();
+  checkWarehouseCounts();
   checkIndentation();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
   checkLetRule();
@@ -247,4 +272,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, scalar offsets -1 through 17 and stock limits, key lookups and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, scalar offsets -1 through 17 and stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');

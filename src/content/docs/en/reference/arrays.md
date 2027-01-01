@@ -87,6 +87,8 @@ A **slice** refers to a range of array elements. Passing `borrow values[start ..
 
 In [field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/dynamic_arrays/field_slice.ceru), `total(borrow packet.body.bytes[2 .. 4])` reads the last two bytes of `00 FF 0D 0A` without copying them. The range starts at index 2 and ends before 4. The sum is 13 + 10 = 23.
 
+In the v0.14.0 development build, a function can also [borrow the entire `Packet`](/en/reference/product-types/#borrowing-a-named-product). Declare the parameter as `borrow packet: Packet` and pass `borrow packet` at the call site. The function can then read the original `packet.body.bytes` array directly.
+
 ## Search positions within a slice
 
 The `find` function in `std:bytes` counts from zero at the start of the supplied slice and returns the position of the first match. `starts_with` tests for a match at the very start of the slice.

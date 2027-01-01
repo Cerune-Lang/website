@@ -17,6 +17,8 @@ The **owner** of an array holds its elements as part of its own value. **Borrowi
 
 Passing an array by value gives the caller and the function independent values. To keep borrowed elements after a call, the function can return a new dynamic array. Use `array_copy(values)` to copy the whole slice or `array_copy_range(values, start, end)` to copy part of it.
 
+In the v0.14.0 development build, you can also [borrow a named product](/en/reference/product-types/#borrowing-a-named-product) containing an array. For example, `borrow batch: Batch<i64>` gives read access to both a label for the time of day and the readings.
+
 ## Slice ranges and borrow lifetimes
 
 The range `borrow a[start .. end]` runs from `start` up to but excluding `end`. Both endpoints have type `i64`. Cerune evaluates the two endpoints once each, from left to right, and checks that `0 <= start <= end <= array_len(a)`. The slice has length `end - start` and its indices start at zero. Equal endpoints give an empty slice.

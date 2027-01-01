@@ -13,7 +13,7 @@ This reference covers syntax and execution in the v0.13.0 release. The compiler 
 | [Programming paradigms](/en/paradigms/overview/) | How loops and functions work together and how the choice of approach affects evaluation counts and memory use |
 | [Syntax profiles](/en/syntax/overview/) | How a project specifies when to include `let` in a declaration or `infer` when inferring a type |
 
-The [v0.14.0 development reference](/en/reference/development/) covers type aliases, maps and sets, indented blocks and settings for parentheses around conditions.
+The [v0.14.0 development reference](/en/reference/development/) covers type aliases, borrowing named products, maps, sets, hash indexes, indented blocks and settings for parentheses around conditions.
 
 ## Types and values
 

@@ -1,6 +1,6 @@
 ---
 title: Search, sorting and queues
-description: Choose a Cerune v0.13.0 std:collections function to find values or indices, read table rows in sorted order or manage a queue.
+description: Learn about array search, sorting and queues in Cerune v0.13.0 and use a hash index in the v0.14.0 development build to look up inventory counts.
 ---
 
 The `std:collections` modules let you search arrays and choose a reading order while keeping the input in place. Choose a function based on whether you need a value, an index or a range.
@@ -85,7 +85,7 @@ The warehouse IDs are sorted in ascending order, `[4, 10, 10, 10, 12, 12]`. The 
 
 Warehouse 12 received two units and shipped two. The table covers the three valid IDs in the output. The other lines report `invalid format` for `未定` (undecided) and `out of range` for an ID too large for `u64`.
 
-The [map and set in the development build](/en/reference/development/#maps-and-sets) let you save totals by warehouse ID and check which warehouses have records.
+The [map and set in the development build](/en/reference/development/#maps-and-sets) let you save totals by warehouse ID and check which warehouses have records. To look up the latest inventory count, try the [hash index example](#hash-indexes-and-key-equality).
 
 The [delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/ordered_lookup.ceru) uses `[9, 10, 10, 10, 12, 14]` to select the three deliveries at minute 10 and add up their weights.
 
@@ -153,3 +153,85 @@ Use the `index` in `Ready` to write or read the slot, then pass `next` to the ne
 Popping an empty queue returns `Empty`. Pushing to a full one returns `Full`. The result is `Invalid` if the capacity recorded in the `Cursor` differs from the length of the supplied range or if the head or count is out of bounds. The [packet delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru) handles a full queue by delivering the oldest packet and retrying the push.
 
 [Standard library guide and examples](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.en.md)
+
+## Hash indexes and key equality
+
+:::caution[v0.14.0 development example]
+Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and save `warehouse_counts.ceru` next to `Cargo.toml`.
+:::
+
+An inventory check found 30 units at warehouse 7 and 12 at warehouse 3. A recount at warehouse 7 found 29 units. How can we look up the latest count for each warehouse repeatedly?
+
+A [`Map`](/en/reference/development/#maps-and-sets) compares keys in insertion order, starting at the first entry. This works well for small tables or occasional lookups. A `HashMap` from `std:collections::hash` uses a **hash index** to find a starting slot for each key. Build the table once and pass `borrow stock` to reuse its index on every lookup.
+
+```cerune title="warehouse_counts.ceru"
+import "std:collections" as col;
+import "std:collections::hash" as hash;
+import "std:result" as res;
+
+type Count { warehouse: u64, units: i64 }
+type Stock = res::Result<hash::HashMap<u64, Count>, col::InsertError>;
+
+fn warehouse(row: Count) -> u64 => row.warehouse;
+fn hash_id(id: u64) -> u64 => id;
+fn same(a: u64, b: u64) -> bool => a == b;
+
+fn main() -> void {
+    rows: = [
+        Count { warehouse: 7, units: 30 },
+        Count { warehouse: 3, units: 12 },
+        Count { warehouse: 7, units: 29 },
+    ];
+    ops: = hash::keys(fn hash_id, fn same);
+    match hash::try_index_by(borrow rows, fn warehouse, ops, 2) {
+        Stock::Err { error: reason } => { print(reason); },
+        Stock::Ok { value: stock } => {
+            print(stock.keys.items);
+            print(hash::position(borrow stock.keys, 3u64));
+            print(hash::get(borrow stock, 7u64));
+            print(hash::get(borrow stock, 3u64));
+            print(hash::get(borrow stock, 11u64));
+        },
+    }
+}
+```
+
+```sh
+cargo run --locked --bin cerune -- run warehouse_counts.ceru
+```
+
+```text
+[7, 3]
+Some{value: 1}
+Some{value: {warehouse: 7, units: 29}}
+Some{value: {warehouse: 3, units: 12}}
+None{}
+```
+
+The last argument to `try_index_by` limits the number of distinct warehouse IDs. Both IDs fit, so the third row updates the value for ID 7 in its original position. The insertion order is `[7, 3]`, and warehouse 7 has 29 units. Change the limit to 1 and the program prints `Full{}` when it tries to add ID 3 on the second row.
+
+### Collisions and insertion order
+
+This development build allocates twice the smaller of the row count and the limit in index slots. Three rows and a limit of two give four slots. The `hash_id` function returns the warehouse ID itself. The remainder after division by four gives the starting slot.
+
+| ID | Slots visited | Result |
+| --- | --- | --- |
+| 7 | 3 | The first slot holds ID 7. |
+| 3 | 3 → 0 | Slot 3 holds ID 7. The search wraps around and finds ID 3 at slot 0. |
+| 11 | 3 → 0 → 1 | After comparing IDs 7 and 3, the search reaches an empty slot and returns `None`. |
+
+Two keys that start at the same slot cause a **collision**. The `hash::position` function returns the index in insertion order. ID 3 was the second key inserted, so its position is 1 even though the search found it at slot 0.
+
+Printing `stock.keys.slots` gives `[1, -1, -1, 0]`. Each slot stores an `i64` index in insertion order, with `-1` for an empty slot. In addition to the warehouse IDs and inventory rows, these four elements take `4 × 8 = 32` bytes.
+
+When the hashes spread keys across the slots, a lookup can take just a few comparisons. If every key starts at the same slot, one lookup can compare every stored key. Inserting `n` distinct keys in that case takes `n × (n - 1) / 2` comparisons with earlier keys.
+
+### Hash and equality functions
+
+The call `hash::keys(fn hash_id, fn same)` pairs a function that computes a `u64` hash with a function that tests two keys for equality. Both functions should give consistent results for the same inputs during insertion and lookup.
+
+- If `same(a, b)` is `true`, `hash_id(a)` and `hash_id(b)` must agree. The `same` function distinguishes unequal keys with identical hashes. Try returning `0u64` from `hash_id`. Insertion order and lookup results stay the same. All lookups now start at slot 0, so `stock.keys.slots` becomes `[0, 1, -1, -1]`.
+- Each key must equal itself, and reversing the two arguments must give the same answer. If `a` equals `b` and `b` equals `c`, then `a` must equal `c`. Insertion returns `InvalidKey` if `same(a, a)` is `false`.
+- For strings, use `hash::string_keys()`. This development build computes 32-bit FNV-1a over all UTF-8 bytes and compares strings with `==`.
+
+For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/docs/design/collection-hash.en.md).

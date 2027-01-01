@@ -83,7 +83,7 @@ After editing a compiler excerpt, compare it with the corresponding `emit-` comm
 
 ### Check the development examples
 
-The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3d5d998b](https://github.com/Cerune-Lang/Cerune/tree/3d5d998bc59310c0b3904f0d89621f287878de3e) and check that the checkout includes `examples/symbol_keys.ceru`. From the website root, pass the executable to both checks.
+The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune e4606e9b](https://github.com/Cerune-Lang/Cerune/tree/e4606e9b0460e293268ecfa2acb636b0165f2e70) and check that the checkout includes `examples/symbol_index.ceru`. From the website root, pass the executable to both checks.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
@@ -97,6 +97,7 @@ The profile script also checks examples from the development reference.
 - It runs `scalar_positions.ceru`, compares the output with the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17.
 - It runs [`keys.ceru`](https://cerune.hokutaka.dev/en/reference/development/#matching-and-extracting-keys) on all four routes. The first file, the matching range and the last declaration each have their own expected result. Passing a predicate to binary search must produce a diagnostic at the argument before any output.
 - It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#maps-and-sets) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
+- It runs [`warehouse_counts.ceru`](https://cerune.hokutaka.dev/en/reference/collections/#hash-indexes-and-key-equality) on the same four routes, checking insertion order, search slots, hash collisions, a full table and rejection of a key that fails its own equality test.
 
 [Parcel checks](scripts/check-parcels.mjs) run the [memory comparison](https://cerune.hokutaka.dev/en/paradigms/compare/) at every array limit from 0 through 48 bytes on all four routes. They compare output and stop locations with the [diagram data](src/components/parcel-limits.json) and use a trace for each state to verify the number of predicate calls. Recheck the linked lines in `collections_transform.ceru` when updating the compiler revision.
 
