@@ -27,7 +27,8 @@ The v0.14.0 development build adds three settings. All default to `either`, whic
 
 | Command or file | Rules in effect |
 | --- | --- |
-| Standalone `cerune run`, `check` and `fmt`, plus `repl` in the development build | Accept all forms in the grammar, even with a nearby `Cerune.toml`. Formatting uses the command options. |
+| Standalone `cerune run`, `check` and `fmt` | Accept all forms in the grammar, even with a nearby `Cerune.toml`. Formatting uses the command options. |
+| `cerune repl` (development build) | Read your [REPL settings](/en/syntax/overview/#choose-the-spellings-for-your-repl) at startup and apply them to the programs you enter. The default is Freeform. |
 | `project check`, `project run`, `project test`, `project graph`, `project build` and `project pack` | Apply `[syntax]` to the entry files read by that command and to project files reached through relative imports. |
 | A dependency imported with `pkg:` and its relative imports | Read the files as supplied. To check a dependency against its own rules, use its `Cerune.toml`. |
 | A standard module imported with `std:` | Use the source bundled with the compiler. |
