@@ -156,21 +156,19 @@ Popping an empty queue returns `Empty`. Pushing to a full one returns `Full`. Th
 
 ## Borrowing and copying rows during a search
 
-In the **v0.14.0 development build**, [a function value that borrows its argument](/en/reference/development/#function-values-that-borrow-arguments) lets the caller choose a test that reads the original array in each row.
+In the **v0.14.0 development build**, find the first parcel containing at least three items. Each `Parcel` row stores one weight per item in `weights`. Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and save `find_parcel.ceru` next to `Cargo.toml`.
 
-Find the first parcel containing at least three items. The `find` function below passes one row at a time to the test. Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and save `search_rows.ceru` next to `Cargo.toml`.
-
-```cerune title="search_rows.ceru"
+```cerune title="find_parcel.ceru"
 type Parcel { weights: [i64] }
 
-fn at_least_three(borrow part: [Parcel]) -> bool {
-    return array_len(part[0].weights) >= 3;
+fn at_least_three(borrow parcel: Parcel) -> bool {
+    return array_len(parcel.weights) >= 3;
 }
 
-fn find<T: Record>(borrow rows: [T], test: fn(borrow [T]) -> bool) -> i64 {
+fn find<T: Record>(borrow rows: [T], test: fn(borrow T) -> bool) -> i64 {
     mut i: i64 = 0;
     while i < array_len(rows) {
-        if invoke(test, borrow rows[i .. i + 1]) { return i; }
+        if invoke(test, borrow rows[i]) { return i; }
         i = i + 1;
     }
     return -1;
@@ -184,26 +182,67 @@ print(find(borrow parcels, fn at_least_three));
 ```
 
 ```sh
-cargo run --locked --bin cerune -- run search_rows.ceru
+cargo run --locked --bin cerune -- run find_parcel.ceru
 ```
 
 ```text
 1
 ```
 
-The range `rows[i .. i + 1]` contains just the row at index `i`. Inside `at_least_three`, that row is always `part[0]`. The second parcel matches, so `find` returns its index in the original array, `1`. It returns `-1` if no parcel matches.
+The `test` parameter of `find` is a [function value that borrows one row](/en/reference/development/#function-values-that-borrow-arguments). Here `T` is `Parcel`, so `borrow rows[i]` passes one parcel at a time to `at_least_three`. The second parcel has three weights, so `find` returns its index, `1`. Change the condition to `>= 4` and the search returns `-1` because neither parcel qualifies.
+
+For a test that takes a slice, use `fn(borrow [T]) -> bool` for `test` and pass a single row with `borrow rows[i .. i + 1]`. With a parameter of `borrow part: [Parcel]`, the test reads the same weights at `part[0].weights`.
 
 ### Array storage during the search
 
-Append `--array-heap-limit 32` to the command. The 32 bytes that hold the four weights are enough for the search. Make these three changes together to copy each row before testing it.
+Append `--array-heap-limit 32` to the command. With `borrow rows[i]`, the test reads the original arrays, so the `4 × 8 = 32` bytes holding the four weights suffice. Now replace the `if` statement in the loop with these two lines.
 
-| Location | Replacement |
-| --- | --- |
-| Parameter and expression in `at_least_three` | `borrow parcel: Parcel` and `array_len(parcel.weights) >= 3` |
-| Type of `test` in `find` | `fn(borrow T) -> bool` |
-| The `if` statement in the loop | `row: = rows[i];` followed by `if invoke(test, borrow row) { return i; }` |
+```cerune title="find"
+row: = rows[i];
+if invoke(test, borrow row) { return i; }
+```
 
-Now reading the second parcel at `rows[i]` copies three weights. These take 24 bytes in addition to the original 32. A limit of 55 stops execution at that expression. A limit of 56 prints the same result, `1`.
+The assignment `row: = rows[i];` copies the weights, and `borrow row` borrows that copy. The first copy is released at the end of its iteration. Copying the second parcel takes `3 × 8 = 24` bytes on top of the original 32. A limit of 55 stops execution at `rows[i]`. A limit of 56 prints the same result, `1`.
+
+### Predicates and search direction
+
+In `std:collections::search`, `position_by` starts at the front and `rposition_by` starts at the back. Each returns the first matching index it encounters in `Some`. Both count from zero at the start of the borrowed slice.
+
+The predicate has type `fn(borrow T, Q) -> bool`. It borrows each row `T` and receives the query `Q` by value. Cerune evaluates the query expression once before searching. An empty slice gives `None{}` and zero calls to the predicate. Here the query is the minimum number of items per parcel. Save this as `search_rows.ceru`.
+
+```cerune title="search_rows.ceru"
+import "std:collections::search" as search;
+
+type Parcel {
+    weights: [i64]
+}
+
+fn contains_at_least(borrow parcel: Parcel, count: i64) -> bool {
+    return array_len(parcel.weights) >= count;
+}
+
+parcels: = [Parcel { weights: array_copy([500]) }, Parcel { weights: array_copy([300, 200, 400]) }];
+
+print(search::position_by(borrow parcels, 3, fn contains_at_least));
+print(search::position_by(borrow parcels, 1, fn contains_at_least));
+print(search::rposition_by(borrow parcels, 1, fn contains_at_least));
+print(search::position_by(borrow parcels, 4, fn contains_at_least));
+```
+
+```sh
+cargo run --locked --bin cerune -- run search_rows.ceru
+```
+
+```text
+Some{value: 1}
+Some{value: 0}
+Some{value: 1}
+None{}
+```
+
+Only the parcel at index `1` has at least three items. Both have at least one item, so searching from the front gives `0` and searching from the back gives `1`. Neither has four items, so the last call returns `None{}`. All four searches fit within `--array-heap-limit 32`.
+
+If the query contains a dynamic array, the predicate receives a copy at every call. A query variable with one `i64` in its dynamic array needs 24 bytes across the caller, the search and the active predicate. The [execution tests](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/tests/dynamic_arrays.rs) also check that a limit of 23 bytes stops execution as the search passes the query to the predicate.
 
 ## Hash indexes and key equality
 
@@ -285,4 +324,4 @@ The call `hash::keys(fn hash_id, fn same)` pairs a function that computes a `u64
 - Each key must equal itself, and reversing the two arguments must give the same answer. If `a` equals `b` and `b` equals `c`, then `a` must equal `c`. Insertion returns `InvalidKey` if `same(a, a)` is `false`.
 - For strings, use `hash::string_keys()`. This development build computes 32-bit FNV-1a over all UTF-8 bytes and compares strings with `==`.
 
-For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/docs/design/collection-hash.en.md).
+For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/docs/design/collection-hash.en.md).

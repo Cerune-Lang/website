@@ -86,7 +86,9 @@ Whole-product `==`, `!=`, and `print` are supported. See [aggregate value rules]
 
 ## Borrowing a named product
 
-**v0.14.0 development build.** In the [readings example](https://github.com/Cerune-Lang/Cerune/blob/546d25768142c8e950b94739a67d9314b850a6d8/examples/borrowed_record.ceru), `Batch<T>` holds a name and an array of readings. The `first` function declares its parameter as `borrow batch: Batch<T>`. Calling `first(borrow report.batch)` lets the function read the first value directly from the original array during the call.
+**v0.14.0 development build.** In the [readings example](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/borrowed_record.ceru), `Batch<T>` holds a name and an array of readings. The `first` function declares its parameter as `borrow batch: Batch<T>`. Calling `first(borrow report.batch)` lets the function read the first value directly from the original array during the call.
+
+Given an array `batches`, `first(borrow batches[i])` evaluates the index `i` once and borrows the `Batch<T>` at that position. With `batch: = batches[i];` followed by `first(borrow batch)`, the assignment copies the readings into the local variable. The [search example](/en/reference/collections/#borrowing-and-copying-rows-during-a-search) compares the storage required by each approach.
 
 In `saved: = snapshot(borrow report.batch);`, the statement `return batch;` in `snapshot` copies the value, including the array. After the evening batch `[9]` replaces the morning batch in `report`, `saved.readings` still holds the morning readings `[12, 17]`.
 

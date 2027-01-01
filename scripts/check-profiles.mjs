@@ -20,6 +20,8 @@ const runReview = ['project', 'run', 'review', ...access];
 const expected = '(3, 1)\nreview\n';
 const rowsFile = 'sum_rows.ceru';
 const columnFile = 'column.ceru';
+const findFile = 'find_parcel.ceru';
+const searchFile = 'search_rows.ceru';
 const countsFile = 'warehouse_counts.ceru';
 const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
@@ -48,6 +50,7 @@ function reference(locale, filename) {
 
 function example(locale) {
   const { page, blocks, block, listing } = reference(locale, 'development.mdx');
+  const collections = reference(locale, 'collections.md');
   for (const commands of [[save, check, runReview], [formatRows], [['emit-ir', columnFile]]]) {
     const commandText = commands.map(cargo).join('');
     assert.ok(blocks.some(([, info, body]) => info === 'sh' && body === commandText), page.pathname);
@@ -61,8 +64,10 @@ function example(locale) {
     packing: listing('packing_weight.ceru'),
     stock: listing('stock.ceru'),
     keys: listing('keys.ceru'),
-    searchRows: reference(locale, 'collections.md').listing('search_rows.ceru'),
-    counts: reference(locale, 'collections.md').listing(countsFile),
+    findParcel: collections.listing(findFile),
+    copyRow: collections.block('cerune title="find"'),
+    searchRows: collections.listing(searchFile),
+    counts: collections.listing(countsFile),
     validation: block('cerune title="is_valid"'),
   };
 }
@@ -159,24 +164,36 @@ function checkBorrowedCalls() {
 }
 
 function checkRowLoans() {
-  const file = 'search_rows.ceru';
-  const { source, output } = examples.searchRows;
+  const { source, output } = examples.findParcel;
   const absent = source.replace('>= 3', '>= 4');
-  const copy = source
-    .replace('borrow part: [Parcel]', 'borrow parcel: Parcel')
-    .replace('part[0].weights', 'parcel.weights')
-    .replace('fn(borrow [T])', 'fn(borrow T)')
-    .replace('if invoke(test, borrow rows[i .. i + 1])', 'row: = rows[i];\n        if invoke(test, borrow row)');
+  const slice = source
+    .replace('borrow parcel: Parcel', 'borrow part: [Parcel]')
+    .replace('parcel.weights', 'part[0].weights')
+    .replace('fn(borrow T)', 'fn(borrow [T])')
+    .replace('borrow rows[i]', 'borrow rows[i .. i + 1]');
+  const copy = source.replace('if invoke(test, borrow rows[i]) { return i; }',
+    examples.copyRow.trimEnd().replaceAll('\n', '\n        '));
+  const search = examples.searchRows;
   const limit = n => ['--array-heap-limit', String(n)];
+  for (const edited of [slice, copy]) assert.notEqual(edited, source, findFile);
   assert.equal(output, '1\n');
-  checkVariants(file, [[source, output], [absent, '-1\n']], limit(32));
-  checkVariants(file, [[copy, output]], limit(56));
+  assert.equal(search.output, 'Some{value: 1}\nSome{value: 0}\nSome{value: 1}\nNone{}\n');
+  checkVariants(findFile, [[source, output], [absent, '-1\n'], [slice, output]], limit(32));
+  checkVariants(findFile, [[copy, output]], limit(56));
+  checkVariants(searchFile, [[search.source, search.output]], limit(32));
   // One byte below the minimum, compare both the failing expression and its node.
-  for (const [program, site, bytes] of [[source, 'array_copy([300, 200, 400])', 31], [copy, 'rows[i]', 55]]) {
+  const weights = 'array_copy([300, 200, 400])';
+  for (const [file, program, site, bytes] of [
+    [findFile, source, weights, 31],
+    [findFile, copy, 'rows[i]', 55],
+    [searchFile, search.source, weights, 31],
+  ]) {
     const index = program.indexOf(site);
     assert.ok(index >= 0, `Missing ${site} in ${file}`);
     const start = Buffer.byteLength(program.slice(0, index));
     const span = `${start}..${start + Buffer.byteLength(site)}`;
+    // Importing the search module gives the entry source an explicit file ID.
+    const location = (file === searchFile ? ' file=1' : '') + ` bytes=${span}`;
     writeFileSync(join(work, file), program);
     let first;
     for (const [command, ...flags] of routes) {
@@ -184,8 +201,8 @@ function checkRowLoans() {
         const diagnostic = error.stderr.trimEnd();
         first ??= diagnostic;
         return error.status === 1 && error.stdout === '' && diagnostic === first &&
-          /^cerune: runtime-v1 code=allocation-limit-exceeded node=\d+ bytes=/.test(diagnostic) &&
-          diagnostic.endsWith(` bytes=${span}`);
+          /^cerune: runtime-v1 code=allocation-limit-exceeded node=\d+$/.test(diagnostic.slice(0, -location.length)) &&
+          diagnostic.endsWith(location);
       });
     }
   }
@@ -362,4 +379,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, forward and reverse row searches, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
