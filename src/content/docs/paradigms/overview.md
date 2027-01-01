@@ -68,6 +68,46 @@ cerune run style_count.ceru
 | 入力があらかじめ決まっているとき、どこまで計算できるか | ラベルの枚数から、必要な用紙の枚数を[コンパイル時に計算する](/reference/constants/) |
 | 結果をどこまで保存するか | [集計方法とメモリ](/paradigms/compare/)で、個数を返すループと一致した要素を返す関数を比べる |
 
+## 在庫の増減を 5 通りに集計する
+
+入庫を正、出庫を負として、倉庫ごとに件数と増減の合計を求めます。[共通の入力](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory/stock.ceru)では、10 番の倉庫に 4 個入庫し、3 個出庫した後、8 個入庫しました。
+
+| 記録の順番 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 倉庫番号 | 10 | 4 | 12 | 10 | 12 | 10 |
+| 増減 | +4 | +1 | +2 | −3 | −2 | +8 |
+
+**v0.14.0 開発版**で、[在庫のプロジェクト](https://github.com/Cerune-Lang/Cerune/tree/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory)を含む Cerune のソースを使います。`Cargo.toml` のある場所で、最初に `fold` を試しましょう。各行を読みながら、ここまでの件数と合計を次の計算へ渡します。
+
+```sh
+cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-heap-limit 0
+```
+
+```text
+(10, true, Some{value: (3, 9)})
+(4, true, Some{value: (1, 1)})
+(11, false, None{})
+(12, true, Some{value: (2, 0)})
+```
+
+各行には倉庫番号、記録の有無、集計結果が並びます。11 番は記録が 0 件なので `None` です。12 番は 2 件の増減が打ち消し合い、`Some` に `(2, 0)` が入ります。
+
+| 作例 | 10 番の合計 9 を求める手順 |
+| --- | --- |
+| [ループ](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory/loop.ceru) | 1、4、6 行目で `stock::record(total, row.change)` を呼び、合計が 4、1、9 と変わる |
+| [値から始める呼出し](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory/receiver.ceru) | `total.stock::record(row.change)` で同じ関数の第 1 引数に `total` を渡す |
+| [関数を渡す `fold`](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory/fold.ceru) | 10 番を覚えた `step` を 6 回呼び、一致した行で加算する |
+| [列ごとの配列](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory/columns.ceru) | 倉庫番号の列を調べ、増減の列は添字 0、3、5 だけを読む |
+| [条件を指定する `filter`](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory/filter.ceru) | 6 行を判定し終えてから、選んだ 3 行を順に加算する |
+
+次のコマンドで、5 本を 4 種類の実行器で動かし、同じ 4 行が出ることを確認できます。
+
+```sh
+cargo run --locked --bin cerune -- project test --manifest examples/inventory/Cerune.toml --tests examples/inventory/Cerune.test.toml --allow-read examples/inventory
+```
+
+`fold` は固定長配列を借りるので、動的配列の上限が 0 バイトでも集計できます。選んだ行を後から表示するなら、`filter` で配列に残せます。10 番では作業用の 3 行と戻り値の 3 行に 1 行 16 バイトずつ、計 96 バイトが必要です。[5 本の実行記録と計測結果](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/docs/design/inventory-paradigms.ja.md)で、4 回の問い合わせを通じて `filter` が 6 行を配列に入れ、返すときに 6 行をコピーしたことを確認できます。
+
 ## 型と表記の規則
 
 [型システム](/types/overview/)は、どんな値を渡せるかを決めます。`count_heavy` は `i64` の要素を読み、個数を `i64` で返します。[構文プロファイル](/syntax/overview/)は、宣言や条件にどの表記を使えるかを決めます。既定の設定では `let weights: infer = [500, 550, 700, 480, 550];` と書いても、推論される型と 5 個を調べる順序は同じです。
