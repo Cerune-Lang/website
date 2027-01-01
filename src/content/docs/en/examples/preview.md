@@ -383,4 +383,4 @@ Some{value: {source: 2, name: "limit", value: 30}}
 
 The first two lines show the results for `l`. It declares `tick` on line 6 and has no `limit`, so the second lookup returns `None`. The last two lines show the results for `r`. It declares `tick` on line 9 and gives `limit` the value 30.
 
-This `lookup` function borrows the array. Each `invoke` call passes `row` [by value](/en/types/ownership/). If you add a dynamic array to the row, passing that row to the function also copies the array. The [shipping manifest example](#box-count-and-total-weight) puts `borrow` in the function type so each call reads the original record.
+This `lookup` function borrows the array. Each `invoke` call passes `row` [by value](/en/types/ownership/). If you add a dynamic array to the row, passing that row to the function also copies the array. Try [borrowing one row at a time](/en/reference/collections/#borrowing-and-copying-rows-during-a-search) to see how that affects array storage.

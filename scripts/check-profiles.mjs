@@ -61,6 +61,7 @@ function example(locale) {
     packing: listing('packing_weight.ceru'),
     stock: listing('stock.ceru'),
     keys: listing('keys.ceru'),
+    searchRows: reference(locale, 'collections.md').listing('search_rows.ceru'),
     counts: reference(locale, 'collections.md').listing(countsFile),
     validation: block('cerune title="is_valid"'),
   };
@@ -155,6 +156,39 @@ function checkBorrowedCalls() {
   const missing = source.replace('invoke(calculate, borrow item, 100)', 'invoke(calculate, item, 100)');
   assert.notEqual(missing, source, 'Missing call to calculate');
   checkDiagnostic(file, missing, 'item, 100', 'requires an explicit borrow');
+}
+
+function checkRowLoans() {
+  const file = 'search_rows.ceru';
+  const { source, output } = examples.searchRows;
+  const absent = source.replace('>= 3', '>= 4');
+  const copy = source
+    .replace('borrow part: [Parcel]', 'borrow parcel: Parcel')
+    .replace('part[0].weights', 'parcel.weights')
+    .replace('fn(borrow [T])', 'fn(borrow T)')
+    .replace('if invoke(test, borrow rows[i .. i + 1])', 'row: = rows[i];\n        if invoke(test, borrow row)');
+  const limit = n => ['--array-heap-limit', String(n)];
+  assert.equal(output, '1\n');
+  checkVariants(file, [[source, output], [absent, '-1\n']], limit(32));
+  checkVariants(file, [[copy, output]], limit(56));
+  // One byte below the minimum, compare both the failing expression and its node.
+  for (const [program, site, bytes] of [[source, 'array_copy([300, 200, 400])', 31], [copy, 'rows[i]', 55]]) {
+    const index = program.indexOf(site);
+    assert.ok(index >= 0, `Missing ${site} in ${file}`);
+    const start = Buffer.byteLength(program.slice(0, index));
+    const span = `${start}..${start + Buffer.byteLength(site)}`;
+    writeFileSync(join(work, file), program);
+    let first;
+    for (const [command, ...flags] of routes) {
+      assert.throws(() => run(command, file, ...flags, ...limit(bytes), '--diagnostic-format', 'runtime-v1'), error => {
+        const diagnostic = error.stderr.trimEnd();
+        first ??= diagnostic;
+        return error.status === 1 && error.stdout === '' && diagnostic === first &&
+          /^cerune: runtime-v1 code=allocation-limit-exceeded node=\d+ bytes=/.test(diagnostic) &&
+          diagnostic.endsWith(` bytes=${span}`);
+      });
+    }
+  }
 }
 
 function checkStock() {
@@ -304,6 +338,7 @@ try {
   checkRows();
   checkColumn();
   checkBorrowedCalls();
+  checkRowLoans();
   checkStock();
   checkKeys();
   checkWarehouseCounts();
@@ -327,4 +362,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');

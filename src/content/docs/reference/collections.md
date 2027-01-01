@@ -1,6 +1,6 @@
 ---
 title: 配列の検索・並べ替え・待ち行列
-description: Cerune v0.13.0 の配列の検索・並べ替え・待ち行列と、v0.14.0 開発版のハッシュ索引を使った在庫検索を説明します。
+description: Cerune v0.13.0 の配列の検索・並べ替え・待ち行列と、v0.14.0 開発版で行を借りる検索やハッシュ索引を使った在庫検索を説明します。
 ---
 
 `std:collections` とその下のモジュールは、配列の要素を検索したり、元の配列を保ったまま読む順番を決めたりするための関数を提供します。必要な結果が値、添字、範囲のどれかで使う関数を選びます。
@@ -153,6 +153,57 @@ Full{}
 空のときの取り出しは `Empty`、満杯のときの追加は `Full` です。`Cursor` が記録した容量と渡した範囲の長さが違うときや、先頭位置・件数が範囲外のときは `Invalid` を返します。[パケットの配信例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru)では、満杯になると先頭の 1 件を届けてから追加をやり直します。
 
 [標準ライブラリの使い方と実行例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.ja.md)
+
+## 検索時の行の借用とコピー
+
+**v0.14.0 開発版**で[引数を借りる関数値](/reference/development/#引数を借りる関数値)を使うと、検索条件を呼び出し側で選び、各行の配列を元の場所で読めます。
+
+品物が 3 個以上入った最初の荷物を探します。ここで定義する `find` は、条件を判定する関数に 1 行ずつ渡します。[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って、`search_rows.ceru` を `Cargo.toml` と同じ場所に保存します。
+
+```cerune title="search_rows.ceru"
+type Parcel { weights: [i64] }
+
+fn at_least_three(borrow part: [Parcel]) -> bool {
+    return array_len(part[0].weights) >= 3;
+}
+
+fn find<T: Record>(borrow rows: [T], test: fn(borrow [T]) -> bool) -> i64 {
+    mut i: i64 = 0;
+    while i < array_len(rows) {
+        if invoke(test, borrow rows[i .. i + 1]) { return i; }
+        i = i + 1;
+    }
+    return -1;
+}
+
+parcels: = [
+    Parcel { weights: array_copy([500]) },
+    Parcel { weights: array_copy([300, 200, 400]) },
+];
+print(find(borrow parcels, fn at_least_three));
+```
+
+```sh
+cargo run --locked --bin cerune -- run search_rows.ceru
+```
+
+```text
+1
+```
+
+`rows[i .. i + 1]` に含まれるのは添字 `i` の行だけです。`at_least_three` から見ると毎回 `part[0]` です。2 件目が条件に合うので、`find` は元の配列での添字 `1` を返します。一致する荷物がなければ `-1` を返します。
+
+### 配列に必要な容量
+
+実行コマンドの末尾に `--array-heap-limit 32` を付けてみましょう。重さ 4 件の保存に使う 32 バイトで検索できます。次の 3 か所をまとめて書き換えると、1 行をコピーしてから判定する例になります。
+
+| 変更する箇所 | 書き換え後 |
+| --- | --- |
+| `at_least_three` の引数と式 | `borrow parcel: Parcel` と `array_len(parcel.weights) >= 3` |
+| `find` の引数 `test` の型 | `fn(borrow T) -> bool` |
+| `while` の中の `if` 文 | `row: = rows[i];` の次に `if invoke(test, borrow row) { return i; }` |
+
+この書き方では、2 件目を `rows[i]` で取り出すときに重さ 3 件をコピーします。元の 32 バイトに 24 バイトが加わり、上限が 55 ならこの式で停止し、56 なら同じ `1` を表示します。
 
 ## ハッシュ索引とキーの照合
 
