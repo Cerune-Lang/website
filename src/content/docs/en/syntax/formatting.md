@@ -173,6 +173,14 @@ fn exceeds(grams: i64) -> bool:
 
 When `--function-bodies block` expands `=>`, omitting `--blocks` or choosing `braces` creates a braced body. Using `--blocks` alone leaves `=>` intact. The earlier `weigh` function runs two statements, `print` and `return`, so it keeps a block even with `--function-bodies expression`.
 
+## Syntax profiles and distinct formatting results
+
+Each of the five `[syntax]` settings has three choices, giving 243 profiles. Several profiles can yield the same text. We formatted [`parcel_weights.ceru`](/en/paradigms/compare/#mapping-rows-and-computing-a-total) with `cerune project fmt` in the v0.14.0 development build and ran each result as a standalone program.
+
+In this example, four choices each produce two forms. You can include or omit `let` and `infer` independently, use braces or indentation for blocks, and write `add` with `return` or `=>`. Every loop uses `for (...)`, so all three `conditions` settings keep the parentheses. That gives 2 × 2 × 2 × 2 = **16 distinct versions** of the source.
+
+We ran all 243 profiles through HIR and checked each of the 16 versions with `cerune project fmt --check` and the MIR, SSA and VM executors. With `--array-heap-limit 112 --call-depth-limit 2`, every run printed `1650`, `[500, 550, 500]` and `1650` in order. With the call depth limit set to 1, each run printed the first `1650` and stopped at `invoke(apply, borrow items[index])`, where `map_rows` calls `weigh`.
+
 ## Line breaks in array literals
 
 In the v0.14.0 development build, put a line break between `[` and the first element to format an array with one element per line. Both `cerune fmt` and `cerune project fmt` use that line break, so the five `[syntax]` settings stay the same. Preview `batches` in the [box weight example](/en/paradigms/compare/#weighing-boxes-by-row-and-by-column).

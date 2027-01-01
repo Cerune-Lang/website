@@ -45,7 +45,7 @@ v0.14.0 開発版の [`try_zip_fold<L, R, A>`](/reference/collections/#行と列
 
 ### 戻り値からエラーの型を推論する
 
-v0.14.0 開発版の [`try_fold` と `try_fold_rows`](/reference/collections/#最初のエラーで集計を終える) では、集計する関数の戻り値 `Result<A, E>` からエラーの型 `E` が分かります。[ニューラルネットワークの層をつなぐ例](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/layer_chain.ceru)で `transform::try_fold_rows(borrow layers, start, fn connect)` の型引数を確認します。
+v0.14.0 開発版の [`try_fold` と `try_fold_rows`](/reference/collections/#最初のエラーで集計を終える) では、集計する関数の戻り値 `Result<A, E>` からエラーの型 `E` が分かります。[ニューラルネットワークの層をつなぐ例](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/layer_chain.ceru)で `transform::try_fold_rows(borrow layers, start, fn connect)` の型引数を確認します。
 
 | 型パラメーター | 推論した型 | 手がかり |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ v0.14.0 開発版の [`try_fold` と `try_fold_rows`](/reference/collections/#�
 
 `fn connect` の引数で `borrow` を省くと、行を値で受け取る関数になります。`try_fold_rows` が求めるのは行を借りる関数なので、コンパイラは渡した `fn connect` を指して両方の型を示します。診断の `std:result::Result` は、標準モジュール `std:result` で宣言した `Result` を表します。
 
-[ループと `try_fold_rows` の計測](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/experiments/timing/README.md#借りた行の検査を途中で終える)では、同じ入力を使って、関数を直接呼ぶ場合と関数値を渡す場合の実行時間を比べます。どちらも 4 層のパラメーターを 216 バイトに収めたまま、接続の誤りを最初の 1 件で返せます。
+[ループと `try_fold_rows` の計測](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/experiments/timing/README.md#借りた行の検査を途中で終える)では、同じ入力を使って、関数を直接呼ぶ場合と関数値を渡す場合の実行時間を比べます。どちらも 4 層のパラメーターを 216 バイトに収めたまま、接続の誤りを最初の 1 件で返せます。
 
 [荷物の重さを調べる例](/paradigms/compare/#集計を途中で終える条件)では、最初のエラーまでに調べた値を確かめられます。
 
@@ -108,3 +108,7 @@ false
 ### 判定の評価順
 
 元のコードで `550i64` を `500i64` に替えると、`invoke(test, first)` が `false` を返します。`&&` の[短絡評価](/how/evaluation/)により、最初の判定が `true` のときだけ 2 回目の判定を行います。`is_heavy` の `return` の直前に `print(grams);` を加えると、表示される重さは 500 だけです。
+
+v0.14.0 開発版では、コンパイラがプログラム全体で値として使う関数を型ごとに調べます。候補が一つで、周囲から取り込む変数がないときは、`invoke` の補助関数が引数をその関数に直接渡します。
+
+この例で `fn(i64) -> bool` の候補は `is_heavy` だけです。`both` から `is_heavy` を呼んだときの[呼び出しの深さ](/cli/overview/#停止理由と上限)は 2 です。[実行トレース](/cli/trace/)には、最初の判定で `is_heavy` を呼んだ位置として `invoke(test, first)` が記録されます。

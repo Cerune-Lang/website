@@ -26,11 +26,11 @@ Cerune では、どちらにも同じ判定関数を渡せます。ここでは�
 
 `--array-heap-limit` は、同時に使える動的配列の要素領域をバイト単位で指定します。予約した空きも使用量に含まれます。固定長配列を借りて個数を求める `count_heavy` は、上限が 0 バイトでも `3` と表示できます。続いて `filter` が動的配列に重さを保存します。
 
-次の図は[開発版の実行例](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/parcel_types.ceru)の出力と停止位置から、重さをどこまで保存できたかを示します。上限を 47 バイトと 48 バイトに切り替えてください。図の「—」はまだ確保していない枠です。
+次の図は[開発版の実行例](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/parcel_types.ceru)の出力と停止位置から、重さをどこまで保存できたかを示します。上限を 47 バイトと 48 バイトに切り替えてください。図の「—」はまだ確保していない枠です。
 
 <ParcelLimits />
 
-この例では `i64` が 1 個 8 バイトです。[この版の `filter`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/src/standard/collections_transform.ceru#L57-L72) は最初に 1 枠を予約し、次の重さを追加するときに 3 枠まで広げます。関数から返すときは作業用の 3 枠とコピー先の 3 枠が同時に必要です。合計は `(3 + 3) × 8 = 48` バイトです。
+この例では `i64` が 1 個 8 バイトです。[この版の `filter`](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/src/standard/collections_transform.ceru#L57-L72) は最初に 1 枠を予約し、次の重さを追加するときに 3 枠まで広げます。関数から返すときは作業用の 3 枠とコピー先の 3 枠が同時に必要です。合計は `(3 + 3) × 8 = 48` バイトです。
 
 48 バイトの図はコピー直後の様子です。関数から戻ると作業用の配列を解放し、`selected` に 24 バイト分の要素が残ります。
 
@@ -97,7 +97,7 @@ cargo run --locked --bin cerune -- run parcel_types.ceru --array-heap-limit 47 -
 
 ## 行と列から重さを求める
 
-v0.14.0 開発版の [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/parcel_columns.ceru) では、5 箱の荷物を 3 組にまとめます。外箱の重さ 100 g を初期値にして、各組の重さを足してみましょう。
+v0.14.0 開発版の [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/parcel_columns.ceru) では、5 箱の荷物を 3 組にまとめます。外箱の重さ 100 g を初期値にして、各組の重さを足してみましょう。
 
 | 組 | 1 箱ずつ記録した重さ（g） | 箱数 `u8` | 1 箱の重さ `i64`（g） | 外箱を含む合計（g） |
 | --- | --- | --- | --- | --- |
@@ -126,6 +126,36 @@ Err{error: {left_len: 3, right_len: 2}}
 ```sh
 cargo run --locked --bin cerune -- run-vm parcel_value.ceru --array-heap-limit 56
 ```
+
+## 行ごとの変換と合計
+
+配送伝票には箱ごとの重さを、配送車には外箱を含む総重量を記録します。合計だけなら、重さを読みながら足せます。伝票にも使うときは、[`map_rows`](/reference/collections/#配列の各要素を変換する) で箱ごとの重さを配列に残してから、`fold` で合計します。
+
+v0.14.0 開発版の [`parcel_weights.ceru`](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/parcel_weights.ceru) は 3 箱に入った計 8 品の重さを読みます。1 行目がループで求めた総重量、2 行目が伝票の 3 件、3 行目が伝票の重さに外箱の 100 g を足した結果です。
+
+```sh
+cargo run --locked --bin cerune -- run-vm examples/parcel_weights.ceru --array-heap-limit 112
+```
+
+```text
+1650
+[500, 550, 500]
+1650
+```
+
+| 方法 | 動的配列の使用量が最大になるとき | 必要な上限 |
+| --- | --- | ---: |
+| ループで合計を求める部分まで | 入力 8 品 × 8 バイト | 64 バイト |
+| `map_rows` で箱を借りる | 入力 64 バイト、結果の 24 バイト、呼び出し元に渡すコピーの 24 バイト | 112 バイト |
+| `map` で箱を値で渡す | 入力 64 バイト、結果用の 24 バイト、2 箱目の 4 品をコピーする 32 バイト | 120 バイト |
+
+値渡しも試せます。作例を `Cargo.toml` の隣に `parcel_weights_value.ceru` としてコピーし、`map_rows` を `map` に、`weigh` の引数を `borrow parcel: Parcel` から `parcel: Parcel` に変更します。
+
+```sh
+cargo run --locked --bin cerune -- run-vm parcel_weights_value.ceru --array-heap-limit 120
+```
+
+どちらも上限を 1 バイト下げると、最初の `1650` を表示したあとに停止します。借用では結果を返すとき、値渡しでは 2 箱目を渡すときに容量が足りなくなります。
 
 ## 集計を途中で終える条件
 

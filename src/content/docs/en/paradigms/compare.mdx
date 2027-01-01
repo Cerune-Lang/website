@@ -26,11 +26,11 @@ Both approaches call the predicate `heavy` five times when they finish all five 
 
 The `--array-heap-limit` option sets a byte limit on storage in use at the same time for dynamic array elements. This includes reserved slots. The `count_heavy` function borrows a fixed array, so it prints `3` even with a limit of zero. Next, `filter` starts storing weights in a dynamic array.
 
-The diagram uses the output and stop locations from [the parcel example on the development build](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/parcel_types.ceru) to show which weights the program could store. Switch between 47 and 48 bytes. A dash means the slot has yet to be allocated.
+The diagram uses the output and stop locations from [the parcel example on the development build](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/parcel_types.ceru) to show which weights the program could store. Switch between 47 and 48 bytes. A dash means the slot has yet to be allocated.
 
 <ParcelLimits en />
 
-Each `i64` takes 8 bytes here. [This version of `filter`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/src/standard/collections_transform.ceru#L57-L72) reserves one slot for the first match and grows the work array to three slots for the next one. During the copy, the three slots in the work array and three in the return value must coexist. That takes `(3 + 3) × 8 = 48` bytes.
+Each `i64` takes 8 bytes here. [This version of `filter`](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/src/standard/collections_transform.ceru#L57-L72) reserves one slot for the first match and grows the work array to three slots for the next one. During the copy, the three slots in the work array and three in the return value must coexist. That takes `(3 + 3) × 8 = 48` bytes.
 
 The 48-byte diagram shows the arrays just after the copy. When the function returns, it frees the work array, leaving 24 bytes of elements in `selected`.
 
@@ -97,7 +97,7 @@ To compare execution times, see the [measurements for the same parcels](/en/exam
 
 ## Weighing boxes by row and by column
 
-In [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/parcel_columns.ceru) from the v0.14.0 development build, five boxes are packed in three groups. Start with 100 g for the outer crate and add the weight of each group.
+In [`parcel_columns.ceru`](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/parcel_columns.ceru) from the v0.14.0 development build, five boxes are packed in three groups. Start with 100 g for the outer crate and add the weight of each group.
 
 | Group | Individual weights (g) | Box count `u8` | Weight per box `i64` (g) | Total with crate (g) |
 | --- | --- | --- | --- | --- |
@@ -126,6 +126,36 @@ To pass each row by value, copy the example to `parcel_value.ceru` next to `Carg
 ```sh
 cargo run --locked --bin cerune -- run-vm parcel_value.ceru --array-heap-limit 56
 ```
+
+## Mapping rows and computing a total
+
+A packing slip lists the weight of each box. The driver needs the total weight, including the outer crate. A loop can add the weights as it reads them. To keep the individual weights too, use [`map_rows`](/en/reference/collections/#mapping-array-elements) to collect them, then `fold` to compute the total.
+
+In the v0.14.0 development build, [`parcel_weights.ceru`](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/parcel_weights.ceru) weighs eight items in three boxes. It prints the loop total, the three entries on the slip, then the sum of those entries plus 100 g for the crate.
+
+```sh
+cargo run --locked --bin cerune -- run-vm examples/parcel_weights.ceru --array-heap-limit 112
+```
+
+```text
+1650
+[500, 550, 500]
+1650
+```
+
+| Method | Dynamic arrays live at the peak | Minimum limit |
+| --- | --- | ---: |
+| Stop after the loop total | Eight input weights at 8 bytes each | 64 bytes |
+| Borrow each box with `map_rows` | 64 bytes of input and two three-element arrays while returning the result | 112 bytes |
+| Pass each box by value with `map` | 64 bytes of input, 24 bytes for the result and a 32-byte copy of the four weights in the second box | 120 bytes |
+
+To try the last row, copy the example to `parcel_weights_value.ceru` next to `Cargo.toml`. Change `map_rows` to `map` and the parameter of `weigh` from `borrow parcel: Parcel` to `parcel: Parcel`.
+
+```sh
+cargo run --locked --bin cerune -- run-vm parcel_weights_value.ceru --array-heap-limit 120
+```
+
+Lower either mapping limit by one byte and the program stops after the first `1650`. The borrowed version runs out of space when returning the result. The by-value version runs out when passing the second box.
 
 ## Early exit from a fold
 

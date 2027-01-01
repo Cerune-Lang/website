@@ -45,7 +45,7 @@ In the v0.14.0 development build, [`try_zip_fold<L, R, A>`](/en/reference/collec
 
 ### Inferring the error type from the return type
 
-In the v0.14.0 development build, [`try_fold` and `try_fold_rows`](/en/reference/collections/#returning-the-first-error) infer the error type `E` from the return type `Result<A, E>` of the step function. Consider the call `transform::try_fold_rows(borrow layers, start, fn connect)` in the [neural network example](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/examples/layer_chain.ceru).
+In the v0.14.0 development build, [`try_fold` and `try_fold_rows`](/en/reference/collections/#returning-the-first-error) infer the error type `E` from the return type `Result<A, E>` of the step function. Consider the call `transform::try_fold_rows(borrow layers, start, fn connect)` in the [neural network example](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/examples/layer_chain.ceru).
 
 | Type parameter | Inferred type | Where it comes from |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ With `borrow layers[2 .. 4]`, the last two layers connect as `2 → 3 → 1`. Th
 
 If you drop `borrow` from the row parameter of `connect`, it takes the row by value. Since `try_fold_rows` expects a function that borrows the row, the compiler points to `fn connect` at the call site and shows both types. The name `std:result::Result` in the diagnostic identifies the `Result` declared in the standard module `std:result`.
 
-[Compare a loop and `try_fold_rows`](https://github.com/Cerune-Lang/Cerune/blob/7ef92ea4eb12f1c32907ccbf2e1298dc74bc088b/experiments/timing/README.en.md#ending-a-scan-of-borrowed-records-at-the-first-error). Both report the first connection error while keeping the parameters for all four layers in 216 bytes of array storage.
+[Compare a loop and `try_fold_rows`](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/experiments/timing/README.en.md#ending-a-scan-of-borrowed-records-at-the-first-error). Both report the first connection error while keeping the parameters for all four layers in 216 bytes of array storage.
 
 See [early exit from a fold](/en/paradigms/compare/#early-exit-from-a-fold) to check exactly which weights a program examines before returning an error.
 
@@ -108,3 +108,7 @@ Try these changes independently on the original code and check the diagnostics.
 ### Predicate evaluation order
 
 Change `550i64` to `500i64` in the original code. Now `invoke(test, first)` returns `false`. Because `&&` uses [short-circuit evaluation](/en/how/evaluation/), the second test runs only when the first returns `true`. Add `print(grams);` just before the `return` in `is_heavy` to see that the only weight printed is 500.
+
+In the v0.14.0 development build, the compiler groups functions used as values throughout the program by type. If a type has just one target and it captures no variables, the helper for `invoke` forwards the arguments directly to that function.
+
+Here, `is_heavy` is the only target of type `fn(i64) -> bool`. During the first test, `both` and `is_heavy` are active, so the [call depth](/en/cli/overview/#diagnostics-and-limits) is 2. The [execution trace](/en/cli/trace/) records `invoke(test, first)` as the call site for `is_heavy`.
