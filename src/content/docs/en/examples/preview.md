@@ -1,6 +1,6 @@
 ---
 title: Features and examples in the v0.14.0 development build
-description: Try array transformations, type aliases, block formatting, dot notation, integer formatting, maps, sets and binary search with the development compiler.
+description: Try array transformations, type aliases, function values, block formatting, dot notation, integer formatting, maps, sets and binary search with the development compiler.
 ---
 
 :::caution[Development build required]
@@ -17,6 +17,7 @@ Choose array operations based on the result you need. For example, use `fold` to
 | Functional and expression-oriented | [Pass a predicate to `filter`, `any` and `all`](/en/reference/development/#filtering-and-short-circuiting-with-predicates) |
 | Generic | [Name array and function types with `Batch<T>` and `Predicate<T>`](/en/reference/development/#type-aliases-and-type-arguments) |
 | Unicode scalar iteration | [Find the moon and count Unicode scalars with `fold`](/en/reference/development/#utf-8-byte-offsets-and-unicode-scalar-values) |
+| Generic function values | [Find functions and constants by file number and name](#declaration-lookup-by-file-and-name) |
 | Binary search with a comparison function | [Look up line numbers by name](#binary-search-with-a-comparison-function) |
 | Maps and sets | [Count stock movements by warehouse](#insertion-order-in-maps-and-sets) |
 | Function calls with dot notation | [Move a point with `start.move_right(5)`](#dot-notation-and-the-first-argument) |
@@ -30,7 +31,7 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach e4606e9b0460e293268ecfa2acb636b0165f2e70
+git switch --detach 2124559a759a6b364a1491d75ef3a982c7bce64e
 ```
 
 From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists `--blocks`, `--conditions` and `--function-bodies`.
@@ -41,7 +42,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at e4606e9b](https://github.com/Cerune-Lang/Cerune/tree/e4606e9b0460e293268ecfa2acb636b0165f2e70). This build also prints `0.13.0` for `--version`. For the hash table example, check that the checkout includes `examples/symbol_index.ceru`.
+The examples were checked with [Cerune at 2124559a](https://github.com/Cerune-Lang/Cerune/tree/2124559a759a6b364a1491d75ef3a982c7bce64e). This build also prints `0.13.0` for `--version`. The checkout includes `examples/symbol_index.ceru` for hash tables and `examples/symbol_keys_by_type.ceru` for generic function values.
 
 ## Array totals with loops, map and fold
 
@@ -291,7 +292,7 @@ cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 
 A map associates each key with a value. A set records each element once. In the [development build’s maps and sets](/en/reference/development/#maps-and-sets), updating a value under an existing key or adding an element again preserves the order of first insertion.
 
-The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
+The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -309,7 +310,7 @@ The records arrive in the order `10, 4, 12, 10, 12, 10`. The set `seen` lists ea
 - After `print(seen);`, add `print(set::remove(borrow seen, 4u64));` and `print(seen);`. Removing ID 4 gives `[10, 12]` and the original set still holds `[10, 4, 12]`.
 - Change `collect(3)` to `collect(2)`. Inserting 12 as the third ID makes `try_insert` return `Err`. The [`?` operator](/en/reference/results/) returns the error to `main`, which prints the reason, `Full{}`.
 
-The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
+The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
 
 ### Binary search with a comparison function
 
@@ -331,3 +332,32 @@ cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
 `by_name` compares each element’s name with the search string. The range `(3, 5)` covers indices 3 and 4. Reading `symbols[first .. end]` gives source lines 3 and 10. The name `remove` has no matches, so both ends of `(3, 3)` give its insertion point, 3.
 
 [Matching and extracting keys](/en/reference/development/#matching-and-extracting-keys) compares the same search with a first match and a map that keeps the last declaration.
+
+### Declaration lookup by file and name
+
+Which lines declare `l::tick` and `r::tick`? In this [simplified example of name lookup in Ribune](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/symbol_keys_by_type.ceru), file 0 imports file 1 as `l` and file 2 as `r`. Both declare `tick`. Searching by name alone would send you to line 6 of file 1 for both `l::tick` and `r::tick`.
+
+The `lookup` function returns the first row that matches both the file number and the name. The program looks up an alias to find the number of the imported file, `target`. It then searches that file for the function `tick` followed by the constant `limit`.
+
+| Row type | Function passed to `lookup` | Values used for the key |
+| --- | --- | --- |
+| `Import` | `fn import_key` | Importing file number `owner` and alias `alias` |
+| `Header` | `fn key::<Header>` | Declaring file number `source` and function name `name` |
+| `Constant` | `fn key::<Constant>` | Declaring file number `source` and constant name `name` |
+
+Both `Header` and `Constant` have `source` and `name` fields, so one definition of `key<T>` works for both. The call `key::<Header>(row)` returns the key for that row. The expression `fn key::<Header>` produces a [function value](/en/reference/development/#generic-function-values). The `lookup` function receives it as `key_of` and calls `invoke(key_of, row)` for each row it visits.
+
+```sh
+cargo run --locked --bin cerune -- run examples/symbol_keys_by_type.ceru
+```
+
+```text
+Some{value: {source: 1, name: "tick", line: 6}}
+None{}
+Some{value: {source: 2, name: "tick", line: 9}}
+Some{value: {source: 2, name: "limit", value: 30}}
+```
+
+The first two lines show the results for `l`. It declares `tick` on line 6 and has no `limit`, so the second lookup returns `None`. The last two lines show the results for `r`. It declares `tick` on line 9 and gives `limit` the value 30.
+
+The `lookup` function borrows the array. Each `invoke` call passes `row` [by value](/en/types/ownership/). If you add a dynamic array to the row, passing that row to the function also copies the array.

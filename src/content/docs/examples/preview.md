@@ -1,6 +1,6 @@
 ---
 title: v0.14.0 開発版の機能と作例
-description: 配列の変換と集計、型の別名、ブロックの整形、ドット記法、整数の表示、辞書と集合、二分探索を開発版で試します。
+description: 配列の変換と集計、型の別名、関数値、ブロックの整形、ドット記法、整数の表示、辞書と集合、二分探索を開発版で試します。
 ---
 
 :::caution[開発版が必要です]
@@ -17,6 +17,7 @@ description: 配列の変換と集計、型の別名、ブロックの整形、�
 | 関数型・式指向 | [判定関数を渡して `filter`、`any`、`all` を使う](/reference/development/#判定関数による配列の絞り込みと短絡評価) |
 | ジェネリック | [配列と関数の型に `Batch<T>`、`Predicate<T>` という別名を付ける](/reference/development/#型別名と型引数) |
 | Unicode スカラーの反復 | [月の位置を探し、`fold` で文字を数える](/reference/development/#utf-8-のバイト位置と-unicode-スカラー値) |
+| 型と長さを指定した関数値 | [ファイル番号と名前から関数と定数を探す](#ファイルと名前による宣言の検索) |
 | 比較関数と二分探索 | [名前を指定して行番号を探す](#比較関数を使った二分探索) |
 | 辞書と集合 | [倉庫番号ごとに入出庫を集計する](#辞書と集合の登録順) |
 | ドット記法による関数呼び出し | [点を `start.move_right(5)` で動かす](#ドット記法と関数の第-1-引数) |
@@ -30,7 +31,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach e4606e9b0460e293268ecfa2acb636b0165f2e70
+git switch --detach 2124559a759a6b364a1491d75ef3a982c7bce64e
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks`、`--conditions`、`--function-bodies`がある版を使います。
@@ -41,7 +42,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の e4606e9b](https://github.com/Cerune-Lang/Cerune/tree/e4606e9b0460e293268ecfa2acb636b0165f2e70) です。この開発版も `--version` には `0.13.0` と表示します。ハッシュ表を試すときは `examples/symbol_index.ceru` があることを確かめます。
+作例の確認に使ったのは [Cerune の 2124559a](https://github.com/Cerune-Lang/Cerune/tree/2124559a759a6b364a1491d75ef3a982c7bce64e) です。この開発版も `--version` には `0.13.0` と表示します。ハッシュ表の例は `examples/symbol_index.ceru`、型と長さを指定した関数値を使う例は `examples/symbol_keys_by_type.ceru` です。
 
 ## ループと map、fold による配列の集計
 
@@ -291,7 +292,7 @@ cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 
 辞書はキーと値を対応付け、集合は同じ要素を一度だけ記録します。[開発版の辞書と集合](/reference/development/#辞書と集合)では、同じキーの値を更新しても、同じ要素を再び追加しても、最初に登録した順番が保たれます。
 
-[在庫の例](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory_map.ceru)では、入出庫を 1 件ずつ読み、倉庫番号を集合 `seen` に、件数と増減の合計を辞書 `stock` に記録します。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では同じ記録を倉庫番号の昇順に並べて検索しています。
+[在庫の例](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory_map.ceru)では、入出庫を 1 件ずつ読み、倉庫番号を集合 `seen` に、件数と増減の合計を辞書 `stock` に記録します。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では同じ記録を倉庫番号の昇順に並べて検索しています。
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -309,7 +310,7 @@ cargo run --locked --bin cerune -- run examples/inventory_map.ceru
 - `print(seen);` の直後に `print(set::remove(borrow seen, 4u64));` と `print(seen);` を追加します。4 番を取り除いた結果は `[10, 12]`、元の集合は `[10, 4, 12]` です。
 - `collect(3)` を `collect(2)` に変えてみましょう。3 番目の倉庫 12 を登録しようとしたとき、`try_insert` が `Err` を返します。[`?`](/reference/results/) で呼び出し元に戻り、`main` が理由の `Full{}` を表示します。
 
-[配列と辞書・集合の計測](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/experiments/timing/README.md#在庫の記録を追加して倉庫番号で引く)では、同じ 6 件を倉庫番号の昇順で渡します。登録のたびに合計を更新する方法と、検索したときに足す方法で、登録時間、検索時間、配列に使う容量を比べられます。
+[配列と辞書・集合の計測](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/experiments/timing/README.md#在庫の記録を追加して倉庫番号で引く)では、同じ 6 件を倉庫番号の昇順で渡します。登録のたびに合計を更新する方法と、検索したときに足す方法で、登録時間、検索時間、配列に使う容量を比べられます。
 
 ### 比較関数を使った二分探索
 
@@ -331,3 +332,32 @@ cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
 `by_name` は各要素の名前と検索する文字列を比べます。`(3, 5)` は添字 3 と 4 の 2 件です。`symbols[first .. end]` を順に読むと、ソースの 3 行目と 10 行目だとわかります。`remove` は 0 件なので、挿入位置 3 が両端に入った `(3, 3)` になります。
 
 [キーの照合と抽出](/reference/development/#キーの照合と抽出)では、最初の 1 件を探す方法や、同名の宣言から最後の値を残す辞書と比べられます。
+
+### ファイルと名前による宣言の検索
+
+`l::tick` と `r::tick` はどの行で宣言されているでしょうか。Ribune の名前検索を簡略化した[宣言の検索例](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/symbol_keys_by_type.ceru)では、ファイル 0 がファイル 1 を `l`、ファイル 2 を `r` という別名で読み込みます。両方に `tick` があるので、名前だけで先頭から探すと `r::tick` でもファイル 1 の 6 行目が見つかります。
+
+`lookup` はファイル番号と名前が両方一致した最初の行を返します。まず別名に対応する読み込み先 `target` を調べ、そのファイルで関数 `tick` と定数 `limit` を順に探します。
+
+| 調べる行の型 | `lookup` に渡す関数 | キーに使う値 |
+| --- | --- | --- |
+| `Import` | `fn import_key` | 読み込む側のファイル番号 `owner` と別名 `alias` |
+| `Header` | `fn key::<Header>` | 宣言のあるファイル番号 `source` と関数名 `name` |
+| `Constant` | `fn key::<Constant>` | 宣言のあるファイル番号 `source` と定数名 `name` |
+
+`Header` と `Constant` にはどちらも `source` と `name` があるので、`key<T>` を一度定義すれば済みます。`key::<Header>(row)` はその行のキーを返します。`fn key::<Header>` は[関数を値として渡す式](/reference/development/#型と長さを指定した関数値)です。`lookup` が `key_of` として受け取り、各行で `invoke(key_of, row)` を呼びます。
+
+```sh
+cargo run --locked --bin cerune -- run examples/symbol_keys_by_type.ceru
+```
+
+```text
+Some{value: {source: 1, name: "tick", line: 6}}
+None{}
+Some{value: {source: 2, name: "tick", line: 9}}
+Some{value: {source: 2, name: "limit", value: 30}}
+```
+
+最初の 2 行は `l` の結果です。`tick` は 6 行目にあり、`limit` は見つからないので `None` です。次の 2 行は `r` の結果です。`tick` は 9 行目にあり、`limit` の値は 30 です。
+
+`lookup` は配列を借りて各行を調べます。`invoke` の引数 `row` は[値渡し](/types/ownership/)です。行に動的配列を追加すると、関数に行を渡すときにその配列もコピーされます。

@@ -94,6 +94,8 @@ print(invoke(check, 2));
 print(invoke(check, 3));
 ```
 
+v0.14.0 開発版では、[型と長さを指定した関数値](/reference/development/#型と長さを指定した関数値)も `invoke` で呼び出せます。例えば `fn column::<u8, 4>` は、4 列の表で `u8` の添字から列番号を求める関数です。
+
 判定に使う基準をあとから選びたい場合は、クロージャを作るときに `[limit: i64]` のように保存する値と型を指定します。クロージャの中では、作成時の値を読み取れます。[在庫検索で基準を3通りに変える](/examples/recipes/)
 
 [thresholds.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/thresholds.ceru) の `above(18)` は 18 を覚えた関数を返します。件数を数える側は `keep: fn(i64) -> bool` で受け取り、`invoke(keep, value)` で測定値を一つずつ調べます。

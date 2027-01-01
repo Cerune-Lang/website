@@ -70,14 +70,14 @@ This procedure uses an imperative loop. To vary the test from one call to the ne
 
 ## Five ways to total stock movements
 
-Count the movements and add the changes for each warehouse. A receipt adds stock and a shipment removes it. In the [shared input](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory/stock.ceru), warehouse 10 received four items, shipped three and then received eight.
+Count the movements and add the changes for each warehouse. A receipt adds stock and a shipment removes it. In the [shared input](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/stock.ceru), warehouse 10 received four items, shipped three and then received eight.
 
 | Movement number | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Warehouse | 10 | 4 | 12 | 10 | 12 | 10 |
 | Change | +4 | +1 | +2 | −3 | −2 | +8 |
 
-Use the **v0.14.0 development source** that includes the [inventory project](https://github.com/Cerune-Lang/Cerune/tree/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory). From the directory containing `Cargo.toml`, try `fold` first. It passes the count and running total from one row to the next.
+Use the **v0.14.0 development source** that includes the [inventory project](https://github.com/Cerune-Lang/Cerune/tree/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory). From the directory containing `Cargo.toml`, try `fold` first. It passes the count and running total from one row to the next.
 
 ```sh
 cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-heap-limit 0
@@ -94,11 +94,11 @@ Each line shows the warehouse number, whether it appears in the records and the 
 
 | Example | How it gets a total of 9 for warehouse 10 |
 | --- | --- |
-| [Loop](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory/loop.ceru) | Call `stock::record(total, row.change)` on rows 1, 4 and 6 to bring the total to 4, 1 and 9. |
-| [Value-first calls](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory/receiver.ceru) | Use `total.stock::record(row.change)` to pass `total` as the first argument to the same function. |
-| [Pass a function to `fold`](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory/fold.ceru) | Call `step` six times. It captures warehouse number 10 and adds each matching change. |
-| [One array per column](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory/columns.ceru) | Scan the warehouse column and read only indices 0, 3 and 5 from the changes. |
-| [Select rows with `filter`](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory/filter.ceru) | Test all six rows before adding the three matching changes in order. |
+| [Loop](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/loop.ceru) | Call `stock::record(total, row.change)` on rows 1, 4 and 6 to bring the total to 4, 1 and 9. |
+| [Value-first calls](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/receiver.ceru) | Use `total.stock::record(row.change)` to pass `total` as the first argument to the same function. |
+| [Pass a function to `fold`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/fold.ceru) | Call `step` six times. It captures warehouse number 10 and adds each matching change. |
+| [One array per column](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/columns.ceru) | Scan the warehouse column and read only indices 0, 3 and 5 from the changes. |
+| [Select rows with `filter`](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/examples/inventory/filter.ceru) | Test all six rows before adding the three matching changes in order. |
 
 Run the five programs on four executors to check that each prints the same four lines.
 
@@ -106,7 +106,7 @@ Run the five programs on four executors to check that each prints the same four 
 cargo run --locked --bin cerune -- project test --manifest examples/inventory/Cerune.toml --tests examples/inventory/Cerune.test.toml --allow-read examples/inventory
 ```
 
-`fold` borrows a fixed array, so it can compute the total with a dynamic array limit of zero bytes. Use `filter` if you want to display the selected rows later. For warehouse 10, the three working rows and three return rows take 16 bytes each, or 96 bytes together. The [traces and measurements for all five examples](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/docs/design/inventory-paradigms.en.md) show that across the four queries `filter` stores six rows and copies six rows on return.
+`fold` borrows a fixed array, so it can compute the total with a dynamic array limit of zero bytes. Use `filter` if you want to display the selected rows later. For warehouse 10, the three working rows and three return rows take 16 bytes each, or 96 bytes together. The [traces and measurements for all five examples](https://github.com/Cerune-Lang/Cerune/blob/2124559a759a6b364a1491d75ef3a982c7bce64e/docs/design/inventory-paradigms.en.md) show that across the four queries `filter` stores six rows and copies six rows on return.
 
 ## Rules for types and syntax
 

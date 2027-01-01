@@ -19,6 +19,7 @@ const check = ['project', 'check', ...access];
 const runReview = ['project', 'run', 'review', ...access];
 const expected = '(3, 1)\nreview\n';
 const rowsFile = 'sum_rows.ceru';
+const columnFile = 'column.ceru';
 const countsFile = 'warehouse_counts.ceru';
 const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
@@ -47,7 +48,7 @@ function reference(locale, filename) {
 
 function example(locale) {
   const { page, blocks, block, listing } = reference(locale, 'development.mdx');
-  for (const commands of [[save, check, runReview], [formatRows]]) {
+  for (const commands of [[save, check, runReview], [formatRows], [['emit-ir', columnFile]]]) {
     const commandText = commands.map(cargo).join('');
     assert.ok(blocks.some(([, info, body]) => info === 'sh' && body === commandText), page.pathname);
   }
@@ -56,6 +57,7 @@ function example(locale) {
     toml: block(`toml title="${manifest}"`),
     scalar: listing('scalar_positions.ceru'),
     rows: listing(rowsFile),
+    column: listing(columnFile),
     stock: listing('stock.ceru'),
     keys: listing('keys.ceru'),
     counts: reference(locale, 'collections.md').listing(countsFile),
@@ -107,6 +109,37 @@ function checkVariants(file, variants) {
     for (const [command, ...flags] of routes) {
       assert.equal(run(command, file, ...flags), output, `${file} ${command} ${flags.join(' ')}\n${program}`);
     }
+  }
+}
+
+function checkColumn() {
+  const { source, output } = examples.column;
+  const selection = /\bfn\s+column::<\s*(u8)\s*,\s*(\d+)\s*>/d;
+  const original = source.match(selection);
+  assert.equal(original?.[2], '4', 'Expected a four-column function value');
+  // Change only the saved function. The direct call still uses four columns.
+  const [start, end] = original.indices[2];
+  const edited = source.slice(0, start) + '3' + source.slice(end);
+  for (const [program, expected] of [[source, output], [edited, '2\n0\n2\n']]) {
+    checkVariants(columnFile, [[program, expected]]);
+    const value = program.match(selection);
+    const call = program.match(/\bcolumn::<\s*u8\s*,\s*4\s*>\s*\(\s*6u8\s*\)/d);
+    assert.ok(call, 'Missing direct call to column::<u8, 4>');
+    const sections = run('emit-ir', columnFile).split(/^;\s*instantiate\s+/m);
+    function checkSpan(width, label, [first, last]) {
+      const name = `column::<u8, ${width}>`;
+      const section = sections.find(part => part.startsWith(name));
+      assert.ok(section, `Missing specialization ${name}`);
+      const line = section.split('\n').find(row => row.replace(/^;\s*/, '').startsWith(label + ' '));
+      // Source offsets in the IR count bytes, while JS match indices count UTF-16 units.
+      const from = Buffer.byteLength(program.slice(0, first));
+      const to = Buffer.byteLength(program.slice(0, last));
+      assert.ok(line?.includes(`bytes=${from}..${to}]`), `${name} ${label} at ${from}..${to}`);
+    }
+    checkSpan(value[2], 'function value', value.indices[0]);
+    checkSpan(value[2], 'specified u8', value.indices[1]);
+    checkSpan(value[2], `specified ${value[2]}`, value.indices[2]);
+    checkSpan('4', 'call', call.indices[0]);
   }
 }
 
@@ -249,6 +282,7 @@ function checkProject() {
 try {
   checkScalars();
   checkRows();
+  checkColumn();
   checkStock();
   checkKeys();
   checkWarehouseCounts();
@@ -272,4 +306,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, scalar offsets -1 through 17 and stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, generic function values and source locations, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
