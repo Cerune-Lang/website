@@ -83,7 +83,7 @@ After editing a compiler excerpt, compare it with the corresponding `emit-` comm
 
 ### Check the development examples
 
-The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 546d2576](https://github.com/Cerune-Lang/Cerune/tree/546d25768142c8e950b94739a67d9314b850a6d8) and check that the checkout includes `examples/borrowed_operations.ceru`. From the website root, pass the executable to both checks.
+The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler at the [commit used for the development examples](src/content/docs/en/examples/preview.md#run-the-development-compiler-from-source). Check that the checkout contains `examples/recall.ceru` and that `cerune --help` lists `repl syntax show`. From the website root, pass the executable to both checks.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
@@ -92,12 +92,15 @@ node scripts/check-parcels.mjs /path/to/cerune
 
 [Profile checks](scripts/check-profiles.mjs) verify that the listings match and `fmt` agrees with `project fmt`. For all 243 combinations, the checks format each result again and run the program. This example yields 48 distinct versions of the source. They also apply the settings from the project walkthrough and run `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
 
-The profile script also checks examples from the development reference.
+The profile script also runs the following examples.
+
+- It uses a temporary settings directory for [the REPL lesson](https://cerune.hokutaka.dev/en/syntax/overview/#choose-the-spellings-for-your-repl). It checks the defaults, partial updates, reset and the line and column of an omitted `infer` at `:run` and at end of input.
 
 - It runs `scalar_positions.ceru`, compares the output with the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17.
 - It runs [`column.ceru`](https://cerune.hokutaka.dev/en/reference/development/#generic-function-values) with four and three columns on all four routes. It checks the byte ranges of the reference, each type and length argument, and the direct call in `emit-ir`.
 - It runs [`packing_weight.ceru`](https://cerune.hokutaka.dev/en/reference/development/#function-values-that-borrow-arguments) with two ranges and only 24 bytes for the three input weights. It also checks that omitting `borrow` points to `item` before the program prints anything.
 - It compares [a search that borrows one row at a time](https://cerune.hokutaka.dev/en/reference/collections/#borrowing-and-copying-rows-during-a-search) with one that copies each row. It checks the result at 32 and 56 bytes respectively, plus the stop location one byte below each limit.
+- It runs [the product recall example](https://cerune.hokutaka.dev/en/reference/collections/#borrowing-both-the-row-and-the-query) on HIR, MIR, SSA and the VM. The two searches complete with a 56-byte array limit when they borrow the query and 88 bytes when they copy it. The checks include a query with no matches and a limit one byte below each minimum.
 - It runs [`keys.ceru`](https://cerune.hokutaka.dev/en/reference/development/#matching-and-extracting-keys) on all four routes. The first file, the matching range and the last declaration each have their own expected result. Passing a predicate to binary search must produce a diagnostic at the argument before any output.
 - It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#maps-and-sets) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
 - It runs [`warehouse_counts.ceru`](https://cerune.hokutaka.dev/en/reference/collections/#hash-indexes-and-key-equality) on the same four routes, checking insertion order, search slots, hash collisions, a full table and rejection of a key that fails its own equality test.

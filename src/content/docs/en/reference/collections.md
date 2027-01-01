@@ -242,7 +242,57 @@ None{}
 
 Only the parcel at index `1` has at least three items. Both have at least one item, so searching from the front gives `0` and searching from the back gives `1`. Neither has four items, so the last call returns `None{}`. All four searches fit within `--array-heap-limit 32`.
 
-If the query contains a dynamic array, the predicate receives a copy at every call. A query variable with one `i64` in its dynamic array needs 24 bytes across the caller, the search and the active predicate. The [execution tests](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/tests/dynamic_arrays.rs) also check that a limit of 23 bytes stops execution as the search passes the query to the predicate.
+If the query contains a dynamic array, the predicate receives a copy at every call. A query variable with one `i64` in its dynamic array needs 24 bytes across the caller, the search and the active predicate. The [execution tests](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/tests/dynamic_arrays.rs) also check that a limit of 23 bytes stops execution as the search passes the query to the predicate.
+
+### Borrowing both the row and the query
+
+Find the first and last parcels that contain at least one recalled product. In `std:collections::search`, use `position_with` and `rposition_with` when both the row `T` and the query `Q` are records. The predicate has type `fn(borrow T, borrow Q) -> bool`. In [`recall.ceru`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/recall.ceru), `needs_inspection` borrows one `Parcel` at a time and checks its product codes against the same `Recall` list.
+
+```cerune title="recall.ceru"
+import "std:collections" as items;
+import "std:collections::search" as search;
+import "std:option" as opt;
+
+type Parcel {
+    products: [i64]
+}
+type Recall {
+    affected: [i64]
+}
+
+fn needs_inspection(borrow parcel: Parcel, borrow recall: Recall) -> bool {
+    for (code: i64 in borrow parcel.products) {
+        found: = items::position(borrow recall.affected, code);
+        if found != opt::Option::<i64>::None {} {
+            return true;
+        }
+    }
+    return false;
+}
+
+parcels: = [Parcel { products: array_copy([101]) }, Parcel { products: array_copy([203, 110]) }, Parcel { products: array_copy([101, 305]) }];
+recall: = Recall { affected: array_copy([110, 305]) };
+
+print(search::position_with(borrow parcels, borrow recall, fn needs_inspection));
+print(search::rposition_with(borrow parcels, borrow recall, fn needs_inspection));
+```
+
+```sh
+cargo run --locked --bin cerune -- run recall.ceru
+```
+
+```text
+Some{value: 1}
+Some{value: 2}
+```
+
+From the front, `position_with` finds product `110` in the parcel at index `1`. From the back, `rposition_with` finds product `305` at index `2`.
+
+Append `--array-heap-limit 56` to the command. The parcels hold five product codes and the recall list holds two. Each code is an `i64`, so `(5 + 2) × 8 = 56` bytes suffice for both searches.
+
+To pass the query by value, change `position_with` and `rposition_with` to `position_by` and `rposition_by`. Remove `borrow` before `recall` in both calls and in the parameter list of `needs_inspection`. The search and the predicate each make a 16-byte copy of the recall list. Raise the limit to `56 + 16 × 2 = 88` bytes to get the same indices, `1` and `2`.
+
+In the original example, change the recall list to `[501, 502]`. Neither code appears in the parcels, so both searches return `None{}`.
 
 ## Hash indexes and key equality
 
@@ -324,4 +374,4 @@ The call `hash::keys(fn hash_id, fn same)` pairs a function that computes a `u64
 - Each key must equal itself, and reversing the two arguments must give the same answer. If `a` equals `b` and `b` equals `c`, then `a` must equal `c`. Insertion returns `InvalidKey` if `same(a, a)` is `false`.
 - For strings, use `hash::string_keys()`. This development build computes 32-bit FNV-1a over all UTF-8 bytes and compares strings with `==`.
 
-For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/docs/design/collection-hash.en.md).
+For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/docs/design/collection-hash.en.md).

@@ -32,10 +32,10 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 61bd1f77a7d3e8ea69be5496356bb038e8db1a3e
+git switch --detach fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c
 ```
 
-From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists `--blocks`, `--conditions` and `--function-bodies`.
+From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), look for `cerune repl syntax show` in the help output and `--blocks`, `--conditions` and `--function-bodies` under `cerune fmt`.
 
 ```sh
 cargo run --locked --bin cerune -- --help
@@ -43,7 +43,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at 61bd1f77](https://github.com/Cerune-Lang/Cerune/tree/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e). This build also prints `0.13.0` for `--version`. The checkout includes `examples/symbol_index.ceru` for hash tables and `examples/symbol_keys_by_type.ceru` for generic function values. See `examples/search_rows.ceru` for a search that borrows each row.
+The examples were checked with [Cerune at fe5a4cd3](https://github.com/Cerune-Lang/Cerune/tree/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c). This build also prints `0.13.0` for `--version`. The checkout includes `examples/symbol_index.ceru` for hash tables and `examples/symbol_keys_by_type.ceru` for generic function values. See `examples/search_rows.ceru` for a search that borrows each row and `examples/recall.ceru` to [borrow both the row and the query](/en/reference/collections/#borrowing-both-the-row-and-the-query).
 
 ## Array totals with loops, map and fold
 
@@ -291,7 +291,7 @@ cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 
 ### Box count and total weight
 
-The [shipping manifest example](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/borrowed_operations.ceru) records the weight of each box in the first shipment. It groups boxes of equal weight in the second shipment. Each manifest needs the number of boxes and their total weight.
+The [shipping manifest example](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/borrowed_operations.ceru) records the weight of each box in the first shipment. It groups boxes of equal weight in the second shipment. Each manifest needs the number of boxes and their total weight.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/borrowed_operations.ceru --array-heap-limit 56
@@ -315,7 +315,7 @@ Change `boxes: 3` to `boxes: 4` in the second shipment. It still has two rows, b
 
 A map associates each key with a value. A set records each element once. In the [development build’s maps and sets](/en/reference/development/#maps-and-sets), updating a value under an existing key or adding an element again preserves the order of first insertion.
 
-The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
+The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -333,7 +333,7 @@ The records arrive in the order `10, 4, 12, 10, 12, 10`. The set `seen` lists ea
 - After `print(seen);`, add `print(set::remove(borrow seen, 4u64));` and `print(seen);`. Removing ID 4 gives `[10, 12]` and the original set still holds `[10, 4, 12]`.
 - Change `collect(3)` to `collect(2)`. Inserting 12 as the third ID makes `try_insert` return `Err`. The [`?` operator](/en/reference/results/) returns the error to `main`, which prints the reason, `Full{}`.
 
-The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
+The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
 
 ### Binary search with a comparison function
 
@@ -358,7 +358,7 @@ cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
 
 ### Declaration lookup by file and name
 
-Which lines declare `l::tick` and `r::tick`? In this [simplified example of name lookup in Ribune](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/symbol_keys_by_type.ceru), file 0 imports file 1 as `l` and file 2 as `r`. Both declare `tick`. Searching by name alone would send you to line 6 of file 1 for both `l::tick` and `r::tick`.
+Which lines declare `l::tick` and `r::tick`? In this [simplified example of name lookup in Ribune](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/symbol_keys_by_type.ceru), file 0 imports file 1 as `l` and file 2 as `r`. Both declare `tick`. Searching by name alone would send you to line 6 of file 1 for both `l::tick` and `r::tick`.
 
 The `lookup` function returns the first row that matches both the file number and the name. The program looks up an alias to find the number of the imported file, `target`. It then searches that file for the function `tick` followed by the constant `limit`.
 

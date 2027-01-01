@@ -71,14 +71,14 @@ cerune run style_count.ceru
 
 ## 在庫の増減を 5 通りに集計する
 
-入庫を正、出庫を負として、倉庫ごとに件数と増減の合計を求めます。[共通の入力](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory/stock.ceru)では、10 番の倉庫に 4 個入庫し、3 個出庫した後、8 個入庫しました。
+入庫を正、出庫を負として、倉庫ごとに件数と増減の合計を求めます。[共通の入力](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory/stock.ceru)では、10 番の倉庫に 4 個入庫し、3 個出庫した後、8 個入庫しました。
 
 | 記録の順番 | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 倉庫番号 | 10 | 4 | 12 | 10 | 12 | 10 |
 | 増減 | +4 | +1 | +2 | −3 | −2 | +8 |
 
-**v0.14.0 開発版**で、[在庫のプロジェクト](https://github.com/Cerune-Lang/Cerune/tree/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory)を含む Cerune のソースを使います。`Cargo.toml` のある場所で、最初に `fold` を試しましょう。各行を読みながら、ここまでの件数と合計を次の計算へ渡します。
+**v0.14.0 開発版**で、[在庫のプロジェクト](https://github.com/Cerune-Lang/Cerune/tree/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory)を含む Cerune のソースを使います。`Cargo.toml` のある場所で、最初に `fold` を試しましょう。各行を読みながら、ここまでの件数と合計を次の計算へ渡します。
 
 ```sh
 cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-heap-limit 0
@@ -95,11 +95,11 @@ cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-h
 
 | 作例 | 10 番の合計 9 を求める手順 |
 | --- | --- |
-| [ループ](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory/loop.ceru) | 1、4、6 行目で `stock::record(total, row.change)` を呼び、合計が 4、1、9 と変わる |
-| [値から始める呼出し](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory/receiver.ceru) | `total.stock::record(row.change)` で同じ関数の第 1 引数に `total` を渡す |
-| [関数を渡す `fold`](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory/fold.ceru) | 10 番を覚えた `step` を 6 回呼び、一致した行で加算する |
-| [列ごとの配列](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory/columns.ceru) | 倉庫番号の列を調べ、増減の列は添字 0、3、5 だけを読む |
-| [条件を指定する `filter`](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/examples/inventory/filter.ceru) | 6 行を判定し終えてから、選んだ 3 行を順に加算する |
+| [ループ](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory/loop.ceru) | 1、4、6 行目で `stock::record(total, row.change)` を呼び、合計が 4、1、9 と変わる |
+| [値から始める呼出し](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory/receiver.ceru) | `total.stock::record(row.change)` で同じ関数の第 1 引数に `total` を渡す |
+| [関数を渡す `fold`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory/fold.ceru) | 10 番を覚えた `step` を 6 回呼び、一致した行で加算する |
+| [列ごとの配列](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory/columns.ceru) | 倉庫番号の列を調べ、増減の列は添字 0、3、5 だけを読む |
+| [条件を指定する `filter`](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/examples/inventory/filter.ceru) | 6 行を判定し終えてから、選んだ 3 行を順に加算する |
 
 次のコマンドで、5 本を 4 種類の実行器で動かし、同じ 4 行が出ることを確認できます。
 
@@ -107,7 +107,7 @@ cargo run --locked --bin cerune -- run-vm examples/inventory/fold.ceru --array-h
 cargo run --locked --bin cerune -- project test --manifest examples/inventory/Cerune.toml --tests examples/inventory/Cerune.test.toml --allow-read examples/inventory
 ```
 
-`fold` は固定長配列を借りるので、動的配列の上限が 0 バイトでも集計できます。選んだ行を後から表示するなら、`filter` で配列に残せます。10 番では作業用の 3 行と戻り値の 3 行に 1 行 16 バイトずつ、計 96 バイトが必要です。[5 本の実行記録と計測結果](https://github.com/Cerune-Lang/Cerune/blob/61bd1f77a7d3e8ea69be5496356bb038e8db1a3e/docs/design/inventory-paradigms.ja.md)で、4 回の問い合わせを通じて `filter` が 6 行を配列に入れ、返すときに 6 行をコピーしたことを確認できます。
+`fold` は固定長配列を借りるので、動的配列の上限が 0 バイトでも集計できます。選んだ行を後から表示するなら、`filter` で配列に残せます。10 番では作業用の 3 行と戻り値の 3 行に 1 行 16 バイトずつ、計 96 バイトが必要です。[5 本の実行記録と計測結果](https://github.com/Cerune-Lang/Cerune/blob/fe5a4cd39bce2badfcf15cf6f8698ccdbb5dba1c/docs/design/inventory-paradigms.ja.md)で、4 回の問い合わせを通じて `filter` が 6 行を配列に入れ、返すときに 6 行をコピーしたことを確認できます。
 
 ## 型と表記の規則
 

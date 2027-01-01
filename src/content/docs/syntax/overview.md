@@ -1,13 +1,13 @@
 ---
 title: 構文プロファイル
-description: Cerune の文法で使える表記のうち、プロジェクトでどれを認めるかを定めます。宣言や条件、ブロック、関数の本体に使える表記と、型や実行への影響を説明します。
+description: Cerune のプロジェクトや対話入力で使う表記を選べます。宣言や条件、ブロック、関数の本体に使える表記と、型や実行への影響を説明します。
 ---
 
-**構文プロファイル**（Syntax Profile）は、同じ意味を表す複数の書き方のうち、プロジェクトでどれを認めるかを定める規則です。例えば、変数を宣言するたびに `let` を書くと、代入が続く中で新しい名前を見つけやすくなります。宣言を短く書きたいときは、名前の後の `:` を目印にして `let` を省けます。
+**構文プロファイル**（Syntax Profile）は、同じ意味を表す複数の書き方のうち、プロジェクトや対話入力でどれを認めるかを定める規則です。例えば、変数を宣言するたびに `let` を書くと、代入が続く中で新しい名前を見つけやすくなります。宣言を短く書きたいときは、名前の後の `:` を目印にして `let` を省けます。
 
 ## 文法とプロジェクトの規則
 
-Cerune の文法は、宣言や条件に使える記号とその並びを定めます。構文プロファイルは、その文法で選べる表記を `Cerune.toml` の `[syntax]` で指定します。指定を省いた項目は、書く場所ごとに表記を選べます。
+Cerune の文法は、宣言や条件に使える記号とその並びを定めます。プロジェクトで使う表記は `Cerune.toml` の `[syntax]` で、[対話入力で使う表記](#対話入力で使う表記を選ぶ)は `cerune repl syntax set` で指定します。プロジェクトで指定を省いた項目には既定値が適用されます。対話入力の `set` で省いた項目は、現在の設定を保ちます。
 
 | 項目 | 選べる表記 | 対応する版 |
 | --- | --- | --- |
@@ -118,7 +118,24 @@ v0.14.0 開発版では、名前を付けた `fn` や `const fn` の本体が `r
 
 ## 対話入力で複数行を実行する
 
-開発版の `cerune repl` で、`else` がどちらの `if` に続くかを試せます。`Cargo.toml` のあるフォルダーで起動します。
+`cerune repl` で、`else` がどちらの `if` に続くかを試せます。[v0.14.0 開発版の準備](/examples/preview/#ソースから開発版を実行する)を終えたら、`Cargo.toml` のあるフォルダーで、対話入力に使う設定を表示します。
+
+```sh
+cargo run --locked --bin cerune -- repl syntax show
+```
+
+既定の **Freeform** では、変数の宣言に `let` を付けるか、型を推論するときに `infer` を書くかを選べます（`optional`）。ブロックの書き方、条件を囲む丸括弧の有無、関数の本体を一つの式で書ける場合の表記も、文法の範囲で自由に選べます（`either`）。
+
+```toml
+[syntax]
+let = "optional"
+infer = "optional"
+blocks = "either"
+conditions = "either"
+function_bodies = "either"
+```
+
+次の例は Freeform で実行できます。すでに設定を変えている場合は、表示された規則に合わせて入力します。
 
 ```sh
 cargo run --locked --bin cerune -- repl
@@ -152,3 +169,48 @@ print(label);
 入力の終わり（EOF）では、残っているプログラムを 1 回実行して終了します。実行のたびに変数や関数を定義し直すため、`exceeds` の定義と呼び出しは同じ `:run` の前に入力します。ブロックコメントの中の `:run` はコメントの一部です。
 
 1 回の入力は改行を含めて UTF-8 で最大 1 MiB です。`import` で使えるのは同梱の標準モジュールです。実行中のプログラムから読む標準入力は最初から EOF で、引数は 0 件です。ファイル、子プロセス、データベース、TCP、FFI の接続は未設定です。
+
+### 対話入力で使う表記を選ぶ
+
+同じ荷物を、宣言に `let` と `infer` を付け、ブロックを波括弧で囲む書き方で判定してみます。条件は丸括弧で囲み、`exceeds` には `return` を使います。`show` の `function_bodies` に対応するオプションは `--function-bodies` です。
+
+`set` は指定した項目だけを保存します。次に対話入力を起動したときも有効です。元に戻せるように `show` で現在の 5 項目を控えておきましょう。 設定を変えるには、`:quit` で対話入力を終えた後に端末で次のコマンドを実行します。
+
+```sh
+cargo run --locked --bin cerune -- repl syntax set --let required --infer required --blocks braces
+cargo run --locked --bin cerune -- repl syntax set --conditions parenthesized --function-bodies block
+cargo run --locked --bin cerune -- repl
+```
+
+`cerune>` に次の例を入力します。波括弧で囲んだ内側の `if` に `else` が続くので、先ほどと同じ `ready` が表示されます。
+
+```text
+fn exceeds(grams: i64) -> bool { return grams > 500; }
+let grams: infer = 500;
+let mut label: infer = "pending";
+if (grams > 0) {
+    if (exceeds(grams)) {
+        label = "review";
+    } else {
+        label = "ready";
+    }
+}
+print(label);
+:run
+:quit
+```
+
+もう一度起動して、2 行目を `let grams: = 500;` に変えてみます。`:run` を入力すると、2 行目の `:` を指して `infer` が必要だと表示されます。型推論で `infer` を書くかどうかだけを自由にするには、次のように設定します。
+
+```sh
+cargo run --locked --bin cerune -- repl syntax set --infer optional
+cargo run --locked --bin cerune -- repl syntax show
+```
+
+ほかの 4 項目はそのままです。次に起動すると、2 行目をどちらの書き方にしても `ready` が表示されます。REPL は `:run` を入力したときと、入力の終わりに、そこまでに書いたプログラムの表記を検査します。[プロジェクトの検査](/syntax/projects/)には引き続き `Cerune.toml` の設定が使われます。
+
+`:reset` は設定を保ったまま、入力中のプログラム全体を消します。控えた設定に戻すときは、その値を上の `set` に指定します。5 項目すべてを Freeform に戻す場合は、端末で次のコマンドを実行します。
+
+```sh
+cargo run --locked --bin cerune -- repl syntax reset
+```

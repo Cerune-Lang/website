@@ -1,13 +1,13 @@
 ---
 title: Syntax profiles
-description: A syntax profile specifies which forms of a declaration, block, condition or function body a Cerune project accepts. Learn which choices affect spelling and which affect execution.
+description: A syntax profile specifies which forms of a declaration, block, condition or function body a Cerune project or REPL accepts. Learn which choices affect spelling and which affect execution.
 ---
 
-A **syntax profile** specifies which ways of writing the same operation a project accepts. For example, starting every declaration with `let` makes new names easy to spot among assignments. A team that prefers shorter declarations can omit `let` and use the `:` after the name to recognize a declaration.
+A **syntax profile** specifies which ways of writing the same operation a project or REPL accepts. For example, starting every declaration with `let` makes new names easy to spot among assignments. A team that prefers shorter declarations can omit `let` and use the `:` after the name to recognize a declaration.
 
 ## Grammar and project rules
 
-Cerune’s grammar determines which forms a program can use. The `[syntax]` section of `Cerune.toml` lets a project choose among those forms. Leave a setting out to allow either form at each occurrence.
+Cerune’s grammar determines which forms a program can use. Use `[syntax]` in `Cerune.toml` for a project and `cerune repl syntax set` for [your REPL sessions](#choose-the-spellings-for-your-repl). An omitted setting in `Cerune.toml` takes its default value. A setting omitted from `repl syntax set` keeps its current value.
 
 | Setting | Choice | Availability |
 | --- | --- | --- |
@@ -118,7 +118,24 @@ Functions that run several statements or return `void` use blocks. Anonymous fun
 
 ## Run a multiline program at the prompt
 
-Use `cerune repl` in the development build to see which `if` an `else` belongs to. Start it in the directory containing `Cargo.toml`.
+Use `cerune repl` in the [v0.14.0 development build](/en/examples/preview/#run-the-development-compiler-from-source) to see which `if` an `else` belongs to. First, display your current REPL settings from the directory containing `Cargo.toml`.
+
+```sh
+cargo run --locked --bin cerune -- repl syntax show
+```
+
+The default profile, **Freeform**, lets you include or omit `let` in variable declarations and `infer` when Cerune infers the type (`optional`). Where the grammar allows both forms, you can also choose how to delimit a block, whether to parenthesize a condition and whether to write a function body as a single expression (`either`).
+
+```toml
+[syntax]
+let = "optional"
+infer = "optional"
+blocks = "either"
+conditions = "either"
+function_bodies = "either"
+```
+
+The next example runs under Freeform. If you already have a custom profile, adapt the example to the settings shown above.
 
 ```sh
 cargo run --locked --bin cerune -- repl
@@ -152,3 +169,48 @@ The parcel weighs exactly 500 g, so the `else` aligned with the inner `if` runs 
 At end of input (EOF), the prompt runs any remaining program once and exits. Each run starts fresh. Enter the definition of `exceeds` and its call before the same `:run` command. A line containing `:run` inside a block comment is part of the comment.
 
 Each submission accepts up to 1 MiB of UTF-8, including line breaks. Imports are limited to bundled standard modules. The program starts with zero arguments and standard input at EOF. File, subprocess, database, TCP and FFI connections are unconfigured.
+
+### Choose the spellings for your REPL
+
+Check the same parcel with `let` and `infer` in both declarations and braces around the blocks. Enclose each condition in parentheses and write `exceeds` with a `return` statement. The `--function-bodies` option sets the field that `show` calls `function_bodies`.
+
+Each `set` command saves only the options you specify. The settings persist across sessions. To keep your current preferences for later, record all five values from `show` first. To change your settings, leave the prompt with `:quit` and run these commands in your terminal.
+
+```sh
+cargo run --locked --bin cerune -- repl syntax set --let required --infer required --blocks braces
+cargo run --locked --bin cerune -- repl syntax set --conditions parenthesized --function-bodies block
+cargo run --locked --bin cerune -- repl
+```
+
+Enter this version at the `cerune>` prompt. The braces still pair the `else` with the inner `if`, so the program prints `ready` again.
+
+```text
+fn exceeds(grams: i64) -> bool { return grams > 500; }
+let grams: infer = 500;
+let mut label: infer = "pending";
+if (grams > 0) {
+    if (exceeds(grams)) {
+        label = "review";
+    } else {
+        label = "ready";
+    }
+}
+print(label);
+:run
+:quit
+```
+
+Start another session and change line 2 to `let grams: = 500;`. When you enter `:run`, Cerune points to the `:` on line 2 and reports that `infer` is required. To allow either spelling for type inference, change just that setting.
+
+```sh
+cargo run --locked --bin cerune -- repl syntax set --infer optional
+cargo run --locked --bin cerune -- repl syntax show
+```
+
+The other four settings stay the same. In your next session, either version of line 2 gives `ready`. The REPL checks the program you submit with `:run` or at the end of input. [Project checks](/en/syntax/projects/) still use the settings in `Cerune.toml`.
+
+The `:reset` command clears your current input and keeps your settings. To restore your own preferences, use the `set` commands above with the values you recorded. To return all five settings to Freeform, run the following command in your terminal.
+
+```sh
+cargo run --locked --bin cerune -- repl syntax reset
+```
