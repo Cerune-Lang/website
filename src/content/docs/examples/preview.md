@@ -30,7 +30,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 3d5d998bc59310c0b3904f0d89621f287878de3e
+git switch --detach e4606e9b0460e293268ecfa2acb636b0165f2e70
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)には、`cerune fmt` の説明に `--blocks`、`--conditions`、`--function-bodies`がある版を使います。
@@ -41,7 +41,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の 3d5d998b](https://github.com/Cerune-Lang/Cerune/tree/3d5d998bc59310c0b3904f0d89621f287878de3e) です。この開発版も `--version` には `0.13.0` と表示します。辞書と集合を試すときは `examples/symbol_keys.ceru` があることを確かめます。
+作例の確認に使ったのは [Cerune の e4606e9b](https://github.com/Cerune-Lang/Cerune/tree/e4606e9b0460e293268ecfa2acb636b0165f2e70) です。この開発版も `--version` には `0.13.0` と表示します。ハッシュ表を試すときは `examples/symbol_index.ceru` があることを確かめます。
 
 ## ループと map、fold による配列の集計
 
@@ -291,7 +291,7 @@ cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 
 辞書はキーと値を対応付け、集合は同じ要素を一度だけ記録します。[開発版の辞書と集合](/reference/development/#辞書と集合)では、同じキーの値を更新しても、同じ要素を再び追加しても、最初に登録した順番が保たれます。
 
-[在庫の例](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory_map.ceru)では、入出庫を 1 件ずつ読み、倉庫番号を集合 `seen` に、件数と増減の合計を辞書 `stock` に記録します。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では同じ記録を倉庫番号の昇順に並べて検索しています。
+[在庫の例](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/inventory_map.ceru)では、入出庫を 1 件ずつ読み、倉庫番号を集合 `seen` に、件数と増減の合計を辞書 `stock` に記録します。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では同じ記録を倉庫番号の昇順に並べて検索しています。
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -309,7 +309,7 @@ cargo run --locked --bin cerune -- run examples/inventory_map.ceru
 - `print(seen);` の直後に `print(set::remove(borrow seen, 4u64));` と `print(seen);` を追加します。4 番を取り除いた結果は `[10, 12]`、元の集合は `[10, 4, 12]` です。
 - `collect(3)` を `collect(2)` に変えてみましょう。3 番目の倉庫 12 を登録しようとしたとき、`try_insert` が `Err` を返します。[`?`](/reference/results/) で呼び出し元に戻り、`main` が理由の `Full{}` を表示します。
 
-[配列と辞書・集合の計測](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/experiments/timing/README.md#在庫の記録を追加して倉庫番号で引く)では、同じ 6 件を倉庫番号の昇順で渡します。登録のたびに合計を更新する方法と、検索したときに足す方法で、登録時間、検索時間、配列に使う容量を比べられます。
+[配列と辞書・集合の計測](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/experiments/timing/README.md#在庫の記録を追加して倉庫番号で引く)では、同じ 6 件を倉庫番号の昇順で渡します。登録のたびに合計を更新する方法と、検索したときに足す方法で、登録時間、検索時間、配列に使う容量を比べられます。
 
 ### 比較関数を使った二分探索
 

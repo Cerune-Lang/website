@@ -84,6 +84,12 @@ After the assignment to `current`, `before.done` still holds the copied value `f
 
 Whole-product `==`, `!=`, and `print` are supported. See [aggregate value rules](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/aggregate-values.en.md) for exact comparison and display behavior.
 
+## Borrowing a named product
+
+**v0.14.0 development build.** In the [readings example](https://github.com/Cerune-Lang/Cerune/blob/e4606e9b0460e293268ecfa2acb636b0165f2e70/examples/borrowed_record.ceru), `Batch<T>` holds a name and an array of readings. The `first` function declares its parameter as `borrow batch: Batch<T>`. Calling `first(borrow report.batch)` lets the function read the first value directly from the original array during the call.
+
+In `saved: = snapshot(borrow report.batch);`, the statement `return batch;` in `snapshot` copies the value, including the array. After the evening batch `[9]` replaces the morning batch in `report`, `saved.readings` still holds the morning readings `[12, 17]`.
+
 ## Expression evaluation order
 
 In a regular constructor, omitted fields take their declared defaults. In an update, their values come from `base`.

@@ -32,7 +32,9 @@ An `i8` represents integers from −128 through 127. Generated code can use a 64
 | [Sum type](/en/reference/enums-match/) | `enum State { Waiting, Ready }` | Each value holds one variant. Variants can carry values that `match` extracts. |
 | [Function type](/en/types/functions/) | `fn(i64) -> bool` | The parameter and return types. You can pass named functions or closures and call them with `invoke`. |
 
-For both kinds of arrays, `array_len` returns the outermost element count as an `i64`. After an array copy, changing an element in one copy leaves the other intact. A `borrow` parameter lets a function [read a slice](/en/types/ownership/) for the duration of the call.
+For both kinds of arrays, `array_len` returns the outermost element count as an `i64`. After an array copy, changing an element in one copy leaves the other intact.
+
+A `borrow` parameter lets a function read [all or part of an array](/en/types/ownership/) for the duration of the call. The v0.14.0 development build also supports [borrowing a named product](/en/reference/product-types/#borrowing-a-named-product).
 
 [Generics](/en/reference/generics/) let product types, sum types and functions take type arguments. The standard [`Option<T>` and `Result<T, E>`](/en/reference/results/) enums use them for values and errors. Functions can also take array length parameters. Use `-> void` for a function that returns no value.
 

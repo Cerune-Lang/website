@@ -87,6 +87,8 @@ cerune run examples/dynamic_arrays/reserve_retry.ceru
 
 [field_slice.ceru](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/dynamic_arrays/field_slice.ceru) の `total(borrow packet.body.bytes[2 .. 4])` は、`00 FF 0D 0A` のうち末尾の2バイトをコピーせずに読みます。添字2を含み、4の手前で終わります。合計は 13 + 10 = 23 です。
 
+v0.14.0 開発版では、[`Packet` 全体を借りる関数](/reference/product-types/#名前付き積型の借用)も書けます。引数を `borrow packet: Packet` と宣言し、呼び出し側で `borrow packet` を渡すと、関数は元の `packet.body.bytes` を直接読めます。
+
 ## スライス内の検索位置
 
 `std:bytes` の `find` は、渡された範囲の先頭を 0 と数え、最初に一致した位置を返します。`starts_with` はその先頭で一致するかを調べます。

@@ -89,6 +89,7 @@ shelf=007
 
 - `std:collections::transform` の [`map` と `fold`](/examples/preview/#ループと-mapfold-による配列の集計) で、各要素の変換や順序に沿った集計ができます。[`filter`・`any`・`all`](/reference/development/#判定関数による配列の絞り込みと短絡評価) では、条件に合う要素を選んだり、条件を満たすのが 1 つ以上か全要素かを調べたりできます。
 - [`std:collections::map` と `std:collections::set`](/reference/development/#辞書と集合) は辞書と集合を提供します。在庫の例では、辞書で倉庫ごとの入出庫の件数を読み、集合で記録のある倉庫を一覧にします。
+- [`std:collections::hash`](/reference/collections/#ハッシュ索引とキーの照合) の `HashMap` と `HashSet` は、キーごとに検索を始める枠を計算します。棚卸の例では、同じ枠から探し始める 2 つの倉庫番号を照合し、それぞれの最新の在庫を読みます。
 
 ## 結果・検査・計測
 
