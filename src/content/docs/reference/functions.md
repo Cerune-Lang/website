@@ -26,7 +26,7 @@ print(total); // 450（150 × 3）
 | `-> void` | 値を返さない関数の戻り値型 |
 | `return;` | `void`関数を途中で終了 |
 
-値を返す関数では、すべての実行経路で値を返す必要があります。**最後に式を書くだけでは戻り値になりません**。
+値を返す関数は、どの経路を通っても値を返す必要があります。ブロックでは `return unit_price * quantity;` と書きます。v0.14.0 開発版では、名前付き関数の本体が `return` 一文なら、`fn total_price(unit_price: i64, quantity: i64) -> i64 => unit_price * quantity;` のように[式で書く](/syntax/overview/#関数の戻り値を式で書く)こともできます。
 
 ## 戻り値がない関数
 

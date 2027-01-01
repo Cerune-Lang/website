@@ -26,7 +26,7 @@ print(total); // 450 (150 × 3)
 | `-> void` | Specify a function without a return value |
 | `return;` | Exit a `void` function early |
 
-A value-returning function must return a value along every execution path. **A trailing expression is not an implicit return value**.
+Every path through a value-returning function must return a value. In a block, write `return unit_price * quantity;`. In the v0.14.0 development compiler, a named function with one return may also use [an expression body](/en/syntax/overview/#return-a-single-expression), as in `fn total_price(unit_price: i64, quantity: i64) -> i64 => unit_price * quantity;`.
 
 ## Functions without return values
 

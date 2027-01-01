@@ -39,6 +39,10 @@ The volume of `120` exceeds the upper limit, so the first line reads `false`. Th
 | `accepts(120u8, volume)` | The compiler infers `u8` for `T` from the arguments |
 | `accepts::<f64>(0.5, gain)` | The caller specifies `f64` for `T` |
 
+## Operations supplied as functions
+
+A type constraint such as `Integer` determines which types a function accepts. When a record has several useful orderings, the caller can pass a function that specifies the order for this call. In the [development key lookup](/en/reference/development/#matching-and-extracting-keys), the compiler checks the parameters and return type of that function. The caller still needs to ensure the search order matches the order of the data.
+
 ## Enums with type parameters
 
 An `enum` can declare a type parameter for the value a variant carries. Here the `Sample` variant of `Reading<T>` holds a measurement of type `T`. Use `match` to check whether a reading is available.

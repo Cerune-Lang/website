@@ -47,8 +47,8 @@ for (const page of pages) {
     if (ja.steps !== en.steps) errors.push(`Commands, settings or output differ between ${page} and ${pair}`);
     if (ja.programs.join('\n') !== en.programs.join('\n')) errors.push(`Named Cerune examples differ between ${page} and ${pair}`);
     if (page === 'reference/development') {
-      const { declarations, loop } = JSON.parse(readFileSync('src/components/review-profiles.json', 'utf8'));
-      const initial = declarations['optional optional'] + loop['either either'];
+      const { helper, declarations, loop } = JSON.parse(readFileSync('src/components/review-profiles.json', 'utf8'));
+      const initial = helper['either either'] + declarations['optional optional'] + loop['either either'];
       if (!ja.programs.includes('```cerune title="review.ceru"\n' + initial + '```')) {
         errors.push('review.ceru differs from the initial example in review-profiles.json');
       }

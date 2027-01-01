@@ -30,10 +30,10 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 3d2d7a01926715961c94643545800eca9b9d3bea
+git switch --detach 3d5d998bc59310c0b3904f0d89621f287878de3e
 ```
 
-From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists both `--blocks` and `--conditions`.
+From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), use a checkout whose help for `cerune fmt` lists `--blocks`, `--conditions` and `--function-bodies`.
 
 ```sh
 cargo run --locked --bin cerune -- --help
@@ -41,7 +41,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea). This build also prints `0.13.0` for `--version`. To try maps and sets, check that the checkout includes `examples/inventory_map.ceru`.
+The examples were checked with [Cerune at 3d5d998b](https://github.com/Cerune-Lang/Cerune/tree/3d5d998bc59310c0b3904f0d89621f287878de3e). This build also prints `0.13.0` for `--version`. To try maps and sets, check that the checkout includes `examples/symbol_keys.ceru`.
 
 ## Array totals with loops, map and fold
 
@@ -291,7 +291,7 @@ cargo run --locked --bin cerune -- run examples/parcel_types.ceru
 
 A map associates each key with a value. A set records each element once. In the [development build’s maps and sets](/en/reference/development/#maps-and-sets), updating a value under an existing key or adding an element again preserves the order of first insertion.
 
-The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
+The [inventory example](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/inventory_map.ceru) processes one stock movement at a time. It stores warehouse IDs in the set `seen` and the number of movements and net change for each warehouse in the map `stock`. The [array example for v0.13.0](/en/reference/collections/#binary-search-and-matching-ranges) searches the same records sorted by warehouse ID.
 
 ```sh
 cargo run --locked --bin cerune -- run examples/inventory_map.ceru
@@ -309,7 +309,7 @@ The records arrive in the order `10, 4, 12, 10, 12, 10`. The set `seen` lists ea
 - After `print(seen);`, add `print(set::remove(borrow seen, 4u64));` and `print(seen);`. Removing ID 4 gives `[10, 12]` and the original set still holds `[10, 4, 12]`.
 - Change `collect(3)` to `collect(2)`. Inserting 12 as the third ID makes `try_insert` return `Err`. The [`?` operator](/en/reference/results/) returns the error to `main`, which prints the reason, `Full{}`.
 
-The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
+The [comparison with arrays](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/experiments/timing/README.en.md#record-stock-changes-and-look-up-warehouses) uses the same six records sorted by warehouse ID. Compare the time and array storage needed to update totals on each insertion or add them up at lookup time.
 
 ### Binary search with a comparison function
 
@@ -329,3 +329,5 @@ cargo run --locked --bin cerune -- run examples/symbol_lookup.ceru
 ```
 
 `by_name` compares each element’s name with the search string. The range `(3, 5)` covers indices 3 and 4. Reading `symbols[first .. end]` gives source lines 3 and 10. The name `remove` has no matches, so both ends of `(3, 3)` give its insertion point, 3.
+
+[Matching and extracting keys](/en/reference/development/#matching-and-extracting-keys) compares the same search with a first match and a map that keeps the last declaration.

@@ -1,6 +1,6 @@
 ---
 title: Syntax profiles
-description: A syntax profile specifies which forms of a declaration, block or condition a Cerune project accepts. Learn which choices affect spelling and which affect execution.
+description: A syntax profile specifies which forms of a declaration, block, condition or function body a Cerune project accepts. Learn which choices affect spelling and which affect execution.
 ---
 
 A **syntax profile** specifies which ways of writing the same operation a project accepts. For example, starting every declaration with `let` makes new names easy to spot among assignments. A team that prefers shorter declarations can omit `let` and use the `:` after the name to recognize a declaration.
@@ -15,6 +15,7 @@ Cerune’s grammar determines which forms a program can use. The `[syntax]` sect
 | `infer` | Include or omit `infer` after `:` when Cerune infers the type | Since v0.13.0 |
 | `blocks` | Enclose the body in braces or end the header with `:` and indent the body | v0.14.0 development build |
 | `conditions` | Enclose the whole condition in parentheses or omit the optional outer parentheses | v0.14.0 development build |
+| `function_bodies` | Return one expression with a `return` statement or write it after `=>` | v0.14.0 development build |
 
 [Project checks](/en/syntax/projects/) compare the source with these rules. The [formatter](/en/syntax/formatting/) uses the same rules to edit the source. All the forms follow the same rules for [type inference](/en/types/overview/), variable scope and evaluation order.
 
@@ -44,7 +45,7 @@ The v0.13.0 release already accepts both `if grams > 500` and `if (grams > 500)`
 | `if` expression and its `else if` branches | The whole condition | Braces enclose the value in each branch |
 | `while` | The whole condition | Loop body |
 | `for` | The header requires parentheses | Loop body |
-| Named functions, including `const fn` | The parameter list requires parentheses | Function body |
+| Named functions, including `const fn` | The parameter list requires parentheses | A body written as a block of statements |
 
 `blocks` applies to bodies that contain at least one statement. This includes the `else` clause that runs when a pattern fails to match in a `binding-else` declaration. Write an empty body as `{}`. Anonymous functions and `match` retain their braces.
 
@@ -102,4 +103,52 @@ With `print(count);` aligned with `for`, the program prints once after the loop.
 
 Move the line back and change `grams > 500` to `grams >= 500`. The first parcel now counts, so the result is `4`. Moving the statement changed how often it ran. Changing the comparison changed which parcels counted.
 
-The [syntax profile comparison](/en/syntax/playground/) lets you change one setting at a time and see which lines the formatter edits.
+## Return a single expression
+
+In the v0.14.0 development build, a named `fn` or `const fn` containing only `return expression;` can use `=> expression;` after the return type. Compare the two forms of a function that checks whether a parcel weighs more than 500 g.
+
+| `function_bodies` | Definition of `exceeds` |
+| --- | --- |
+| `block` | `fn exceeds(grams: i64) -> bool { return grams > 500; }` |
+| `expression` | `fn exceeds(grams: i64) -> bool => grams > 500;` |
+
+In both cases, `exceeds(500)` returns `false` and `exceeds(550)` returns `true`. The default, `either`, lets you choose per function. When using a `return` statement, choose braces or indentation with `blocks`.
+
+Functions that run several statements or return `void` use blocks. Anonymous functions use braces. The [syntax profile comparison](/en/syntax/playground/) lets you change each of the five settings and see which lines the formatter edits.
+
+## Run a multiline program at the prompt
+
+Use `cerune repl` in the development build to see which `if` an `else` belongs to. Start it in the directory containing `Cargo.toml`.
+
+```sh
+cargo run --locked --bin cerune -- repl
+```
+
+At the `cerune>` prompt, enter the lines below. Press Enter to add a line break. The prompt changes to `...` for subsequent lines. You can include blank lines and comments before entering `:run`.
+
+```text
+fn exceeds(grams: i64) -> bool => grams > 500;
+grams: = 500;
+mut label: = "pending";
+if grams > 0:
+    if exceeds(grams):
+        label = "review";
+
+    else:
+        label = "ready";
+print(label);
+:run
+:quit
+```
+
+The parcel weighs exactly 500 g, so the `else` aligned with the inner `if` runs and the program prints `ready`. Start another session and move both `else:` and the next line four spaces to the left. The `else` now belongs to the outer `if grams > 0:`. Since 500 is positive, `label` keeps its initial value of `pending`.
+
+| Command on its own line | Effect |
+| --- | --- |
+| `:run` | Run the current program once and start collecting the next one |
+| `:reset` | Clear the current input and start over |
+| `:quit` | Discard the current input and exit |
+
+At end of input (EOF), the prompt runs any remaining program once and exits. Each run starts fresh. Enter the definition of `exceeds` and its call before the same `:run` command. A line containing `:run` inside a block comment is part of the comment.
+
+Each submission accepts up to 1 MiB of UTF-8, including line breaks. Imports are limited to bundled standard modules. The program starts with zero arguments and standard input at EOF. File, subprocess, database, TCP and FFI connections are unconfigured.

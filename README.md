@@ -83,18 +83,19 @@ After editing a compiler excerpt, compare it with the corresponding `emit-` comm
 
 ### Check the development examples
 
-The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3d2d7a01](https://github.com/Cerune-Lang/Cerune/tree/3d2d7a01926715961c94643545800eca9b9d3bea) and check that the checkout includes `examples/inventory_map.ceru`. From the website root, pass the executable to both checks.
+The [syntax profile comparison](https://cerune.hokutaka.dev/en/syntax/playground/) uses the `review.ceru` listing from the development reference in [Japanese](src/content/docs/reference/development.mdx) and [English](src/content/docs/en/reference/development.mdx). Build the compiler from [Cerune 3d5d998b](https://github.com/Cerune-Lang/Cerune/tree/3d5d998bc59310c0b3904f0d89621f287878de3e) and check that the checkout includes `examples/symbol_keys.ceru`. From the website root, pass the executable to both checks.
 
 ```sh
 node scripts/check-profiles.mjs /path/to/cerune
 node scripts/check-parcels.mjs /path/to/cerune
 ```
 
-[Profile checks](scripts/check-profiles.mjs) verify that the listings match and `fmt` agrees with `project fmt`. For all 81 combinations, the checks format each result again and run the program. This example yields 24 distinct versions of the source. They also apply the settings from the project walkthrough and run `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
+[Profile checks](scripts/check-profiles.mjs) verify that the listings match and `fmt` agrees with `project fmt`. For all 243 combinations, the checks format each result again and run the program. This example yields 48 distinct versions of the source. They also apply the settings from the project walkthrough and run `project check` and `project run review` before and after switching styles. Append `--write` to refresh the [recorded lines](src/components/review-profiles.json) after editing both listings. Inspect the diff and run the check again. The browser combines these lines locally.
 
 The profile script also checks examples from the development reference.
 
 - It runs `scalar_positions.ceru`, compares the output with the article and checks the interactive byte reader against `next` at all 19 offsets from −1 to 17.
+- It runs [`keys.ceru`](https://cerune.hokutaka.dev/en/reference/development/#matching-and-extracting-keys) on all four routes. The first file, the matching range and the last declaration each have their own expected result. Passing a predicate to binary search must produce a diagnostic at the argument before any output.
 - It runs [`stock.ceru`](https://cerune.hokutaka.dev/en/reference/development/#maps-and-sets) and its variations for shipping one item and checking duplicate IDs on HIR, MIR, SSA and the bytecode VM. Each run checks the warehouse lookups, the result at the entry limit and the copy retained after removal. With the array heap limited to zero bytes, the script also checks that all four routes stop in the map module before printing anything.
 
 [Parcel checks](scripts/check-parcels.mjs) run the [memory comparison](https://cerune.hokutaka.dev/en/paradigms/compare/) at every array limit from 0 through 48 bytes on all four routes. They compare output and stop locations with the [diagram data](src/components/parcel-limits.json) and use a trace for each state to verify the number of predicate calls. Recheck the linked lines in `collections_transform.ceru` when updating the compiler revision.

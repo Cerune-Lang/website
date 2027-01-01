@@ -8,7 +8,7 @@ import ScalarReader from '../../../components/ScalarReader.astro';
 公開版 v0.13.0 の後に追加した機能と、開発版で使える範囲を説明します。型別名は既存の型に名前を付け、標準モジュールは配列や文字列を扱う操作を提供します。構文プロファイルでは、同じ処理を表す複数の書き方からプロジェクトで使うものを選べます。
 
 :::caution[開発版が必要です]
-[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って、`examples/inventory_map.ceru` があることを確かめます。以下の作例は表示されたファイル名で `Cargo.toml` と同じ場所に保存します。
+[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って、`examples/symbol_keys.ceru` があることを確かめます。以下の作例は表示されたファイル名で `Cargo.toml` と同じ場所に保存します。
 :::
 
 ## 型別名と型引数
@@ -97,7 +97,7 @@ cargo run --locked --bin cerune -- emit-sources weights.ceru -o weights.json
 
 積型のフィールドが固定長配列なら、関数の引数に `borrow 変数.フィールド` と書くと配列全体を借りられます。`[start .. end]` を続けると、`start` から `end` の直前までの範囲だけを[読み取り専用で渡せます](/types/ownership/)。
 
-荷物を拠点 2 から 3 へ直送できるか調べます。[`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/dynamic_arrays/borrowed_fields.ceru) の固定長配列 `graph.edges` の 3 枠には、順に `1 → 2`、`2 → 3`、廃止した `2 → 1` が入っています。この例では登録件数を `graph.length` に記録します。値は `2` なので、`borrow graph.edges[0 .. graph.length]` で先頭 2 件だけを借ります。
+荷物を拠点 2 から 3 へ直送できるか調べます。[`borrowed_fields.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/dynamic_arrays/borrowed_fields.ceru) の固定長配列 `graph.edges` の 3 枠には、順に `1 → 2`、`2 → 3`、廃止した `2 → 1` が入っています。この例では登録件数を `graph.length` に記録します。値は `2` なので、`borrow graph.edges[0 .. graph.length]` で先頭 2 件だけを借ります。
 
 `scan` は `for` で各区間の出発点と到着点を照合します。`search` は同じ条件を調べる判定関数を `std:collections::search` の `position_if` に渡します。
 
@@ -122,7 +122,7 @@ Some{value: 2}
 
 ## 辞書と集合
 
-[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_map.ceru) と [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/src/standard/collections_set.ceru) は、どちらも動的配列の[別名](#型別名と型引数)です。辞書にはキーと値の組、集合には要素そのものが並びます。どちらも先頭から `==` で照合し、`for` で最初に登録した順に読めます。配列全体の `==` は順序も比べるため、`[10, 12] == [12, 10]` は `false` です。`try_insert` と `remove` は元の配列を借り、更新後の値を返します。
+[`Map<K, V>`](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/src/standard/collections_map.ceru) と [`Set<T>`](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/src/standard/collections_set.ceru) は、どちらも動的配列の[別名](#型別名と型引数)です。辞書にはキーと値の組、集合には要素そのものが並びます。どちらも先頭から `==` で照合し、`for` で最初に登録した順に読めます。配列全体の `==` は順序も比べるため、`[10, 12] == [12, 10]` は `false` です。`try_insert` と `remove` は元の配列を借り、更新後の値を返します。
 
 11 番の倉庫には入出庫の記録がありません。12 番の倉庫には 2 個入庫し、2 個出庫しました。[公開版の配列の例](/reference/collections/#二分探索と一致する範囲)では、どちらも増減の合計が 0 です。同じ記録を集合と辞書に登録すると、記録がない場合と差し引きが 0 の場合を区別できます。
 
@@ -217,6 +217,58 @@ print(dict::is_valid(borrow before));
 
 [複数の倉庫を集計する例](/examples/preview/#辞書と集合の登録順)では、更新や削除の後の順序を確かめられます。
 
+### キーの照合と抽出
+
+同じ名前の宣言が 2 件あるとき、最初のファイルを開くか、該当する行をすべて調べるか、最後の宣言を引くかで、必要な関数が変わります。元の宣言は名前と行番号を持ちます。
+
+```cerune title="keys.ceru"
+import "std:collections::map" as dict;
+import "std:collections::ordered" as ordered;
+import "std:string::order" as order;
+
+type Symbol {
+    name: string,
+    line: i64,
+}
+
+fn name_of(s: Symbol) -> string => s.name;
+fn named(s: Symbol, key: string) -> bool => s.name == key;
+fn compare(s: Symbol, key: string) -> i64 => order::compare(s.name, key);
+
+rows: = [
+    Symbol { name: "add", line: 7 },
+    Symbol { name: "add", line: 12 },
+    Symbol { name: "size", line: 3 },
+];
+files: = [
+    dict::Entry::<Symbol, string> { key: rows[0], value: "a.ceru" },
+    dict::Entry::<Symbol, string> { key: rows[1], value: "b.ceru" },
+];
+print(dict::get_by(borrow files, "add", fn named));
+print(ordered::equal_range_by(borrow rows, "add", fn compare));
+print(dict::try_index_by(borrow rows, fn name_of, 2));
+```
+
+```sh
+cargo run --locked --bin cerune -- run keys.ceru
+```
+
+```text
+Some{value: "a.ceru"}
+(0, 2)
+Ok{value: [{key: "add", value: {name: "add", line: 12}}, {key: "size", value: {name: "size", line: 3}}]}
+```
+
+| 目的 | 渡す関数 | `add` を探した結果 |
+| --- | --- | --- |
+| 登録順に最初の一致を探す | `named` は名前が一致するかを `bool` で返す | `get_by` は 1 件目で止まり、`a.ceru` を返す |
+| 名前順の配列から一致する範囲を求める | `compare` は順序を負、0、正の `i64` で返す | `equal_range_by` の `(0, 2)` は添字 0 と 1 を指す |
+| 名前をキーとして辞書を作る | `name_of` は各宣言から名前を取り出す | `try_index_by` では最初の登録位置に最後の値が残り、`add` は 12 行目を指す |
+
+ここで指定した上限の 2 は、登録できる名前の数です。宣言は 3 件あっても名前は 2 種類なので、すべて処理できます。`set::try_collect` で宣言そのものを集合にすると、7 行目と 12 行目は異なる要素です。[集合の結果も表示する例](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/symbol_keys.ceru)
+
+`equal_range_by` の `fn compare` を `fn named` に替えると、渡した箇所で戻り値の型が `i64` と `bool` で異なることが分かります。二分探索には一致しなかったときに左右のどちらへ進むかを決める情報も必要です。配列は比較関数が決める順に並べておきます。
+
 ## UTF-8 のバイト位置と Unicode スカラー値
 
 `std:string::scalars` の `next` は、指定した UTF-8 のバイト位置から Unicode スカラー値を 1 個読みます。読み取りに成功するとコードポイントと先頭と次の読み取り位置を返します。文字列の末尾、範囲外、スカラー値の途中も判別できます。
@@ -278,7 +330,7 @@ Some{value: "🌙"}
 | `fmt --conditions` | `Cerune.toml` の `[syntax]` | 整形後の条件 |
 | --- | --- | --- |
 | `preserve`（既定） | `conditions = "either"`（既定） | どちらも使え、元の書き方を保つ |
-| `parenthesized` | `conditions = "parenthesized"` | 条件全体を囲む。例は `if (weights[i] > 500)` |
+| `parenthesized` | `conditions = "parenthesized"` | 条件全体を囲む。例は `if (exceeds(weights[i]))` |
 | `bare` | `conditions = "bare"` | 省ける外側の括弧を取る。例は `while i < array_len(weights)` |
 
 `bare` でも `array_len(weights)` の呼び出しや [`(2 + units) * 3` の足し算](/how/parsing/)に必要な括弧は残ります。`type Parcel { grams: i64 }` の値をその場で作る `if (Parcel { grams: 550 }.grams > 500) { print("heavy"); }` も、値の波括弧と本体の始まりを見分けるために外側の括弧が必要です。
@@ -286,12 +338,16 @@ Some{value: "🌙"}
 次のループでは、500 g を超える荷物とちょうど 500 g の荷物を数えます。条件全体を括弧で囲む書き方と、囲まずに書く方法を混ぜてあります。
 
 ```cerune title="review.ceru"
+fn exceeds(grams: i64) -> bool {
+    return grams > 500;
+}
+
 weights: = [500, 550, 700, 480, 550];
 mut i: i64 = 0;
 mut heavy: i64 = 0;
 mut exact: i64 = 0;
 while (i < array_len(weights)) {
-    if weights[i] > 500 {
+    if exceeds(weights[i]) {
         heavy = heavy + 1;
     } else if (weights[i] == 500) {
         exact = exact + 1;
@@ -323,13 +379,13 @@ cargo run --locked --bin cerune -- fmt review.ceru --conditions bare
 
 ## 構文プロファイルの設定と整形結果
 
-`let`、`infer`、`blocks`、`conditions` にはそれぞれ 3 通りの設定があります。`review.ceru` の場合、81 通りの設定から 24 種類のコードができます。どの表記でも集計結果は同じです。
+`let`、`infer`、`blocks`、`conditions`、`function_bodies` にはそれぞれ 3 通りの設定があります。`function_bodies = "expression"` を選ぶと、先頭の関数は `fn exceeds(grams: i64) -> bool => grams > 500;` になります。`review.ceru` では 243 通りの設定から 48 種類のコードができます。どの表記でも集計結果は同じです。
 
 [設定と整形結果の比較](/syntax/playground/)では、設定を変えながら `Cerune.toml`、`fmt` コマンド、整形後のコードを見比べられます。整形結果が同じでも、編集した行が検査に通るかどうかは設定によって変わります。
 
 ### 字下げによるブロックと binding-else
 
-`blocks` の指定は、`binding-else` の `else` 節にも使えます。開発版で [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d2d7a01926715961c94643545800eca9b9d3bea/examples/modules/total.ceru) のループを字下げで書いてみましょう。
+`blocks` の指定は、`binding-else` の `else` 節にも使えます。開発版で [`total.ceru`](https://github.com/Cerune-Lang/Cerune/blob/3d5d998bc59310c0b3904f0d89621f287878de3e/examples/modules/total.ceru) のループを字下げで書いてみましょう。
 
 ```cerune title="sum_rows.ceru"
 import "std:num" as num;
@@ -396,7 +452,7 @@ blocks = "indent"
 conditions = "parenthesized"
 ```
 
-`review-project/src/main.ceru` の 1 行目に `fn main() -> void {`、その下に元の `review.ceru` の全文、最後の行に `}` を書きます。`Cargo.toml` のある場所で次の 3 行を実行します。`--write` を付けると整形結果をファイルに保存します。整形案だけを確認するときは `--write` を省きます。
+`review.ceru` を `review-project/src/main.ceru` にコピーします。`exceeds` の定義はそのままにして、`weights:` の直前の行に `fn main() -> void {` を、ファイルの末尾に `}` を書きます。`Cargo.toml` のある場所で次の 3 行を実行します。`--write` を付けると整形結果をファイルに保存します。整形案だけを確認するときは `--write` を省きます。
 
 ```sh
 cargo run --locked --bin cerune -- project fmt src/main.ceru --manifest review-project/Cerune.toml --allow-read review-project --write
