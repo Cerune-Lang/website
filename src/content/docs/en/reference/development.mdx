@@ -186,7 +186,17 @@ Try each change on the original program.
 
 The [shipping manifest example](/en/examples/preview/#box-count-and-total-weight) passes two functions together to calculate the box count and weight.
 
-The [predicate example](/en/types/functions/#predicate-evaluation-order) shows the call site and depth when `invoke` calls `is_heavy`. Follow the [instructions for timing calls in the development build](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/experiments/timing/calls.en.md) to trace `call_counts.ceru` and look for `call` events whose `function` ends in `_connect`. When comparing compiler versions on the same source, use `file`, `start` and `end` to locate direct calls to `connect(...)` and calls through `invoke(step, ...)`. The `node` numbers can change between versions.
+The [predicate example](/en/types/functions/#predicate-evaluation-order) shows the call site and depth when `invoke` calls `is_heavy`.
+
+### Call sites in an execution trace
+
+The [timing example](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/experiments/timing/calls.en.md) calls `connect` directly and through a function value. Run this command at the root of the development checkout.
+
+```sh
+cerune run-vm experiments/timing/call_counts.ceru --trace calls.jsonl -- check
+```
+
+In `calls.jsonl`, find records whose `event` is `call` and whose `function` ends in `_connect`. You should find 72 calls. The direct call and the `invoke` in the example each account for 24, and the `invoke` in the standard library accounts for another 24. With identical sources, compare `file`, `start` and `end` to locate calls across compiler versions even when `node` numbers change.
 
 ## Borrowing fixed-size array fields and slices
 

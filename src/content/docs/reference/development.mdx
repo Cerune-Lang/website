@@ -186,7 +186,17 @@ cargo run --locked --bin cerune -- run packing_weight.ceru
 
 [配送伝票の例](/examples/preview/#配送伝票の個数と総重量)では、個数と重さを求める二つの関数を一組にして渡します。
 
-[重さの判定例](/types/functions/#判定の評価順)では、`invoke` で `is_heavy` を呼ぶ位置と、そのときの呼び出しの深さを確認できます。[開発版の計測手順](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/experiments/timing/calls.ja.md)に沿って `call_counts.ceru` の実行を記録し、`function` が `_connect` で終わる `call` を探してみましょう。コンパイラの版によって `node` の番号が変わっても、同じソースなら `file`、`start`、`end` を使って `connect(...)` と `invoke(step, ...)` の呼び出し位置を照合できます。
+[重さの判定例](/types/functions/#判定の評価順)では、`invoke` で `is_heavy` を呼ぶ位置と、そのときの呼び出しの深さを確認できます。
+
+### 呼び出し位置と実行記録
+
+[開発版の計測例](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/experiments/timing/calls.ja.md)では、同じ関数 `connect` を直接呼ぶ場合と、関数値で呼ぶ場合を比較できます。開発版のリポジトリのルートで次のコマンドを実行します。
+
+```sh
+cerune run-vm experiments/timing/call_counts.ceru --trace calls.jsonl -- check
+```
+
+`calls.jsonl` から `event` が `call` で、`function` の末尾が `_connect` の行を探します。作例の直接呼び出し、作例の `invoke`、標準ライブラリの `invoke` が各 24 回、計 72 回記録されます。同じソースを異なる版で比較するときは、`node` の番号が変わっても `file`、`start`、`end` で呼び出し位置を照合できます。
 
 ## 固定長配列のフィールドとスライスの借用
 
