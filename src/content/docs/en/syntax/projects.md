@@ -15,14 +15,20 @@ The v0.13.0 release lets you set `let` and `infer` independently. Each has the t
 | `required` | Only declarations that include the word | Adds the word where missing |
 | `forbidden` | Only declarations that omit the word | Removes the word where present |
 
-The v0.14.0 development build adds `blocks` and `conditions`. Both default to `either`, which accepts both forms and preserves each choice during formatting. Set `blocks` to `braces` or `indent` to require braces or indentation for eligible bodies. Set `conditions` to `parenthesized` to enclose whole conditions in parentheses or `bare` to omit optional outer parentheses.
+The v0.14.0 development build adds three settings. All default to `either`, which accepts both forms and preserves each choice during formatting.
+
+| Setting | Applies to | Choices for a consistent spelling |
+| --- | --- | --- |
+| `blocks` | Nonempty bodies of named functions, `if` statements, loops and similar blocks | `braces` for braces or `indent` for indentation |
+| `conditions` | Whole conditions in `if` statements, `else if`, `while` and `if` expressions | `parenthesized` to enclose the condition or `bare` to omit optional outer parentheses |
+| `function_bodies` | Named functions, including `const fn`, containing only `return expression;` | `block` for a `return` statement or `expression` for `=> expression;` |
 
 ## Files covered by the profile
 
 | Command or file | Rules in effect |
 | --- | --- |
-| Standalone `cerune run`, `check` and `fmt` | Accept all forms in the grammar, even with a nearby `Cerune.toml`. Formatting uses the command options. |
-| `project check`, `project run`, `project build` and `project pack` | Apply `[syntax]` to the entry files read by that command and to project files reached through relative imports. |
+| Standalone `cerune run`, `check` and `fmt`, plus `repl` in the development build | Accept all forms in the grammar, even with a nearby `Cerune.toml`. Formatting uses the command options. |
+| `project check`, `project run`, `project test`, `project graph`, `project build` and `project pack` | Apply `[syntax]` to the entry files read by that command and to project files reached through relative imports. |
 | A dependency imported with `pkg:` and its relative imports | Read the files as supplied. To check a dependency against its own rules, use its `Cerune.toml`. |
 | A standard module imported with `std:` | Use the source bundled with the compiler. |
 
@@ -31,7 +37,7 @@ The v0.14.0 development build adds `blocks` and `conditions`. Both default to `e
 ## From parsing to type checking
 
 1. As Cerune reads a file, it checks the grammar and module rules. For example, `let grams: = ;` needs an initializer after `=`.
-2. Cerune checks the forms of declarations, blocks and conditions against `[syntax]`. If several forms break a rule, the diagnostic points to the first one in the file.
+2. Cerune checks the forms of declarations, blocks, conditions and function bodies against `[syntax]`. If several forms break a rule, the diagnostic points to the first one in the file.
 3. Once the program passes those checks, Cerune resolves names and checks the types of expressions and variables.
 
 `project check` reports problems in the file as written. If the file parses, `project fmt` can propose edits that fix profile violations. Adding `--check` to `project fmt` tests whether the source matches the proposed result, including spaces and line breaks.
@@ -143,17 +149,37 @@ The same rules apply when formatting new files in `src` before `review` imports 
 
 ## Block and condition rules in the development build
 
-To try the [v0.14.0 development build](/en/examples/preview/#run-the-development-compiler-from-source), copy the `syntax-demo` directory next to `Cargo.toml`. Add these two lines to `[syntax]` in the copy of `Cerune.toml`.
+To try the [v0.14.0 development build](/en/examples/preview/#run-the-development-compiler-from-source), copy the `syntax-demo` directory next to `Cargo.toml`. Add these three lines after `let` and `infer` under `[syntax]` in the copy of `Cerune.toml`.
 
 ```toml
 blocks = "indent"
 conditions = "parenthesized"
+function_bodies = "expression"
 ```
 
-Preview the changes from the directory containing `Cargo.toml`.
+In the copy of `src/syntax_project.ceru`, insert the following function at the top and change `if grams > limit {` inside `main` to `if over_limit(grams, limit) {`.
+
+```cerune
+fn over_limit(grams: i64, limit: i64) -> bool {
+    return grams > limit;
+}
+```
+
+Run the following commands one at a time from the directory containing `Cargo.toml`. The first check points to `{` on line 1, column 47 and suggests `--function-bodies expression`. The second command previews the edits for all five settings.
 
 ```sh
+cargo run --locked --bin cerune -- project check --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
 cargo run --locked --bin cerune -- project fmt src/syntax_project.ceru --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
 ```
 
-The function now starts with `fn main() -> void:` and the branch with `if (grams > limit):`. The `blocks` setting selects indented bodies, and `conditions` puts parentheses around the whole condition.
+The helper becomes `fn over_limit(grams: i64, limit: i64) -> bool => grams > limit;`. The `main` function runs several statements, so it starts with `fn main() -> void:`. The condition now reads `if (over_limit(grams, limit)):`. The outer parentheses enclose the whole condition and the inner ones enclose the function arguments.
+
+Save the edits, check the project and run the app.
+
+```sh
+cargo run --locked --bin cerune -- project fmt src/syntax_project.ceru --manifest syntax-demo/Cerune.toml --allow-read syntax-demo --write
+cargo run --locked --bin cerune -- project check --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
+cargo run --locked --bin cerune -- project run review --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
+```
+
+The check reports `OK` for `review`, and the app prints `review`. Now change `function_bodies` to `"block"` and preview the edits again. With `blocks = "indent"`, the `over_limit` header ends in `:` and the next line contains the indented statement `return grams > limit;`.

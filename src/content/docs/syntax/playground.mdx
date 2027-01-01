@@ -1,6 +1,6 @@
 ---
 title: 構文プロファイルと整形結果の比較
-description: 同じプログラムで宣言、ブロック、条件の設定を切り替えます。81 通りの設定から 24 種類のコードが得られる理由と、入力の検査に現れる違いを説明します。
+description: 同じプログラムで宣言、ブロック、条件、関数の書き方を切り替えます。243 通りの設定から 48 種類のコードが得られる理由と、入力の検査に現れる違いを説明します。
 sidebar:
   label: 設定と整形結果の比較
 ---
@@ -13,7 +13,7 @@ import samples from '../../../components/review-profiles.json';
 
 ## 比較できる設定と表示内容
 
-公開版 v0.13.0 では `let` と `infer` を選べます。ここでは `blocks` と `conditions` も使える v0.14.0 開発版で、次の三つを見比べます。
+公開版 v0.13.0 では `let` と `infer` を選べます。ここでは `blocks`、`conditions`、`function_bodies` も使える v0.14.0 開発版で、次の三つを見比べます。
 
 - `review.ceru` に、選んだ設定で整形したコードと実行結果を表示します。
 - `Cerune.toml` に、プロジェクトの `[syntax]` に書く項目を表示します。
@@ -21,35 +21,38 @@ import samples from '../../../components/review-profiles.json';
 
 画面では、開発版の整形器であらかじめ作ったコードを組み合わせます。設定を切り替えるたびに、同じ元のファイルから整形した結果を確認できます。
 
-## 宣言、ブロック、条件の比較
+## 宣言、ブロック、条件、関数本体の比較
 
 `review.ceru` は、500 g を超える荷物と、ちょうど 500 g の荷物を数えます。超えた荷物が一つでもあれば `review`、そうでなければ `ready` と表示します。
 
-まず `let` を「付ける」にすると、先頭の 4 行が変わります。次に `infer` も「付ける」にすると、変わるのは 1 行目です。残りの 3 行には型名 `i64` が書いてあります。
+まず `let` を「付ける」にすると、`weights` から `exact` までの 4 行が変わります。次に `infer` も「付ける」にすると、`weights` の宣言にだけ `infer` が付きます。残りの 3 行には型名 `i64` が書いてあります。
 
 <ProfileExample />
 
 <details>
 <summary>元の review.ceru を見る</summary>
 
-<Code lang="cerune" title="review.ceru" code={samples.declarations['optional optional'] + samples.loop['either either']} />
+<Code lang="cerune" title="review.ceru" code={samples.helper['either either'] + samples.declarations['optional optional'] + samples.loop['either either']} />
 
 </details>
 
+「関数の本体」を「式」にすると、`exceeds` が `=> grams > 500;` で値を返します。「ブロック」に戻すと、`return` を囲む部分に「ブロック」の設定が適用されます。
+
 「ブロック」を「字下げ」にすると、ループの中で個数を更新する `if` 文の本体が字下げになります。最後の `print` の中で表示する文字列を選ぶ `if` 式には、各分岐の値を囲む波括弧が残ります。「条件の丸括弧」を「囲む」にすると、文と式の両方で条件全体が丸括弧に入ります。
 
-### 81 通りの設定と 24 種類のコード
+### 243 通りの設定と 48 種類のコード
 
-4 項目にそれぞれ 3 つの選択肢があるので、設定は 3 × 3 × 3 × 3 で 81 通りです。元のコードにどの表記があるかを見ると、整形結果の種類を数えられます。
+5 項目にそれぞれ 3 つの選択肢があるので、設定は 3 × 3 × 3 × 3 × 3 で 243 通りです。元のコードにどの表記があるかを見ると、整形結果の種類を数えられます。
 
 | 項目 | 元のコード | この例で得られる表記 |
 | --- | --- | --- |
 | `let` | 宣言の先頭で `let` を省いている | 「元のまま」と「省く」が同じ結果になるので 2 種類 |
-| `infer` | 型を推論する 1 行目で `infer` を省いている | 「元のまま」と「省く」が同じ結果になるので 2 種類 |
+| `infer` | `weights` の宣言で `infer` を省いている | 「元のまま」と「省く」が同じ結果になるので 2 種類 |
 | `blocks` | 本体をすべて波括弧で囲んでいる | 「元のまま」と「波括弧」が同じ結果になるので 2 種類 |
 | `conditions` | `while` では条件を丸括弧で囲み、最初の `if` では省いている | 元の組み合わせ、全体を囲む表記、省ける括弧を取る表記の 3 種類 |
+| `function_bodies` | `exceeds` が `return` だけのブロックで値を返す | 「元のまま」と「ブロック」が同じ結果になるので 2 種類 |
 
-このプログラムでは各項目の結果を組み合わせて、2 × 2 × 2 × 3 で 24 種類のコードが得られます。
+このプログラムでは各項目の結果を組み合わせて、2 × 2 × 2 × 3 × 2 で 48 種類のコードが得られます。
 
 ## 入力に対する規則の違い
 
@@ -67,7 +70,7 @@ import samples from '../../../components/review-profiles.json';
 [開発版を用意](/examples/preview/#ソースから開発版を実行する)し、「元の review.ceru を見る」からコードをコピーして、`Cargo.toml` と同じフォルダーに `review.ceru` として保存します。次のコマンドは整形結果を `reviewed.ceru` に書き出し、そのファイルを実行します。
 
 ```sh
-cargo run --locked --bin cerune -- fmt review.ceru --let show --infer show --blocks indent --conditions parenthesized -o reviewed.ceru
+cargo run --locked --bin cerune -- fmt review.ceru --let show --infer show --blocks indent --conditions parenthesized --function-bodies expression -o reviewed.ceru
 cargo run --locked --bin cerune -- run reviewed.ceru
 ```
 
@@ -76,4 +79,4 @@ cargo run --locked --bin cerune -- run reviewed.ceru
 review
 ```
 
-81 通りすべてで、500 g を超えた荷物は 3 個、ちょうど 500 g の荷物は 1 個です。500 g を超えた荷物があるので、次の行には `review` と表示されます。
+243 通りすべてで、500 g を超えた荷物は 3 個、ちょうど 500 g の荷物は 1 個です。500 g を超えた荷物があるので、次の行には `review` と表示されます。

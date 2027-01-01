@@ -3,7 +3,7 @@ title: ソースの整形と検査
 description: cerune fmt のオプションと構文プロファイルの対応、整形結果を検査する方法、整形の前後で評価順とエラーの位置を確かめる方法を説明します。
 ---
 
-**整形**は、プログラムの意味を保ちながら、宣言の書き方や空白、改行をそろえる処理です。`cerune fmt` は一つのファイルを構文解析し、宣言や条件がどこにあるかを調べてから表記を変えます。型検査の前にも使えます。
+**整形**は、プログラムの意味を保ちながら、宣言の書き方や空白、改行をそろえる処理です。`cerune fmt` は一つのファイルを構文解析し、宣言や条件、関数の本体がどこにあるかを調べてから表記を変えます。型検査の前にも使えます。
 
 ## 構文プロファイルと整形オプション
 
@@ -19,7 +19,7 @@ description: cerune fmt のオプションと構文プロファイルの対応�
 
 例えば `let = "required"` と `infer = "forbidden"` の組み合わせは `--let show --infer hide` に相当します。`let: i64 = 1;` では、`let` は変数名です。この宣言に `--let show` を使うと `let let: i64 = 1;` になります。先頭の `let` が宣言を示し、次の `let` は変数名のままです。
 
-v0.14.0 開発版では、ブロックの書き方と条件全体の丸括弧も指定できます。
+v0.14.0 開発版では、ブロックの書き方、条件全体の丸括弧、関数の戻り値の書き方も指定できます。
 
 | 項目 | `[syntax]` の値 | 単独ファイルの整形 |
 | --- | --- | --- |
@@ -29,8 +29,11 @@ v0.14.0 開発版では、ブロックの書き方と条件全体の丸括弧も
 | `conditions` | `either`（既定） | `--conditions preserve` |
 | `conditions` | `parenthesized` | `--conditions parenthesized` |
 | `conditions` | `bare` | `--conditions bare` |
+| `function_bodies` | `either`（既定） | `--function-bodies preserve` |
+| `function_bodies` | `block` | `--function-bodies block` |
+| `function_bodies` | `expression` | `--function-bodies expression` |
 
-各オプションの既定値は `preserve` です。宣言、ブロック、条件ごとに元の表記を保ちながら、演算子の前後の空白、改行、字下げを整えます。字下げは 1 段につきスペース 4 個です。文字列の中身やコメントの本文、`import` の順番は保ちます。
+5 つのオプションはそれぞれ 1 回ずつ指定できます。各オプションの既定値は `preserve` です。元の表記を保ちながら、演算子の前後の空白、改行、字下げを整えます。字下げは 1 段につきスペース 4 個です。文字列の中身やコメントの本文、`import` の順番は保ちます。
 
 ## 整形案の表示、保存、検査
 
@@ -142,3 +145,30 @@ cargo run --locked --bin cerune -- fmt syntax_checks.ceru --blocks braces --cond
 ```
 
 `weigh(550)` のように関数を呼び出す丸括弧は残ります。[条件の丸括弧](/reference/development/#条件式を囲む丸括弧)は、値を選ぶ `if` 式でも指定できます。各分岐の値を囲む波括弧は `--blocks indent` でも残ります。
+
+## 関数の戻り値の書き方を変える
+
+開発版で、[字下げを使って荷物を数える例](/syntax/overview/#字下げで決まるブロックの範囲)の `syntax_indent.ceru` を `syntax_weight.ceru` にコピーします。先頭に次の関数を加え、ループの条件を `if (grams > 500):` から `if (exceeds(grams)):` に変えます。
+
+```cerune
+fn exceeds(grams: i64) -> bool {
+    return grams > 500;
+}
+```
+
+`return` 文だけの関数を `=>` で書いた形に整え、実行します。最後のコマンドは `return` 文を使う形に戻し、字下げした結果を画面に表示します。
+
+```sh
+cargo run --locked --bin cerune -- fmt syntax_weight.ceru --function-bodies expression -o syntax_short.ceru
+cargo run --locked --bin cerune -- run syntax_short.ceru
+cargo run --locked --bin cerune -- fmt syntax_short.ceru --function-bodies block --blocks indent
+```
+
+`syntax_short.ceru` の先頭は `fn exceeds(grams: i64) -> bool => grams > 500;` です。500 g を超える荷物は整形前と同じ 3 個で、実行すると `3` が表示されます。最後の整形案は次の 2 行で始まります。
+
+```cerune
+fn exceeds(grams: i64) -> bool:
+    return grams > 500;
+```
+
+`--function-bodies block` で `=>` を展開するとき、`--blocks` を省くか `braces` を指定すると波括弧を使います。`--blocks` だけを指定すると、`=>` はそのままです。最初の例の `weigh` は `print` と `return` の 2 文を実行するため、`--function-bodies expression` を選んでもブロックを使います。

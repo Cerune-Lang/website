@@ -15,14 +15,20 @@ description: Cerune.toml の構文プロファイルで許可する表記を指�
 | `required` | 語を付けた宣言だけを認める | 足りない語を補う |
 | `forbidden` | 語を省いた宣言だけを認める | 書かれた語を取り除く |
 
-v0.14.0 開発版では `blocks` と `conditions` も指定できます。既定の `either` はどちらの表記も認め、整形時には元の選択を保ちます。`blocks` に `braces` または `indent` を指定すると、対象の本体を波括弧または字下げにそろえます。`conditions` に `parenthesized` または `bare` を指定すると、条件全体を丸括弧で囲むか、外せる丸括弧を省くかが決まります。
+v0.14.0 開発版では次の 3 項目も指定できます。どれも既定の `either` では両方の書き方を認め、整形時には元の表記を保ちます。
+
+| 項目 | 対象 | 表記をそろえるときの指定 |
+| --- | --- | --- |
+| `blocks` | 名前付き関数、`if` 文、ループなどで文を含む本体 | `braces` で波括弧、`indent` で字下げ |
+| `conditions` | `if` 文、`else if`、`while`、`if` 式の条件全体 | `parenthesized` で丸括弧を付け、`bare` で省略できる丸括弧を外す |
+| `function_bodies` | `return 式;` だけで値を返す名前付き関数と定数関数 | `block` で `return` 文を使い、`expression` で `=> 式;` と書く |
 
 ## 設定が適用されるファイル
 
 | 操作やファイル | 適用される規則 |
 | --- | --- |
-| 単独の `cerune run`、`check`、`fmt` | 近くに `Cerune.toml` があっても文法で使える表記を認める。整形にはコマンドで指定した設定を使う |
-| `project check`、`project run`、`project build`、`project pack` | 各操作で読む入口と、そこから相対パスで読むプロジェクト内のソースに `[syntax]` を適用する |
+| 単独の `cerune run`、`check`、`fmt` と開発版の `repl` | 近くに `Cerune.toml` があっても文法で使える表記を認める。整形にはコマンドで指定した設定を使う |
+| `project check`、`project run`、`project test`、`project graph`、`project build`、`project pack` | 各操作で読む入口と、そこから相対パスで読むプロジェクト内のソースに `[syntax]` を適用する |
 | `pkg:` で取り込む依存パッケージと、その中から相対パスで読むファイル | 提供された表記のまま読み込む。依存先の規則で検査するときは、そのパッケージの `Cerune.toml` を指定する |
 | `std:` で取り込む標準モジュール | コンパイラに同梱されたソースをそのまま使う |
 
@@ -31,7 +37,7 @@ v0.14.0 開発版では `blocks` と `conditions` も指定できます。既定
 ## 構文解析から型検査まで
 
 1. ファイルを読むとき、Cerune は文法とモジュールの規則を確かめます。例えば `let grams: = ;` には `=` の後に初期値が必要です。
-2. 宣言やブロックなどの表記を `[syntax]` と照合します。規則に合わない箇所が複数あれば、ファイルの先頭に最も近いものを示します。
+2. 宣言、ブロック、条件、関数の本体の表記を `[syntax]` と照合します。規則に合わない箇所が複数あれば、ファイルの先頭に最も近いものを示します。
 3. 検査を通ったプログラムでは、名前が何を指すかを調べ、式や変数の型を確かめます。
 
 `project check` は元のファイルを読んで診断します。`project fmt` は構文を解析できるファイルから整形案を作るので、表記の検査で指摘を受けたファイルにも使えます。`project fmt` に `--check` を付けて調べるのは、空白や改行も含めて整形案と元のファイルが一致するかどうかです。
@@ -143,17 +149,37 @@ cerune project lsp review --manifest Cerune.toml --allow-read .
 
 ## 開発版でのブロックと条件の指定
 
-[v0.14.0 開発版](/examples/preview/#ソースから開発版を実行する)で試すときは、上で作った `syntax-demo` を `Cargo.toml` と同じ場所にコピーします。コピー先の `Cerune.toml` の `[syntax]` に次の 2 行を追加します。
+[v0.14.0 開発版](/examples/preview/#ソースから開発版を実行する)で試すときは、上で作った `syntax-demo` を `Cargo.toml` と同じ場所にコピーします。コピー先の `Cerune.toml` で、`[syntax]` の `let` と `infer` の下に次の 3 行を加えます。
 
 ```toml
 blocks = "indent"
 conditions = "parenthesized"
+function_bodies = "expression"
 ```
 
-`Cargo.toml` のあるフォルダーから、開発版で整形案を確認します。
+コピーした `src/syntax_project.ceru` の先頭に次の関数を加え、`main` の中の `if grams > limit {` を `if over_limit(grams, limit) {` に変えます。
+
+```cerune
+fn over_limit(grams: i64, limit: i64) -> bool {
+    return grams > limit;
+}
+```
+
+`Cargo.toml` のあるフォルダーで、次のコマンドを一つずつ実行します。最初の検査では、1 行 47 列の `{` に `--function-bodies expression` の案内が出ます。次のコマンドで、5 項目の設定に合わせた整形案を確認します。
 
 ```sh
+cargo run --locked --bin cerune -- project check --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
 cargo run --locked --bin cerune -- project fmt src/syntax_project.ceru --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
 ```
 
-関数の先頭は `fn main() -> void:`、条件は `if (grams > limit):` になります。`blocks` で本体を字下げにし、`conditions` で条件全体を丸括弧で囲んだ結果です。
+`over_limit` は `fn over_limit(grams: i64, limit: i64) -> bool => grams > limit;` になります。複数の文を実行する `main` は `fn main() -> void:` で始まり、条件は `if (over_limit(grams, limit)):` になります。外側の丸括弧は条件全体を囲み、内側の丸括弧は関数に渡す引数を囲みます。
+
+整形案を保存して検査と実行を続けます。
+
+```sh
+cargo run --locked --bin cerune -- project fmt src/syntax_project.ceru --manifest syntax-demo/Cerune.toml --allow-read syntax-demo --write
+cargo run --locked --bin cerune -- project check --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
+cargo run --locked --bin cerune -- project run review --manifest syntax-demo/Cerune.toml --allow-read syntax-demo
+```
+
+検査で `review` に `OK` が付き、実行すると `review` が表示されます。次に `function_bodies` を `"block"` に変えてもう一度整形案を見ると、`blocks = "indent"` に従って `over_limit` の見出しが `:` で終わり、次の行の `return grams > limit;` が一段深くなります。

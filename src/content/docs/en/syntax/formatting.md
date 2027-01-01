@@ -3,7 +3,7 @@ title: Source formatting and checks
 description: Match cerune fmt options to syntax profile settings, check formatted source, and compare evaluation order and error locations before and after formatting.
 ---
 
-**Formatting** makes declarations, spacing and line breaks consistent while preserving the meaning of the program. `cerune fmt` parses one file to locate declarations and conditions before editing their spelling. You can use it before type checking.
+**Formatting** makes declarations, spacing and line breaks consistent while preserving the meaning of the program. `cerune fmt` parses one file to locate declarations, conditions and function bodies before editing their spelling. You can use it before type checking.
 
 ## Syntax profiles and formatter options
 
@@ -19,7 +19,7 @@ The v0.13.0 release lets you control `let` at the start of a declaration and `in
 
 For example, `let = "required"` and `infer = "forbidden"` together correspond to `--let show --infer hide`. In `let: i64 = 1;`, the variable’s name is `let`. Applying `--let show` produces `let let: i64 = 1;`. The first `let` marks the declaration, and the second remains the variable’s name.
 
-The v0.14.0 development build adds options for blocks and parentheses around whole conditions.
+The v0.14.0 development build adds options for blocks, parentheses around whole conditions and the way a function returns a value.
 
 | Setting | Value in `[syntax]` | Standalone option |
 | --- | --- | --- |
@@ -29,8 +29,11 @@ The v0.14.0 development build adds options for blocks and parentheses around who
 | `conditions` | `either` (default) | `--conditions preserve` |
 | `conditions` | `parenthesized` | `--conditions parenthesized` |
 | `conditions` | `bare` | `--conditions bare` |
+| `function_bodies` | `either` (default) | `--function-bodies preserve` |
+| `function_bodies` | `block` | `--function-bodies block` |
+| `function_bodies` | `expression` | `--function-bodies expression` |
 
-Each option defaults to `preserve`. The formatter keeps the original form of each declaration, block and condition while adjusting spaces around operators, line breaks and indentation. It uses four spaces per level and preserves the contents of strings and comments and the order of imports.
+Supply each of the five options at most once. Each defaults to `preserve`. The formatter keeps the original forms while adjusting spaces around operators, line breaks and indentation. It uses four spaces per level and preserves the contents of strings and comments and the order of imports.
 
 ## Previewing, saving and checking edits
 
@@ -142,3 +145,30 @@ cargo run --locked --bin cerune -- fmt syntax_checks.ceru --blocks braces --cond
 ```
 
 The parentheses in calls such as `weigh(550)` stay in place. The [condition setting](/en/reference/development/#parentheses-around-conditions) also applies to an `if` expression that selects a value. The braces around each branch value remain even with `--blocks indent`.
+
+## Change how a function returns a value
+
+With the development compiler, copy `syntax_indent.ceru` from the [parcel counting example](/en/syntax/overview/#indentation-and-block-membership) to `syntax_weight.ceru`. Add the following function at the start and change the condition inside the loop from `if (grams > 500):` to `if (exceeds(grams)):`.
+
+```cerune
+fn exceeds(grams: i64) -> bool {
+    return grams > 500;
+}
+```
+
+Use `=>` for the function containing only a `return` statement and run the formatted program. The last command previews the same function with an indented `return` statement.
+
+```sh
+cargo run --locked --bin cerune -- fmt syntax_weight.ceru --function-bodies expression -o syntax_short.ceru
+cargo run --locked --bin cerune -- run syntax_short.ceru
+cargo run --locked --bin cerune -- fmt syntax_short.ceru --function-bodies block --blocks indent
+```
+
+The first line of `syntax_short.ceru` is `fn exceeds(grams: i64) -> bool => grams > 500;`. The same three parcels exceed 500 g, so the program prints `3`. The final preview starts with these two lines.
+
+```cerune
+fn exceeds(grams: i64) -> bool:
+    return grams > 500;
+```
+
+When `--function-bodies block` expands `=>`, omitting `--blocks` or choosing `braces` creates a braced body. Using `--blocks` alone leaves `=>` intact. The earlier `weigh` function runs two statements, `print` and `return`, so it keeps a block even with `--function-bodies expression`.
