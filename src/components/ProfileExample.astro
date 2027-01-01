@@ -16,6 +16,11 @@ const settings = [
     ['braces', 'braces', t('波括弧', 'Braces')],
     ['indent', 'indent', t('字下げ', 'Indent')],
   ] },
+  { key: 'function_bodies', name: t('関数の本体', 'Function bodies'), options: [
+    ['either', 'preserve', keep],
+    ['block', 'block', t('ブロック', 'Block')],
+    ['expression', 'expression', t('式', 'Expression')],
+  ] },
   { key: 'conditions', name: t('条件の丸括弧', 'Conditions'), options: [
     ['either', 'preserve', keep],
     ['parenthesized', 'parenthesized', t('囲む', 'Parenthesized')],
@@ -63,27 +68,27 @@ const settings = [
 <script>
   import samples from './review-profiles.json';
 
-  // These are lines recorded by cerune fmt for review.ceru. The first four
-  // declarations depend on let/infer, the remaining lines on blocks/conditions.
+  // Keep the three fragments from cerune fmt. The check script verifies every combination.
   class ProfileExample extends HTMLElement {
     connectedCallback() {
       const inputs = Array.from(this.querySelectorAll('select'));
-      const [prefix, inference, blocks, conditions] = inputs;
+      const [prefix, inference, blocks, functions, conditions] = inputs;
       const source = this.querySelector('[data-source]')!;
       const manifest = this.querySelector('[data-toml]')!;
       const command = this.querySelector('[data-command]')!;
+      const helper: Record<string, string> = samples.helper;
       const declarations: Record<string, string> = samples.declarations;
       const loop: Record<string, string> = samples.loop;
 
       const render = () => {
         const head = declarations[prefix.value + ' ' + inference.value];
         const body = loop[blocks.value + ' ' + conditions.value];
-        source.textContent = head + body;
+        source.textContent = helper[blocks.value + ' ' + functions.value] + head + body;
         manifest.textContent = ['[syntax]', ...inputs.map(s => s.name + ' = "' + s.value + '"')].join('\n');
         command.textContent = 'cargo run --locked --bin cerune -- fmt review.ceru';
         for (const input of inputs) {
           const flag = document.createElement('span');
-          flag.textContent = '--' + input.name + ' ' + input.selectedOptions[0].dataset.flag;
+          flag.textContent = '--' + input.name.replaceAll('_', '-') + ' ' + input.selectedOptions[0].dataset.flag;
           command.append(' ', flag);
         }
       };
@@ -152,7 +157,7 @@ const settings = [
     .options { grid-template-columns: repeat(2, 1fr); }
     .tools { grid-template-columns: 2fr 3fr; }
   }
-  @container (min-width: 37rem) {
-    .options { grid-template-columns: 1fr 1fr 1fr 1.3fr; }
+  @container (min-width: 39rem) {
+    .options { grid-template-columns: repeat(3, 1fr) 1.25fr 1.4fr; }
   }
 </style>

@@ -51,6 +51,7 @@ function example(locale) {
     scalar: listing('scalar_positions.ceru'),
     rows: listing(rowsFile),
     stock: listing('stock.ceru'),
+    keys: listing('keys.ceru'),
     validation: block('cerune title="is_valid"'),
   };
 }
@@ -62,12 +63,12 @@ assert.match(toml, /^\[syntax\]$/m);
 const base = toml.slice(0, toml.indexOf('[syntax]'));
 const words = ['optional', 'required', 'forbidden'];
 const flags = { optional: 'preserve', required: 'show', forbidden: 'hide', either: 'preserve' };
-const profiles = { declarations: {}, loop: {} };
+const profiles = { helper: {}, declarations: {}, loop: {} };
 const versions = new Set();
 const work = mkdtempSync(join(tmpdir(), 'cerune-review-'));
 const run = (...args) => execFileSync(cli, args, { cwd: work, encoding: 'utf8', stdio: 'pipe' });
 const entry = join(work, 'review-project/src/main.ceru');
-const options = settings => Object.entries(settings).flatMap(([key, value]) => [`--${key}`, flags[value] ?? value]);
+const options = settings => Object.entries(settings).flatMap(([key, value]) => [`--${key.replaceAll('_', '-')}`, flags[value] ?? value]);
 const syntax = settings => '[syntax]\n' + Object.entries(settings).map(([key, value]) => `${key} = "${value}"\n`).join('');
 
 function checkScalars() {
@@ -122,6 +123,24 @@ function checkStock() {
   }
 }
 
+function checkKeys() {
+  const file = 'keys.ceru';
+  const { source, output } = examples.keys;
+  checkVariants(file, [[source, output]]);
+  // The predicate works for get_by, but binary search also needs direction.
+  const bad = source.replace('fn compare));', 'fn named));');
+  const prefix = bad.slice(0, bad.lastIndexOf('fn named'));
+  const lines = prefix.split('\n');
+  const location = `${file}:${lines.length}:${lines.at(-1).length + 1}`;
+  writeFileSync(join(work, file), bad);
+  for (const [command, ...flags] of routes) {
+    assert.throws(() => run(command, file, ...flags), error =>
+      error.status === 1 && error.stdout === '' &&
+      error.stderr.includes('argument `compare` expects fn(Symbol, string) -> i64, found fn(Symbol, string) -> bool') &&
+      error.stderr.includes(location));
+  }
+}
+
 function checkRows() {
   const path = join(work, rowsFile);
   writeFileSync(path, rows.source);
@@ -133,18 +152,20 @@ function checkRows() {
   assert.equal(run('fmt', rowsFile, '--blocks', 'indent'), rows.source, 'Restore the indented row example');
 }
 
-function checkProfile(prefix, infer, blocks, conditions) {
-  const settings = { let: prefix, infer, blocks, conditions };
+function checkProfile(prefix, infer, blocks, conditions, bodies) {
+  const settings = { let: prefix, infer, blocks, conditions, function_bodies: bodies };
   const rules = syntax(settings);
   writeFileSync(join(work, manifest), base + rules);
   writeFileSync(entry, source);
   const text = run('fmt', entry, ...options(settings));
   assert.equal(run(...fmt), text, rules);
   const start = text.indexOf('\nwhile ') + 1;
-  assert.ok(start > 0 && text.endsWith('\n'), rules);
-  const declarations = profiles.declarations[`${prefix} ${infer}`] ??= text.slice(0, start);
+  const first = text.search(/^(?:let )?weights:/m);
+  assert.ok(first > 0 && start > first && text.endsWith('\n'), rules);
+  const helper = profiles.helper[`${blocks} ${bodies}`] ??= text.slice(0, first);
+  const declarations = profiles.declarations[`${prefix} ${infer}`] ??= text.slice(first, start);
   const loop = profiles.loop[`${blocks} ${conditions}`] ??= text.slice(start);
-  assert.equal(declarations + loop, text, rules);
+  assert.equal(helper + declarations + loop, text, rules);
   versions.add(text);
 
   // The standalone example uses top-level statements.
@@ -185,7 +206,9 @@ function checkLetRule() {
 }
 
 function checkProject() {
-  writeFileSync(entry, `fn main() -> void {\n${source}}\n`);
+  const start = source.indexOf('weights:');
+  assert.ok(start > 0);
+  writeFileSync(entry, `${source.slice(0, start)}fn main() -> void {\n${source.slice(start)}}\n`);
   const two = { blocks: 'indent', conditions: 'parenthesized' };
   const four = { let: 'required', infer: 'required', blocks: 'braces', conditions: 'bare' };
   // Keep the saved source when switching to the four settings in the exercise.
@@ -203,6 +226,7 @@ try {
   checkScalars();
   checkRows();
   checkStock();
+  checkKeys();
   checkIndentation();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
   checkLetRule();
@@ -210,15 +234,17 @@ try {
   for (const prefix of words) for (const infer of words) {
     for (const blocks of ['either', 'braces', 'indent']) {
       for (const conditions of ['either', 'parenthesized', 'bare']) {
-        checkProfile(prefix, infer, blocks, conditions);
+        for (const bodies of ['either', 'block', 'expression']) {
+          checkProfile(prefix, infer, blocks, conditions, bodies);
+        }
       }
     }
   }
-  assert.equal(versions.size, 24, 'Distinct formatted versions of review.ceru');
+  assert.equal(versions.size, 48, 'Distinct formatted versions of review.ceru');
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 81 settings (24 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, scalar offsets -1 through 17 and stock lookups and limits on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, both review project configurations, binding-else, scalar offsets -1 through 17 and stock limits, key lookups and comparison diagnostics on four routes');
