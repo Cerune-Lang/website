@@ -1,6 +1,6 @@
 ---
 title: 配列の検索・並べ替え・待ち行列
-description: Cerune v0.13.0 の配列の検索・並べ替え・待ち行列と、v0.14.0 開発版で行を借りる検索やハッシュ索引を使った在庫検索を説明します。
+description: Cerune v0.13.0 の配列の検索・並べ替え・待ち行列と、v0.14.0 開発版での行の借用、ハッシュ索引を使った在庫検索、ビット集合を使ったグラフの探索を説明します。
 ---
 
 `std:collections` とその下のモジュールは、配列の要素を検索したり、元の配列を保ったまま読む順番を決めたりするための関数を提供します。必要な結果が値、添字、範囲のどれかで使う関数を選びます。
@@ -151,6 +151,8 @@ Full{}
 `Ready` の `index` が配列の読み書きに使う添字です。読み書きが済んだら、次の操作に `next` を渡します。取り出した後も配列には 17 が残り、待ち件数 `done.len` は 0 になります。
 
 空のときの取り出しは `Empty`、満杯のときの追加は `Full` です。`Cursor` が記録した容量と渡した範囲の長さが違うときや、先頭位置・件数が範囲外のときは `Invalid` を返します。[パケットの配信例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru)では、満杯になると先頭の 1 件を届けてから追加をやり直します。
+
+v0.14.0 開発版の[両端キュー](/reference/development/#両端キュー)では、同じ `Cursor` を使って先頭への追加や末尾からの取り出しもできます。
 
 [標準ライブラリの使い方と実行例](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.ja.md)
 
@@ -413,3 +415,64 @@ None{}
 - 文字列には `hash::string_keys()` を使えます。この開発版では UTF-8 の全バイトから 32 ビットの FNV-1a でハッシュ値を求め、文字列の `==` で照合します。
 
 番号の有無だけを調べるときは、`ids: [u64; 3] = [7, 3, 7];` のように番号を用意します。`hash::try_collect(borrow ids, ops, 2)` で集合 `HashSet` を作り、`Ok` から取り出した集合 `seen` を `hash::contains(borrow seen, 3u64)` に渡します。[辞書と集合のハッシュ索引の解説](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/docs/design/collection-hash.ja.md)
+
+## ビット集合と訪問済みの番号
+
+ビット集合は、番号ごとに 1 ビットを使って集合に含まれるかどうかを記録します。グラフをたどるときは、訪問済みを 1、未訪問を 0 で表せます。v0.14.0 開発版の [`std:collections::bitset`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/docs/reference/language.ja.md#ビット集合の操作) は、`u64` の配列を借ります。配列の 1 要素を 1 語と呼び、1 語で 64 個の番号の訪問状況を記録できます。
+
+番号の総数 `size` と調べる番号 `bit` は `i64` です。`word_count(size)` は `size` を 64 で割って端数を切り上げた語数を [`Some`](/reference/results/) に入れて返します。0 個なら 0 語、負の値なら `None` です。
+
+0 番から 64 番までの 65 個には 2 語を使います。0 番は `words[0]` の最下位、63 番は同じ語の最上位、64 番は `words[1]` の最下位です。
+
+`plan_insert` は指定したビットを 1 に、`plan_remove` は 0 にした結果を計算します。`Edit::Ready` が返ったら `value` を `words[index]` に書き込みます。指定したビットが変わるときは `changed` が `true` です。最後の語の余ったビットも含め、ほかのビットは元の値を保ちます。
+
+[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って、次の例を `Cargo.toml` と同じ場所に保存します。
+
+```cerune title="visited.ceru"
+import "std:collections::bitset" as bits;
+
+fn main() -> void {
+    size: i64 = 65;
+    mut words: [u64; 2] = [0, 0];
+    print(bits::word_count(size));
+    for (id: i64 in [63, 64, 63]) {
+        bits::Edit::Ready { index: at, value: word, changed: added } =
+            bits::plan_insert(borrow words, size, id) else { return; };
+        words[at] = word;
+        print((id, at, added));
+    }
+    print(bits::contains(borrow words, size, 64));
+    print(bits::contains(borrow words, size, 65));
+}
+```
+
+```sh
+cargo run --locked --bin cerune -- run visited.ceru
+```
+
+```text
+Some{value: 2}
+(63, 0, true)
+(64, 1, true)
+(63, 0, false)
+Some{value: true}
+None{}
+```
+
+丸括弧の各行は `(番号, 語の添字, 今回追加したか)` です。63 番をもう一度登録すると、すでにビットが 1 なので `false` になります。
+
+`contains` は登録の有無を `Some` に入れて返します。番号は 0 以上 `size` 未満です。番号が範囲外か、配列の長さが必要な語数と異なると、`contains` は `None`、追加と削除は `Invalid` を返します。
+
+`size` の初期値を 65 から 66 に変えてみましょう。65 番も範囲に入り、そのビットは初期値の 0 なので、最後の出力が `Some{value: false}` に変わります。
+
+### 同じブロックを通る経路をたどる
+
+[`reachable_blocks.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/examples/reachable_blocks.ceru) は、`for_sum.ceru` の [MIR の分岐](/how/flow/#mir-の分岐と合流)をたどります。命令のまとまりを表す基本ブロックには、0 から 8 までの番号が付いています。
+
+最初の行き先を[両端キュー](/reference/development/#両端キュー)の先頭に、分岐のもう一方を末尾に加えます。先頭から番号を取り出すたびに `plan_insert` を呼び、`changed` が `true` のときだけその先を調べます。こうすると、ループで再び通る `bb1` や 2 通りの経路が合流する `bb4` も、行き先を調べるのは 1 回です。
+
+```sh
+cargo run --locked --bin cerune -- run examples/reachable_blocks.ceru
+```
+
+`bb5` の `continue` から直接 `bb4` に進むため、入口の `bb0` からたどれるのは `bb0`～`bb7` です。最後の行の `("unreachable", 8)` が、未訪問の `bb8` を示します。

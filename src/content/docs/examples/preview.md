@@ -22,6 +22,8 @@ description: 配列の変換と集計、型の別名、関数値、ブロック�
 | 引数を借りる関数値 | [配送伝票の個数と総重量を求める](#配送伝票の個数と総重量) |
 | 比較関数と二分探索 | [名前を指定して行番号を探す](#比較関数を使った二分探索) |
 | 辞書と集合 | [倉庫番号ごとに入出庫を集計する](#辞書と集合の登録順) |
+| 両端キュー | [急ぎのタスクを先頭に加え、末尾のタスクを取り消す](/reference/development/#両端キュー) |
+| ビット集合 | [ループをたどって各ブロックの初回訪問を記録する](/reference/collections/#ビット集合と訪問済みの番号) |
 | ドット記法による関数呼び出し | [点を `start.move_right(5)` で動かす](#ドット記法と関数の第-1-引数) |
 
 [条件の括弧](/reference/development/#条件式を囲む丸括弧)や[ブロックの書き方](#ブロックの表記と整形)は、どの方法を使うときも選べます。
@@ -33,7 +35,7 @@ Git と Rust（Cargo を含む）を用意します。Windows では MSVC と Wi
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2
+git switch --detach 2ac32e230413a56428dd99cc746f66d6ac2510d3
 ```
 
 `Cargo.toml` があるフォルダーで次のコマンドを実行します。このページと[開発版リファレンス](/reference/development/)の作例には、ヘルプに `cerune repl syntax show` があり、`cerune fmt` で `--blocks`、`--conditions`、`--function-bodies` を選べる版を使います。
@@ -44,7 +46,7 @@ cargo run --locked --bin cerune -- --help
 
 `cargo run --locked --bin cerune --` は、インストール済みの公開版をそのままにして、手元のソースから Cerune をビルドして実行します。最後の `--` に続く部分が Cerune への指示です。以下では、試したいプログラムをコード欄のファイル名で `Cargo.toml` と同じ場所に保存します。
 
-作例の確認に使ったのは [Cerune の 5fcfcd15](https://github.com/Cerune-Lang/Cerune/tree/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2) です。この開発版も `--version` には `0.13.0` と表示します。ハッシュ表の例は `examples/symbol_index.ceru`、型と長さを指定した関数値を使う例は `examples/symbol_keys_by_type.ceru` です。行を借りる検索は `examples/search_rows.ceru`、[行と検索条件を借りる検索](/reference/collections/#行と検索条件を借りる)は `examples/recall.ceru` で試せます。
+作例の確認に使ったのは [Cerune の 2ac32e23](https://github.com/Cerune-Lang/Cerune/tree/2ac32e230413a56428dd99cc746f66d6ac2510d3) です。この開発版も `--version` には `0.13.0` と表示します。ハッシュ表の例は `examples/symbol_index.ceru`、型と長さを指定した関数値を使う例は `examples/symbol_keys_by_type.ceru` です。行を借りる検索は `examples/search_rows.ceru`、[行と検索条件を借りる検索](/reference/collections/#行と検索条件を借りる)は `examples/recall.ceru` で試せます。
 
 ## ループと map、fold による配列の集計
 

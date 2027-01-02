@@ -1,0 +1,90 @@
+---
+import steps from './deque-steps.json';
+
+interface Props { en?: boolean }
+const { en = false } = Astro.props;
+const t = (ja: string, english: string) => en ? english : ja;
+const actions: Record<string, (id: number) => string> = {
+  push_back: id => t(`末尾に ${id} を追加`, `Add ${id} at back`),
+  push_front: id => t(`先頭に ${id} を追加`, `Add ${id} at front`),
+  pop_back: id => t(`${id} を取り消す`, `Cancel ${id}`),
+  pop_front: id => t(`${id} を実行`, `Run ${id}`),
+};
+---
+
+<fieldset class="not-content" data-pagefind-ignore>
+  <legend>{t('操作を選んで配列と処理順を比べる', 'Choose a step to compare the array and the queue')}</legend>
+  <div class="steps">
+    {steps.map(({ op, index, head, len, slots }, i) => {
+      const order = Array.from({ length: len }, (_, n) => (head + n) % slots.length);
+      const id = `task-step-${i}`;
+      return (
+        <>
+          <label>
+            <input type="radio" name="task-step" aria-describedby={id} checked={op === 'push_front'} />
+            {actions[op](slots[index])}
+          </label>
+          <div class="state" id={id}>
+            <code>plan_{op} → index = {index}</code>
+            <div class="slots">
+              {slots.map((value, slot) => (
+                <div class:list={{ waiting: order.includes(slot) }}>
+                  <code>slots[{slot}]</code>
+                  <span>{value}</span>
+                  {order.includes(slot)
+                    ? t(`${order.indexOf(slot) + 1} 番目`, `Position ${order.indexOf(slot) + 1}`)
+                    : t('空き', 'Free')}
+                </div>
+              ))}
+            </div>
+            <code>head = {head}, len = {len}</code>
+            <p>{t('処理順', 'Run order')}　{len ? order.map(slot => slots[slot]).join(' → ') : t('空', 'Empty')}</p>
+          </div>
+        </>
+      );
+    })}
+  </div>
+</fieldset>
+
+<style>
+  fieldset {
+    min-width: 0;
+    margin: 1.25rem 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--sl-text-sm);
+    container-type: inline-size;
+  }
+  legend { padding: 0; margin-block-end: .5rem; font-weight: 600; }
+  .steps, .slots { display: grid; gap: .5rem; }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  label {
+    display: flex;
+    gap: .35rem;
+    align-items: center;
+    cursor: pointer;
+    padding: .4rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: .4rem;
+  }
+  input { margin: 0; accent-color: var(--sl-color-text-accent); }
+  label:hover, label:has(:checked) { border-color: var(--sl-color-text-accent); }
+  label:has(:checked) { background: var(--sl-color-accent-low); color: var(--sl-color-white); }
+  label:has(:focus-visible) { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
+  .state {
+    grid-column: 1 / -1;
+    order: 1;
+    background: var(--sl-color-bg-nav);
+    border-radius: .6rem;
+    padding: .8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  label:not(:has(:checked)) + .state { display: none; }
+  .slots { grid-template-columns: repeat(3, 1fr); margin-block: .6rem; text-align: center; }
+  .slots div { border: 1px dashed var(--sl-color-gray-4); border-radius: .35rem; padding: .2rem 0; }
+  .slots .waiting { border: 1px solid var(--sl-color-accent); background: var(--sl-color-bg); }
+  .slots span { display: block; font-size: var(--sl-text-lg); color: var(--sl-color-white); }
+  code { font-family: var(--sl-font-mono); }
+  p { margin: .25rem 0 0; }
+  @container (min-width: 40rem) { .steps { grid-template-columns: repeat(4, 1fr); } }
+</style>

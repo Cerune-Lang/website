@@ -24,6 +24,8 @@ const findFile = 'find_parcel.ceru';
 const searchFile = 'search_rows.ceru';
 const recallFile = 'recall.ceru';
 const countsFile = 'warehouse_counts.ceru';
+const dequeFile = 'task_deque.ceru';
+const visitedFile = 'visited.ceru';
 const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
 const cargo = args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n';
@@ -64,12 +66,14 @@ function example(locale) {
     column: listing(columnFile),
     packing: listing('packing_weight.ceru'),
     stock: listing('stock.ceru'),
+    deque: listing(dequeFile),
     keys: listing('keys.ceru'),
     findParcel: collections.listing(findFile),
     copyRow: collections.block('cerune title="find"'),
     searchRows: collections.listing(searchFile),
     recall: collections.listing(recallFile),
     counts: collections.listing(countsFile),
+    visited: collections.listing(visitedFile),
     validation: block('cerune title="is_valid"'),
   };
 }
@@ -269,6 +273,48 @@ function checkKeys() {
     'argument `compare` expects fn(Symbol, string) -> i64, found fn(Symbol, string) -> bool');
 }
 
+function checkDeque() {
+  const { source, output } = examples.deque;
+  const steps = JSON.parse(readFileSync(new URL('../src/components/deque-steps.json', import.meta.url), 'utf8'));
+  const allAtBack = source.replace('plan_push_front', 'plan_push_back');
+  assert.notEqual(allAtBack, source, dequeFile);
+  // At each cursor update, record the slot from Ready and the state after the read or write.
+  const traced = source.replace(
+    /index: (\w+), next: (\w+) \} =\s*deque::plan_(\w+)\([\s\S]*?tasks = \2;/g,
+    (operation, index, _next, op) => operation + ` print(("${op}", ${index}, tasks.head, tasks.len, slots));`,
+  );
+  let trace = '';
+  for (const { op, index, head, len, slots } of steps) {
+    if (op === 'pop_back') trace += `("cancel", ${slots[index]})\n`;
+    if (op === 'pop_front') trace += `("run", ${slots[index]})\n`;
+    trace += `("${op}", ${index}, ${head}, ${len}, [${slots.join(', ')}])\n`;
+  }
+  checkVariants(dequeFile, [
+    [source, output],
+    [traced, trace],
+    [allAtBack, '("cancel", 90)\n("run", 10)\n("run", 20)\n("run", 30)\n'],
+  ], ['--array-heap-limit', '0']);
+}
+
+function checkVisited() {
+  const { source, output } = examples.visited;
+  const larger = source.replace('size: i64 = 65;', 'size: i64 = 66;');
+  assert.notEqual(larger, source, visitedFile);
+  // Set spare bit 65 before inserting ID 64. Removing 64 should leave the second word at 2.
+  const marked = source.replace('[0, 0]', '[0, 2]').replace(
+    'print(bits::contains(borrow words, size, 65));',
+    `$&
+    print(bits::plan_remove(borrow words, size, 64));
+    print(bits::contains(borrow words[0 .. 1], size, 63));
+    print(bits::plan_insert(borrow words, size, 65));`,
+  );
+  checkVariants(visitedFile, [
+    [source, output],
+    [larger, output.replace('None{}', 'Some{value: false}')],
+    [marked, output + 'Ready{index: 1, value: 2, changed: true}\nNone{}\nInvalid{}\n'],
+  ], ['--array-heap-limit', '0']);
+}
+
 function checkWarehouseCounts() {
   const { source, output } = examples.counts;
   const slotTrace = source.replace('print(stock.keys.items);', 'print(stock.keys.slots); print(stock.keys.items);');
@@ -428,6 +474,8 @@ try {
   checkStock();
   checkKeys();
   checkWarehouseCounts();
+  checkDeque();
+  checkVisited();
   checkIndentation();
   checkRepl();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
@@ -449,4 +497,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, REPL settings and both parcel spellings, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, forward and reverse row searches with borrowed and by-value queries, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, REPL settings and both parcel spellings, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, forward and reverse row searches with borrowed and by-value queries, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors, deque slots and cursor changes, bitset edits and comparison diagnostics on four routes');

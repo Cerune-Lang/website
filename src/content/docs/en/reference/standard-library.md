@@ -85,11 +85,14 @@ The [collection modules](/en/reference/collections/) provide search and sort fun
 | [`std:collections::sort`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_sort.ceru) | Sort indices while preserving the order of ties |
 | [`std:collections::fifo`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_fifo.ceru) | Plan the next write or read in a bounded queue |
 
+In the v0.14.0 development build, [`std:collections::deque`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/src/standard/collections_deque.ceru) finds the slot to read or write at either end of a [double-ended queue](/en/reference/development/#double-ended-queues).
+
 ### Array transformations, maps and sets in the v0.14.0 development build
 
 - In `std:collections::transform`, [`map` and `fold`](/en/examples/preview/#array-totals-with-loops-map-and-fold) transform each element or accumulate a result in order. [`filter`, `any` and `all`](/en/reference/development/#filtering-and-short-circuiting-with-predicates) select matching elements or test whether any or all elements match.
 - [`std:collections::map` and `std:collections::set`](/en/reference/development/#maps-and-sets) provide maps and sets. In the inventory example, a map holds the number of stock movements per warehouse. A set lists the warehouses with records.
 - [`std:collections::hash`](/en/reference/collections/#hash-indexes-and-key-equality) provides `HashMap` and `HashSet`. Each key determines a starting slot for lookup. The inventory example retrieves the latest counts for two warehouse IDs that start at the same slot.
+- [`std:collections::bitset`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/src/standard/collections_bitset.ceru) uses one bit per ID to [record which blocks you have visited](/en/reference/collections/#tracking-visits-with-a-bitset).
 
 ## Results, checks and timing
 

@@ -22,6 +22,8 @@ Choose array operations based on the result you need. For example, use `fold` to
 | Function values that borrow arguments | [Calculate box counts and total weights for a shipping manifest](#box-count-and-total-weight) |
 | Binary search with a comparison function | [Look up line numbers by name](#binary-search-with-a-comparison-function) |
 | Maps and sets | [Count stock movements by warehouse](#insertion-order-in-maps-and-sets) |
+| Double-ended queues | [Add an urgent task at the front and cancel the last task](/en/reference/development/#double-ended-queues) |
+| Bitsets | [Record the first visit to each block in a loop](/en/reference/collections/#tracking-visits-with-a-bitset) |
 | Function calls with dot notation | [Move a point with `start.move_right(5)`](#dot-notation-and-the-first-argument) |
 
 You can choose [parentheses around conditions](/en/reference/development/#parentheses-around-conditions) and [braces or indentation](#block-syntax-and-formatting) with any of these approaches.
@@ -33,7 +35,7 @@ Install Git and Rust with Cargo. On Windows, you also need MSVC and the Windows 
 ```sh
 git clone https://github.com/Cerune-Lang/Cerune.git
 cd Cerune
-git switch --detach 5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2
+git switch --detach 2ac32e230413a56428dd99cc746f66d6ac2510d3
 ```
 
 From the directory containing `Cargo.toml`, run this command. For this page and the [development reference](/en/reference/development/), look for `cerune repl syntax show` in the help output and `--blocks`, `--conditions` and `--function-bodies` under `cerune fmt`.
@@ -44,7 +46,7 @@ cargo run --locked --bin cerune -- --help
 
 The prefix `cargo run --locked --bin cerune --` builds and runs Cerune from this checkout, leaving your installed compiler in place. Everything after the final `--` goes to Cerune. For each program below, save the code under the filename shown above it in the directory containing `Cargo.toml`.
 
-The examples were checked with [Cerune at 5fcfcd15](https://github.com/Cerune-Lang/Cerune/tree/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2). This build also prints `0.13.0` for `--version`. The checkout includes `examples/symbol_index.ceru` for hash tables and `examples/symbol_keys_by_type.ceru` for generic function values. See `examples/search_rows.ceru` for a search that borrows each row and `examples/recall.ceru` to [borrow both the row and the query](/en/reference/collections/#borrowing-both-the-row-and-the-query).
+The examples were checked with [Cerune at 2ac32e23](https://github.com/Cerune-Lang/Cerune/tree/2ac32e230413a56428dd99cc746f66d6ac2510d3). This build also prints `0.13.0` for `--version`. The checkout includes `examples/symbol_index.ceru` for hash tables and `examples/symbol_keys_by_type.ceru` for generic function values. See `examples/search_rows.ceru` for a search that borrows each row and `examples/recall.ceru` to [borrow both the row and the query](/en/reference/collections/#borrowing-both-the-row-and-the-query).
 
 ## Array totals with loops, map and fold
 

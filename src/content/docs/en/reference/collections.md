@@ -1,6 +1,6 @@
 ---
 title: Search, sorting and queues
-description: Learn about array search, sorting and queues in Cerune v0.13.0 and explore borrowed rows and hash indexes in the v0.14.0 development build.
+description: Learn about array search, sorting and queues in Cerune v0.13.0 and explore borrowed rows, hash indexes and graph traversal with a bitset in the v0.14.0 development build.
 ---
 
 The `std:collections` modules let you search arrays and choose a reading order while keeping the input in place. Choose a function based on whether you need a value, an index or a range.
@@ -151,6 +151,8 @@ Full{}
 Use the `index` in `Ready` to write or read the slot, then pass `next` to the next operation. After the pop, the slot still holds 17 and the number of waiting items, `done.len`, is 0.
 
 Popping an empty queue returns `Empty`. Pushing to a full one returns `Full`. The result is `Invalid` if the capacity recorded in the `Cursor` differs from the length of the supplied range or if the head or count is out of bounds. The [packet delivery example](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/examples/packet_fifo.ceru) handles a full queue by delivering the oldest packet and retrying the push.
+
+In the v0.14.0 development build, a [double-ended queue](/en/reference/development/#double-ended-queues) uses the same `Cursor` and lets you push at the front and pop from the back too.
 
 [Standard library guide and examples](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/docs/design/standard-library.en.md)
 
@@ -413,3 +415,64 @@ The call `hash::keys(fn hash_id, fn same)` pairs a function that computes a `u64
 - For strings, use `hash::string_keys()`. This development build computes 32-bit FNV-1a over all UTF-8 bytes and compares strings with `==`.
 
 For membership queries, start with an array such as `ids: [u64; 3] = [7, 3, 7];`. Build a `HashSet` with `hash::try_collect(borrow ids, ops, 2)`. Extract the set from `Ok` as `seen` and call `hash::contains(borrow seen, 3u64)`. [Read more about hash indexes for maps and sets](https://github.com/Cerune-Lang/Cerune/blob/5fcfcd158f0c0a5e4921acf11ed5ddc01137b5a2/docs/design/collection-hash.en.md).
+
+## Tracking visits with a bitset
+
+A bitset records membership with one bit per ID. When you traverse a graph, 1 can mean visited and 0 unvisited. In the v0.14.0 development build, [`std:collections::bitset`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/docs/reference/language.en.md#bit-set-operations) borrows an array of `u64` values. Each element is one word with room for 64 IDs.
+
+The number of possible IDs, `size`, and the ID to test, `bit`, both have type `i64`. The function `word_count(size)` divides `size` by 64, rounds up and returns the word count in [`Some`](/en/reference/results/). A size of 0 takes zero words. A negative size gives `None`.
+
+IDs 0 through 64 take two words. ID 0 uses the lowest bit of `words[0]`, ID 63 uses its highest bit, and ID 64 uses the lowest bit of `words[1]`.
+
+`plan_insert` computes the word with the specified bit set to 1. `plan_remove` sets that bit to 0 in the result. When you get `Edit::Ready`, write `value` to `words[index]`. The `changed` field is `true` if the bit changes. All other bits keep their values, including spare bits in the last word.
+
+Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and save this example next to `Cargo.toml`.
+
+```cerune title="visited.ceru"
+import "std:collections::bitset" as bits;
+
+fn main() -> void {
+    size: i64 = 65;
+    mut words: [u64; 2] = [0, 0];
+    print(bits::word_count(size));
+    for (id: i64 in [63, 64, 63]) {
+        bits::Edit::Ready { index: at, value: word, changed: added } =
+            bits::plan_insert(borrow words, size, id) else { return; };
+        words[at] = word;
+        print((id, at, added));
+    }
+    print(bits::contains(borrow words, size, 64));
+    print(bits::contains(borrow words, size, 65));
+}
+```
+
+```sh
+cargo run --locked --bin cerune -- run visited.ceru
+```
+
+```text
+Some{value: 2}
+(63, 0, true)
+(64, 1, true)
+(63, 0, false)
+Some{value: true}
+None{}
+```
+
+Each tuple shows the ID, the word index and whether this call added the ID. Inserting 63 again gives `false` because its bit is already 1.
+
+`contains` returns the membership test in `Some`. The ID must be at least 0 and less than `size`. For an ID outside that range or an array of the wrong length, `contains` returns `None` and both edits return `Invalid`.
+
+Change the initial `size` from 65 to 66. ID 65 is now in range and its bit still has its initial value of 0, so the last line becomes `Some{value: false}`.
+
+### Following paths that revisit the same block
+
+[`reachable_blocks.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/examples/reachable_blocks.ceru) follows the [branches in the MIR](/en/how/flow/#branches-and-joins-in-mir) for `for_sum.ceru`. Each group of instructions, called a basic block, has an ID from 0 through 8.
+
+The program adds the first destination at the front of a [double-ended queue](/en/reference/development/#double-ended-queues) and the other branch at the back. Each time it takes an ID from the front, it calls `plan_insert` and follows the outgoing edges only when `changed` is `true`. It examines each block's destinations once, even when the loop returns to `bb1` or two paths meet at `bb4`.
+
+```sh
+cargo run --locked --bin cerune -- run examples/reachable_blocks.ceru
+```
+
+The last line is `("unreachable", 8)`. The `continue` in `bb5` jumps directly to `bb4`, leaving `bb8` unreachable from the entry block `bb0`.

@@ -85,11 +85,14 @@ shelf=007
 | [`std:collections::sort`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_sort.ceru) | 等しい要素の順序を保って添字を並べる |
 | [`std:collections::fifo`](https://github.com/Cerune-Lang/Cerune/blob/v0.13.0/src/standard/collections_fifo.ceru) | 待ち行列の次の書き込み位置や読み取り位置を計算する |
 
+v0.14.0 開発版の [`std:collections::deque`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/src/standard/collections_deque.ceru) は、[両端キュー](/reference/development/#両端キュー)の先頭または末尾で読み書きする添字を求めます。
+
 ### 配列の変換・辞書・集合（v0.14.0 開発版）
 
 - `std:collections::transform` の [`map` と `fold`](/examples/preview/#ループと-mapfold-による配列の集計) で、各要素の変換や順序に沿った集計ができます。[`filter`・`any`・`all`](/reference/development/#判定関数による配列の絞り込みと短絡評価) では、条件に合う要素を選んだり、条件を満たすのが 1 つ以上か全要素かを調べたりできます。
 - [`std:collections::map` と `std:collections::set`](/reference/development/#辞書と集合) は辞書と集合を提供します。在庫の例では、辞書で倉庫ごとの入出庫の件数を読み、集合で記録のある倉庫を一覧にします。
 - [`std:collections::hash`](/reference/collections/#ハッシュ索引とキーの照合) の `HashMap` と `HashSet` は、キーごとに検索を始める枠を計算します。棚卸の例では、同じ枠から探し始める 2 つの倉庫番号を照合し、それぞれの最新の在庫を読みます。
+- [`std:collections::bitset`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/src/standard/collections_bitset.ceru) は、グラフをたどるときに、番号ごとに 1 ビットで[訪問済みのブロック](/reference/collections/#ビット集合と訪問済みの番号)を記録できます。
 
 ## 結果・検査・計測
 

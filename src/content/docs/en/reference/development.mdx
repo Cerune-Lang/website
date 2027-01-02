@@ -1,9 +1,10 @@
 ---
 title: v0.14.0 development reference
-description: Type aliases, specialized function values, borrowing arrays and records, maps, sets, hash indexes, Unicode scalar iteration and syntax profiles in the v0.14.0 development build.
+description: Type aliases, specialized function values, borrowing arrays and records, maps, sets, hash indexes, deques, Unicode scalar iteration and syntax profiles in the v0.14.0 development build.
 ---
 
 import ScalarReader from '../../../../components/ScalarReader.astro';
+import TaskDeque from '../../../../components/TaskDeque.astro';
 
 This page describes additions under development since v0.13.0. Type aliases give existing types new names. Standard modules add operations on arrays and strings. Syntax profiles let you choose among equivalent spellings in a project or at the REPL.
 
@@ -379,6 +380,91 @@ For repeated lookups by name, consider a [hash index](/en/reference/collections/
 Replace `fn compare` in the call to `equal_range_by` with `fn named`. The diagnostic points to the function argument and reports that its return type is `bool` where `i64` is required. Binary search needs to know which way to continue after a mismatch. Sort the array according to the same comparison before searching.
 
 [Declaration lookup by file and name](/en/examples/preview/#declaration-lookup-by-file-and-name) uses the file number to tell two functions with the same name apart. The same `key<T>` builds search keys for both functions and constants.
+
+## Double-ended queues
+
+A double-ended queue (deque) lets you add and remove items at either end. In [`std:collections::deque`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/docs/reference/language.en.md#deque-operations), `Cursor`, `Push` and `Pop` are [aliases](#type-aliases-and-type-arguments) for the types used by [first-in, first-out queues](/en/reference/collections/#first-in-first-out-queues).
+
+`deque::start(borrow slots)` creates a `Cursor` for an empty queue. The front index `head` and the item count `len` start at 0. The length of the borrowed range sets the `capacity`. Pass the same range and the current `Cursor` to each operation.
+
+| Operation | Front | Back |
+| --- | --- | --- |
+| Find the slot to write | `plan_push_front` | `plan_push_back` |
+| Find the slot to read | `plan_pop_front` | `plan_pop_back` |
+
+The `index` in `Ready` is an `i64` that counts from 0 at the start of the borrowed range. Once you read or write that slot successfully, use `next` as the new `Cursor`. Pushing at the front moves `head` back one slot. Popping from the front advances it one slot. Operations at the back keep `head` in place.
+
+A push to a full queue returns `Full`. A pop from an empty queue returns `Empty`. A capacity mismatch or an out-of-range `head` or `len` gives `Invalid`.
+
+### Giving a task priority in a three-slot array
+
+Add tasks 10 and 20 at the back, then add urgent task 90 at the front. Moving one slot back from index 0 wraps around to index 2. Tasks 10 and 20 stay in place. With `head` at 2, the indices 2 → 0 → 1 give the order 90, 10, 20.
+
+<TaskDeque en />
+
+Cancel task 20 at the back. Slot 1 still holds 20, but only two tasks are waiting. Adding task 30 at the back reuses that slot. Taking task 90 from the front advances `head` from 2 to 0. Each operation computes the slot and the next state in constant time, O(1), regardless of queue length.
+
+Follow the [development build instructions](/en/examples/preview/#run-the-development-compiler-from-source) and save the code next to `Cargo.toml`.
+
+<details>
+<summary>Show task_deque.ceru</summary>
+
+```cerune title="task_deque.ceru"
+import "std:collections::deque" as deque;
+
+fn main() -> void {
+    mut slots: [i64; 3] = [0, 0, 0];
+    mut tasks: = deque::start(borrow slots);
+
+    for (id: i64 in [10, 20]) {
+        deque::Push::Ready { index: i, next: added } =
+            deque::plan_push_back(borrow slots, tasks) else { return; };
+        slots[i] = id;
+        tasks = added;
+    }
+
+    deque::Push::Ready { index: first, next: urgent } =
+        deque::plan_push_front(borrow slots, tasks) else { return; };
+    slots[first] = 90;
+    tasks = urgent;
+
+    deque::Pop::Ready { index: last, next: remaining } =
+        deque::plan_pop_back(borrow slots, tasks) else { return; };
+    print(("cancel", slots[last]));
+    tasks = remaining;
+
+    deque::Push::Ready { index: free, next: ready } =
+        deque::plan_push_back(borrow slots, tasks) else { return; };
+    slots[free] = 30;
+    tasks = ready;
+
+    while tasks.len > 0 {
+        deque::Pop::Ready { index: i, next: rest } =
+            deque::plan_pop_front(borrow slots, tasks) else { return; };
+        print(("run", slots[i]));
+        tasks = rest;
+    }
+}
+```
+
+</details>
+
+```sh
+cargo run --locked --bin cerune -- run task_deque.ceru
+```
+
+```text
+("cancel", 20)
+("run", 90)
+("run", 10)
+("run", 30)
+```
+
+In [`task_deque.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/examples/task_deque.ceru), try replacing `plan_push_front` with `plan_push_back`. The program now cancels task 90 and runs tasks 10, 20 and 30 in that order.
+
+The [GUI input measurements](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/experiments/timing/deque.en.md#results) compare shifting IDs, removing and reappending the last ID, and updating its slot in place with 32 and 256 slots.
+
+When you follow branches in a loop, the same block can reach the front more than once. A [bitset](/en/reference/collections/#tracking-visits-with-a-bitset) tells you whether this is your first visit.
 
 ## UTF-8 byte offsets and Unicode scalar values
 
