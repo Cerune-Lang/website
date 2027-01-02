@@ -1,6 +1,6 @@
 ---
 title: Search, sorting and queues
-description: Learn about array search, sorting and queues in Cerune v0.13.0 and explore borrowed rows, hash indexes and graph traversal with a bitset in the v0.14.0 development build.
+description: Learn about array search, sorting and queues in Cerune v0.13.0 and explore borrowed rows, hash indexes, bitsets and typed arena IDs in the v0.14.0 development build.
 ---
 
 The `std:collections` modules let you search arrays and choose a reading order while keeping the input in place. Choose a function based on whether you need a value, an index or a range.
@@ -476,3 +476,62 @@ cargo run --locked --bin cerune -- run examples/reachable_blocks.ceru
 ```
 
 The last line is `("unreachable", 8)`. The `continue` in `bb5` jumps directly to `bb4`, leaving `bb8` unreachable from the entry block `bb0`.
+
+## Arenas and typed IDs
+
+In the v0.14.0 development build, `std:collections::arena` identifies an array element with an `Id<T>`. The type argument `T` is the element type and the field `index` is an `i64` array index. Use an `Id<Block>` for an array of `Block` values. If you pass that array and an `Id<i64>` to `arena::get`, the type checker reports conflicting types for `T`.
+
+In [`block_arena.ceru`](https://github.com/Cerune-Lang/Cerune/blob/bd1904fef90ffecbeaacff77e5691db59c361159/examples/block_arena.ceru), the loop body needs a way back to the entry. The program puts a temporary `Pending` block at index 0, adds the body and the exit, then replaces the block at index 0 with `Test`.
+
+| Index | Block | Action |
+| --- | --- | --- |
+| 0 (`head`) | `Test` | Go to 1 if `count` is less than 3, or to 2 when it reaches 3. |
+| 1 (`body`) | `Count` | Print `count`, increment it by 1 and return to 0. |
+| 2 (`exit`) | `Stop` | End the loop. |
+
+The ID from `arena::next_id(borrow blocks)` uses the current array length as its index. With two blocks in the array, [reserving three slots](/en/reference/arrays/#appending-and-capacity) keeps the length at 2. At this point `exit.index` is 2, so `arena::contains(borrow blocks, exit)` returns `false`. Once `array_try_push` successfully appends `Stop`, the same check returns `true`. The entry and body still have indices 0 and 1.
+
+Run the example from the [development checkout](/en/examples/preview/#run-the-development-compiler-from-source). It visits 0 → 1 → 0 → 1 → 0 → 1 → 0 → 2. Only block 1 prints `count`, so the output is `0`, `1`, then `2`.
+
+```sh
+cargo run --locked --bin cerune -- run examples/block_arena.ceru
+```
+
+`arena::id_at(borrow blocks, 2)` returns the exit ID in `Some`. Calling `arena::get(borrow blocks, exit)` returns a copy of `Stop` in `Some`. Both return `None` for an out-of-range index.
+
+Each [slice](/en/reference/arrays/#slices-and-read-only-borrowing) starts at index 0, so index 0 in `blocks[1 .. 3]` refers to `Count`. If several arrays have the same element type, keep track of which array and range each ID came from.
+
+### File IDs and traversal depth
+
+Suppose `station` imports `tide` and `tower`. Both files occur at depth 1. Their file IDs are 1 and 2 respectively. The depth selects **where to write** in the stack of pending files. The file ID determines **what to store** there.
+
+```cerune title="file_ids.ceru"
+import "std:collections::arena" as arena;
+import "std:option" as opt;
+
+type File {
+    name: string
+}
+
+fn main() -> void {
+    files: = [File { name: "station" }, File { name: "tide" }, File { name: "tower" }];
+    entry: = arena::Id::<File> { index: 0 };
+    mut stack: = [entry, entry];
+    depth: = 1;
+    opt::Option::<arena::Id<File>>::Some { value: tower } = arena::id_at(borrow files, 2) else {
+        return;
+    };
+    stack[depth] = tower;
+    print(files[stack[depth].index].name);
+}
+```
+
+```sh
+cargo run --locked --bin cerune -- run file_ids.ceru
+```
+
+```text
+tower
+```
+
+Try changing the right-hand side of `stack[depth] = tower;` to `depth`. Each slot holds an `Id<File>`, so the type checker points to the integer on the right. Now restore the assignment and change the second argument of `arena::id_at` to 1. The file changes to `tide` at the same depth. This example comes from an [experiment with a compiler's import traversal](https://github.com/Cerune-Lang/Cerune/blob/bd1904fef90ffecbeaacff77e5691db59c361159/experiments/timing/arena.en.md#file-ids-and-traversal-depth).

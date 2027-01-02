@@ -26,6 +26,7 @@ const recallFile = 'recall.ceru';
 const countsFile = 'warehouse_counts.ceru';
 const dequeFile = 'task_deque.ceru';
 const visitedFile = 'visited.ceru';
+const fileIds = 'file_ids.ceru';
 const routes = [['run'], ['run-mir'], ['run-mir', '--ssa'], ['run-vm']];
 const formatRows = ['fmt', rowsFile, '--blocks', 'braces'];
 const cargo = args => 'cargo run --locked --bin cerune -- ' + args.join(' ') + '\n';
@@ -74,6 +75,7 @@ function example(locale) {
     recall: collections.listing(recallFile),
     counts: collections.listing(countsFile),
     visited: collections.listing(visitedFile),
+    fileIds: collections.listing(fileIds),
     validation: block('cerune title="is_valid"'),
   };
 }
@@ -315,6 +317,14 @@ function checkVisited() {
   ], ['--array-heap-limit', '0']);
 }
 
+function checkFileIds() {
+  const { source, output } = examples.fileIds;
+  const other = source.replace('arena::id_at(borrow files, 2)', 'arena::id_at(borrow files, 1)');
+  const invalid = source.replace('stack[depth] = tower;', 'stack[depth] = depth;');
+  checkVariants(fileIds, [[source, output], [other, 'tide\n']]);
+  checkDiagnostic(fileIds, invalid, 'depth;', 'type mismatch for assignment to `stack`');
+}
+
 function checkWarehouseCounts() {
   const { source, output } = examples.counts;
   const slotTrace = source.replace('print(stock.keys.items);', 'print(stock.keys.slots); print(stock.keys.items);');
@@ -476,6 +486,7 @@ try {
   checkWarehouseCounts();
   checkDeque();
   checkVisited();
+  checkFileIds();
   checkIndentation();
   checkRepl();
   mkdirSync(join(work, 'review-project/src'), { recursive: true });
@@ -497,4 +508,4 @@ try {
 
 if (mode === '--write') writeFileSync(output, JSON.stringify(profiles, null, 2) + '\n');
 else assert.deepEqual(profiles, JSON.parse(readFileSync(output, 'utf8')), 'Run with --write to update review-profiles.json');
-console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, REPL settings and both parcel spellings, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, forward and reverse row searches with borrowed and by-value queries, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors, deque slots and cursor changes, bitset edits and comparison diagnostics on four routes');
+console.log('Verified 243 settings (48 versions), the optional and forbidden let rules, the indented loop, REPL settings and both parcel spellings, both review project configurations, binding-else, generic function values and source locations, borrowed records and slices, forward and reverse row searches with borrowed and by-value queries, row copies and storage limits, scalar offsets -1 through 17, stock limits, key lookups, hash collisions, insertion errors, deque slots and cursor changes, bitset edits, typed file IDs and comparison diagnostics on four routes');

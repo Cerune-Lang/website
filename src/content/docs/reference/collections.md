@@ -1,6 +1,6 @@
 ---
 title: 配列の検索・並べ替え・待ち行列
-description: Cerune v0.13.0 の配列の検索・並べ替え・待ち行列と、v0.14.0 開発版での行の借用、ハッシュ索引を使った在庫検索、ビット集合を使ったグラフの探索を説明します。
+description: Cerune v0.13.0 の配列の検索・並べ替え・待ち行列と、v0.14.0 開発版での行の借用、ハッシュ索引を使った在庫検索、ビット集合による探索、Arena の型付き ID を説明します。
 ---
 
 `std:collections` とその下のモジュールは、配列の要素を検索したり、元の配列を保ったまま読む順番を決めたりするための関数を提供します。必要な結果が値、添字、範囲のどれかで使う関数を選びます。
@@ -476,3 +476,62 @@ cargo run --locked --bin cerune -- run examples/reachable_blocks.ceru
 ```
 
 `bb5` の `continue` から直接 `bb4` に進むため、入口の `bb0` からたどれるのは `bb0`～`bb7` です。最後の行の `("unreachable", 8)` が、未訪問の `bb8` を示します。
+
+## Arena と型付き ID
+
+v0.14.0 開発版の `std:collections::arena` では、配列の要素を `Id<T>` で指定します。`T` は要素の型、`index` は `i64` の添字です。`Block` の配列には `Id<Block>` を使います。この配列と `Id<i64>` を `arena::get` に渡すと、型検査で番号を渡した位置にエラーが出ます。
+
+[`block_arena.ceru`](https://github.com/Cerune-Lang/Cerune/blob/bd1904fef90ffecbeaacff77e5691db59c361159/examples/block_arena.ceru) では、繰り返しの本体から入口へ戻れるように、まず入口の 0 番に仮の値 `Pending` を置きます。本体と出口を追加してから、0 番を `Test` に書き換えます。
+
+| 添字 | ブロック | 実行すること |
+| --- | --- | --- |
+| 0 (`head`) | `Test` | `count` が 3 未満なら 1 番へ、3 に達したら 2 番へ進む |
+| 1 (`body`) | `Count` | `count` を表示して 1 増やし、0 番に戻る |
+| 2 (`exit`) | `Stop` | 繰り返しを終える |
+
+`arena::next_id(borrow blocks)` が返す ID の添字は、配列の現在の長さです。2 件を入れた後で[容量を 3 枠に広げる](/reference/arrays/#追加と容量)と、長さは 2 のままです。出口に使う `exit.index` は 2 で、この時点では `arena::contains(borrow blocks, exit)` は `false` です。`array_try_push` で `Stop` の追加に成功すると `true` に変わり、入口と本体は引き続き 0 番と 1 番で読めます。
+
+[開発版のソース](/examples/preview/#ソースから開発版を実行する)で実行すると、0 → 1 → 0 → 1 → 0 → 1 → 0 → 2 の順に進みます。表示するのは 1 番を通るときの `count` なので、出力は順に `0`、`1`、`2` です。
+
+```sh
+cargo run --locked --bin cerune -- run examples/block_arena.ceru
+```
+
+`arena::id_at(borrow blocks, 2)` は出口の ID を、`arena::get(borrow blocks, exit)` は `Stop` のコピーを `Some` に入れて返します。どちらも添字が範囲外なら `None` を返します。
+
+[スライス](/reference/arrays/#スライスと読み取り専用の借用)の先頭は 0 番なので、`blocks[1 .. 3]` の 0 番は `Count` です。同じ型の配列が複数あるときは、ID を取得した配列と範囲を呼び出し側で覚えておきます。
+
+### ファイル番号と探索の深さ
+
+たとえば `station` から `tide` と `tower` を読み込むと、両方とも深さ 1 にあります。ファイル番号は `tide` が 1、`tower` が 2 です。探索中のファイルを覚える配列 `stack` の **どこに書き込むか** は深さで決まり、**何を書き込むか** はファイル番号で決まります。
+
+```cerune title="file_ids.ceru"
+import "std:collections::arena" as arena;
+import "std:option" as opt;
+
+type File {
+    name: string
+}
+
+fn main() -> void {
+    files: = [File { name: "station" }, File { name: "tide" }, File { name: "tower" }];
+    entry: = arena::Id::<File> { index: 0 };
+    mut stack: = [entry, entry];
+    depth: = 1;
+    opt::Option::<arena::Id<File>>::Some { value: tower } = arena::id_at(borrow files, 2) else {
+        return;
+    };
+    stack[depth] = tower;
+    print(files[stack[depth].index].name);
+}
+```
+
+```sh
+cargo run --locked --bin cerune -- run file_ids.ceru
+```
+
+```text
+tower
+```
+
+`stack[depth] = tower;` の右辺を `depth` に変えてみてください。`stack` の要素は `Id<File>` なので、右辺の整数を指して型の違いが報告されます。代入を元に戻して `arena::id_at` の第 2 引数を 1 に変えると、同じ深さでファイルが `tide` に替わります。この例は[コンパイラが読み込むファイルをたどる実験](https://github.com/Cerune-Lang/Cerune/blob/bd1904fef90ffecbeaacff77e5691db59c361159/experiments/timing/arena.ja.md#ファイル番号と探索の深さ)をもとにしています。

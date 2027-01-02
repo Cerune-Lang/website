@@ -93,6 +93,7 @@ In the v0.14.0 development build, [`std:collections::deque`](https://github.com/
 - [`std:collections::map` and `std:collections::set`](/en/reference/development/#maps-and-sets) provide maps and sets. In the inventory example, a map holds the number of stock movements per warehouse. A set lists the warehouses with records.
 - [`std:collections::hash`](/en/reference/collections/#hash-indexes-and-key-equality) provides `HashMap` and `HashSet`. Each key determines a starting slot for lookup. The inventory example retrieves the latest counts for two warehouse IDs that start at the same slot.
 - [`std:collections::bitset`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/src/standard/collections_bitset.ceru) uses one bit per ID to [record which blocks you have visited](/en/reference/collections/#tracking-visits-with-a-bitset).
+- [`std:collections::arena`](https://github.com/Cerune-Lang/Cerune/blob/bd1904fef90ffecbeaacff77e5691db59c361159/src/standard/collections_arena.ceru) uses [typed IDs](/en/reference/collections/#arenas-and-typed-ids) to look up array elements. A block can store the ID of the next block to execute.
 
 ## Results, checks and timing
 

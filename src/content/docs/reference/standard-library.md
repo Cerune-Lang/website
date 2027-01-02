@@ -93,6 +93,7 @@ v0.14.0 開発版の [`std:collections::deque`](https://github.com/Cerune-Lang/C
 - [`std:collections::map` と `std:collections::set`](/reference/development/#辞書と集合) は辞書と集合を提供します。在庫の例では、辞書で倉庫ごとの入出庫の件数を読み、集合で記録のある倉庫を一覧にします。
 - [`std:collections::hash`](/reference/collections/#ハッシュ索引とキーの照合) の `HashMap` と `HashSet` は、キーごとに検索を始める枠を計算します。棚卸の例では、同じ枠から探し始める 2 つの倉庫番号を照合し、それぞれの最新の在庫を読みます。
 - [`std:collections::bitset`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/src/standard/collections_bitset.ceru) は、グラフをたどるときに、番号ごとに 1 ビットで[訪問済みのブロック](/reference/collections/#ビット集合と訪問済みの番号)を記録できます。
+- [`std:collections::arena`](https://github.com/Cerune-Lang/Cerune/blob/bd1904fef90ffecbeaacff77e5691db59c361159/src/standard/collections_arena.ceru) の[型付き ID](/reference/collections/#arena-と型付き-id)を使うと、配列の各ブロックに次の行き先を添字で記録できます。
 
 ## 結果・検査・計測
 
