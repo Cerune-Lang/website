@@ -1,9 +1,10 @@
 ---
 title: v0.14.0 開発版リファレンス
-description: v0.14.0 に向けて開発中の型別名、関数値の型と長さの指定、配列と積型の借用、辞書と集合、ハッシュ索引、文字列の走査、構文プロファイルの設定を説明します。
+description: v0.14.0 に向けて開発中の型別名、関数値の型と長さの指定、配列と積型の借用、辞書と集合、ハッシュ索引、両端キュー、文字列の走査、構文プロファイルの設定を説明します。
 ---
 
 import ScalarReader from '../../../components/ScalarReader.astro';
+import TaskDeque from '../../../components/TaskDeque.astro';
 
 公開版 v0.13.0 の後に追加した機能と、開発版で使える範囲を説明します。型別名は既存の型に名前を付け、標準モジュールは配列や文字列を扱う操作を提供します。構文プロファイルでは、同じ処理を表す複数の書き方から、プロジェクトや対話入力で使うものを選べます。
 
@@ -379,6 +380,91 @@ Ok{value: [{key: "add", value: {name: "add", line: 12}}, {key: "size", value: {n
 `equal_range_by` の `fn compare` を `fn named` に替えると、渡した箇所で戻り値の型が `i64` と `bool` で異なることが分かります。二分探索には一致しなかったときに左右のどちらへ進むかを決める情報も必要です。配列は比較関数が決める順に並べておきます。
 
 [ファイルと名前による宣言の検索](/examples/preview/#ファイルと名前による宣言の検索)では、同じ名前を持つ関数をファイル番号で見分けます。関数と定数のどちらを探すときも、同じ `key<T>` で検索キーを作れます。
+
+## 両端キュー
+
+両端キュー（deque）は、先頭と末尾のどちらからでも値を追加したり取り出したりできる待ち行列です。[標準モジュール `std:collections::deque`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/docs/reference/language.ja.md#両端キューの操作) の `Cursor`、`Push`、`Pop` は、[先入れ先出しの待ち行列](/reference/collections/#先入れ先出しの待ち行列)で使う型の[別名](#型別名と型引数)です。
+
+`deque::start(borrow slots)` で空のキューを表す `Cursor` を作ります。先頭の添字 `head` と件数 `len` は 0、容量 `capacity` は借りた範囲の長さです。各操作には同じ範囲と現在の `Cursor` を渡します。
+
+| 操作 | 先頭 | 末尾 |
+| --- | --- | --- |
+| 追加する枠を求める | `plan_push_front` | `plan_push_back` |
+| 取り出す枠を求める | `plan_pop_front` | `plan_pop_back` |
+
+`Ready` の `index` は、借りた範囲の先頭を 0 とする `i64` の添字です。その枠への書き込みや読み取りが成功したら、`next` を新しい `Cursor` にします。先頭に追加すると `head` は 1 枠戻り、先頭から取り出すと 1 枠進みます。末尾を操作するときは `head` を保ちます。
+
+満杯のときの追加は `Full`、空のときの取り出しは `Empty`、容量が範囲の長さと異なる場合や `head`、`len` が範囲外の場合は `Invalid` です。
+
+### 3 枠の配列でタスクを優先する
+
+タスク 10 と 20 を順に末尾に加え、急ぎの 90 を先頭に加えます。配列の両端をつないだ輪を描くと、添字 0 の一つ前は 2 です。10 と 20 を元の枠に置いたまま、`head` が 2 に移るので、添字 2 → 0 → 1 の順に 90、10、20 を読めます。
+
+<TaskDeque />
+
+末尾の 20 を取り消すと、添字 1 には 20 が残り、待ち件数は 2 になります。次に末尾へ加える 30 がこの枠を使います。先頭から 90 を取り出すと `head` は 2 から 0 に進みます。どの操作でも配列の要素を移す手間がかからず、使う枠と次の状態を一定時間（O(1)）で求められます。
+
+[開発版の実行手順](/examples/preview/#ソースから開発版を実行する)に沿って、次のコードを `Cargo.toml` と同じ場所に保存します。
+
+<details>
+<summary>task_deque.ceru のコード</summary>
+
+```cerune title="task_deque.ceru"
+import "std:collections::deque" as deque;
+
+fn main() -> void {
+    mut slots: [i64; 3] = [0, 0, 0];
+    mut tasks: = deque::start(borrow slots);
+
+    for (id: i64 in [10, 20]) {
+        deque::Push::Ready { index: i, next: added } =
+            deque::plan_push_back(borrow slots, tasks) else { return; };
+        slots[i] = id;
+        tasks = added;
+    }
+
+    deque::Push::Ready { index: first, next: urgent } =
+        deque::plan_push_front(borrow slots, tasks) else { return; };
+    slots[first] = 90;
+    tasks = urgent;
+
+    deque::Pop::Ready { index: last, next: remaining } =
+        deque::plan_pop_back(borrow slots, tasks) else { return; };
+    print(("cancel", slots[last]));
+    tasks = remaining;
+
+    deque::Push::Ready { index: free, next: ready } =
+        deque::plan_push_back(borrow slots, tasks) else { return; };
+    slots[free] = 30;
+    tasks = ready;
+
+    while tasks.len > 0 {
+        deque::Pop::Ready { index: i, next: rest } =
+            deque::plan_pop_front(borrow slots, tasks) else { return; };
+        print(("run", slots[i]));
+        tasks = rest;
+    }
+}
+```
+
+</details>
+
+```sh
+cargo run --locked --bin cerune -- run task_deque.ceru
+```
+
+```text
+("cancel", 20)
+("run", 90)
+("run", 10)
+("run", 30)
+```
+
+[`task_deque.ceru`](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/examples/task_deque.ceru) の `plan_push_front` を `plan_push_back` に替えてみましょう。取り消すタスクは 90 になり、10、20、30 の順に実行します。
+
+[GUI の入力を使った計測結果](https://github.com/Cerune-Lang/Cerune/blob/2ac32e230413a56428dd99cc746f66d6ac2510d3/experiments/timing/deque.ja.md#計測結果)では、配列を詰め直す方法、末尾の番号を取り出して入れ直す方法、末尾の枠を直接書き換える方法を 32 枠と 256 枠で比べています。
+
+ループのあるグラフをたどると、キューから同じ番号を何度も取り出すことがあります。[ビット集合](/reference/collections/#ビット集合と訪問済みの番号)で、その番号を初めて訪れたかどうかを調べられます。
 
 ## UTF-8 のバイト位置と Unicode スカラー値
 

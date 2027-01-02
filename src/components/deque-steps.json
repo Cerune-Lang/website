@@ -1,0 +1,10 @@
+[
+  { "op": "push_back", "index": 0, "head": 0, "len": 1, "slots": [10, 0, 0] },
+  { "op": "push_back", "index": 1, "head": 0, "len": 2, "slots": [10, 20, 0] },
+  { "op": "push_front", "index": 2, "head": 2, "len": 3, "slots": [10, 20, 90] },
+  { "op": "pop_back", "index": 1, "head": 2, "len": 2, "slots": [10, 20, 90] },
+  { "op": "push_back", "index": 1, "head": 2, "len": 3, "slots": [10, 30, 90] },
+  { "op": "pop_front", "index": 2, "head": 0, "len": 2, "slots": [10, 30, 90] },
+  { "op": "pop_front", "index": 0, "head": 1, "len": 1, "slots": [10, 30, 90] },
+  { "op": "pop_front", "index": 1, "head": 2, "len": 0, "slots": [10, 30, 90] }
+]
